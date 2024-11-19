@@ -1,0 +1,117 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ServeEase_v3</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ServeEase_v3.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet" />
+
+</head>
+
+<body>
+    <header class="fixed-header ">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light navbar-custom border-bottom box-shadow mb-3 navbar-custom">
+            <div class="d-flex align-items-center">
+                <span class="text-danger h1 mb-0">SE</span>
+                <span class="text-dark h6 ml-2 mb-0">SERVE EASE</span>
+            </div>
+            <div class="container-fluid d-flex justify-content-lg-start">
+
+                @*  <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+                </button> *@
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between ">
+                    <ul class="navbar-nav flex-grow-1 d-flex align-items-center ">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="" asp-action="">Bookings</a>
+                        </li>
+                        <input type="text"
+                               placeholder="Search Services"
+                               class="form-control rounded-pill px-4  border-light shadow-sm" style=" width:400px; margin-left:25%; ">
+                    </ul>
+
+                    <div class="d-flex align-items-center" style="  margin-left:5%;>
+                        <i class="fas fa-user text-white"> </i>
+                        <i class="fas fa-shopping-cart text-dark h4 me-3"></i>
+                    </div>
+                    <partial name="_ProviderLoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class=" main-content container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class=" mt-4 py-4 border-top text-muted navbar-custom">
+        <div class="container d-flex justify-content-between align-items-center ">
+            <!-- Logo -->
+            <div class="d-flex align-items-center">
+                <span class="text-danger fw-bold fs-4">SE</span>
+                <span class="text-dark fw-semibold ms-2 fs-5">SERVE EASE</span>
+            </div>
+
+            <!-- Footer Links -->
+            <div class="d-flex gap-4">
+                <!-- Company Section -->
+                <div>
+                    <h5 class="fw-bold">Company</h5>
+                    <ul class="list-unstyled">
+                        <li>
+                            <a asp-controller="Footer" asp-action="AboutUs" class="text-dark text-decoration-none">About Us</a>
+                        </li>
+                        <li>
+                            <a asp-controller="Footer" asp-action="TermsAndConditions" class="text-dark text-decoration-none">Terms & Conditions</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- For Partners Section -->
+                <div>
+                    <h5 class="fw-bold">For Partners</h5>
+                    <ul class="list-unstyled">
+                        <li>
+                            <a href="#" class="text-dark text-decoration-none">Register as a professional</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Social Links Section -->
+                <div>
+                    <h5 class="fw-bold">Social Links</h5>
+                    <ul class="list-unstyled d-flex gap-3">
+                        <li>
+                            <a href="#" class="text-dark">
+                                <i class="fab fa-instagram fs-5"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="text-dark">
+                                <i class="fab fa-twitter fs-5"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="text-dark">
+                                <i class="fab fa-facebook fs-5"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+

@@ -1,0 +1,18 @@
+﻿<div>
+    <h2>Add New Service</h2>
+    <form method="post" asp-action="AddServices" asp-controller="Provider">
+
+        <!-- Hidden input to include providerId -->
+        <input type="hidden" name="providerId" value="@Model.ProviderId" />
+
+        <label>Service Name:</label>
+        <input type="text" name="serviceName" required />
+        <br />
+
+        <label>Price:</label>
+        <input type="number" name="price" step="0.01" min="0" required />
+        <br />
+
+        <button type="submit">Add Service</button>
+    </form>
+</div>

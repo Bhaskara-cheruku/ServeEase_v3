@@ -1,0 +1,74 @@
+﻿@model User
+
+
+<body class="bg-light">
+
+    <div class="container mt-5">
+        <div class="text-center mb-4">
+            <h2 class="display-4 text-primary font-weight-bold">Welcome, @Model.UserName!</h2>
+            <p class="lead text-muted">We're glad to have you here. Here's a quick look at your profile.</p>
+        </div>
+
+        <div class="card shadow p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="d-flex align-items-center">
+                    <img src="@Url.Action("GetProfilePicture", "Profile", new { userId = Model.Id })" alt="Profile picture of @Model.UserName"
+                         class="rounded-circle" height="80" width="80" />
+                    <div class="ml-3">
+                        <h1 class="h4 font-weight-bold mb-0">@Model.UserName</h1>
+                        <p class="text-muted">@Model.Email</p>
+                    </div>
+                </div>
+
+                <form method="get" action="@Url.Action("Edit", "Profile")">
+                                     
+                </form>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                    Edit Profile
+                </button>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-dark">Full Name</label>
+                    <input class="form-control bg-light" readonly type="text" value="@Model.UserName" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-dark">Mobile</label>
+                    <input class="form-control bg-light" readonly type="text" value="@Model.PhoneNumber" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-dark">Language</label>
+                    <input class="form-control bg-light" readonly type="text" value="@Model.Language" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-dark">Gender</label>
+                    <input class="form-control bg-light" readonly type="text" value="@Model.Gender" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-dark">Country</label>
+                    <input class="form-control bg-light" readonly type="text" value="@Model.Country" />
+                </div>
+                <div class="col-12 mb-3">
+                    <label class="form-label text-dark">Address</label>
+                    <input class="form-control bg-light" readonly type="text" value="@Model.Street, @Model.City, @Model.State, @Model.PostalCode" />
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <h2 class="h5 font-weight-semibold">My Email Address</h2>
+                <div class="d-flex align-items-center mt-3">
+                    <div class="bg-primary p-2 rounded-circle">
+                        <i class="fas fa-envelope text-white"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-dark mb-0">@Model.Email</p>
+                    </div>
+                </div>
+            </div>
+            @await Html.PartialAsync("_EditFormPartial",Model)
+    </div>
+    </div>
+</body>
+
+
+

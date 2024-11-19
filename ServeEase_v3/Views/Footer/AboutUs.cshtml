@@ -1,0 +1,113 @@
+﻿﻿@{
+    ViewData["Title"] = "ServeEase";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <style>
+        .hero-section {
+            background-color: #f0f8fb;
+            padding: 50px 0;
+            text-align: center;
+        }
+
+            .hero-section img {
+                max-width: 100%;
+                height: auto;
+            }
+
+        .why-choose-us {
+            padding: 50px 0;
+            text-align: center;
+        }
+
+        .service-card {
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+            .service-card:hover {
+                transform: translateY(-10px);
+                box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+            }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="hero-section" style="margin-top:7px">
+        <div class="container">
+            <img src="@Url.Content("~/images/photo_2024-11-17_20-28-38.jpg")" alt="ServeEase">
+            <p class="mt-4">
+                Welcome to ServeEase, your trusted partner for expert services, delivered right to your doorstep.
+                Whether it's home maintenance, beauty care, or professional cleaning, we connect you with skilled
+                service providers who are ready to meet your needs with reliability, efficiency, and a commitment
+                to quality. At ServeEase, we believe in making life easier by offering a platform where users can
+                quickly find and book services at the touch of a button. Our mission is to simplify your everyday
+                tasks and give you the peace of mind you deserve, knowing that only trusted and experienced
+                professionals will handle your requirements.
+            </p>
+        </div>
+    </div>
+
+    <!-- Why Choose Us Section -->
+    <div class="why-choose-us">
+        <div class="container">
+            <h2>Why Choose Us?</h2>
+            <div class="row mt-5">
+                <div class="col-md-4">
+                    <div class="service-card">
+                        <h5>Wide Range of Services</h5>
+                        <p>
+                            From plumbing to home cleaning, beauty care, and everything in between,
+                            we offer an extensive range of services tailored to meet your unique needs.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="service-card">
+                        <h5>Vetted Professionals</h5>
+                        <p>
+                            All our service providers are thoroughly vetted, ensuring that you get the best
+                            professionals for your personal care needs.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="service-card">
+                        <h5>Convenience at Your Fingertips</h5>
+                        <p>
+                            Booking services has never been easier. With our user-friendly platform,
+                            you can track, manage, and book your tasks with ease.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-4">
+                <div class="col-md-4 offset-md-2">
+                    <div class="service-card">
+                        <h5>Affordable and Transparent Pricing</h5>
+                        <p>
+                            We believe in fair pricing and transparency, helping you get top-quality services
+                            at competitive rates.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="service-card">
+                        <h5>Customer Satisfaction Guaranteed</h5>
+                        <p>
+                            Your satisfaction is our top priority. Our dedicated support team is always here
+                            to ensure you have a seamless experience.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

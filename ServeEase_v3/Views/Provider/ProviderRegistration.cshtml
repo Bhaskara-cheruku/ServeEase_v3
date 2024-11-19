@@ -1,0 +1,13 @@
+﻿@model ProviderViewModel
+@{
+    Layout = "_providerLayout";
+}
+<form method="post">
+    <input type="hidden" asp-for="UserId" />
+    <div>
+        <label asp-for="BusinessName"></label>
+        <input asp-for="BusinessName" />
+        <span asp-validation-for="BusinessName"></span>
+    </div>
+    <button type="submit">Register</button>
+</form>

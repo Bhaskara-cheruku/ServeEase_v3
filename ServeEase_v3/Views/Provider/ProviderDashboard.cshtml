@@ -1,0 +1,102 @@
+﻿@model ProviderDashboardViewModel
+@{
+    Layout = "_providerLayout";
+}
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="text-center mb-4">
+            <h2 class="display-4 text-primary font-weight-bold">Welcome, @Model.BusinessName!</h2>
+            <p class="lead text-muted">Manage your profile and services here.</p>
+        </div>
+
+        <div class="card shadow p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="d-flex align-items-center">
+                    <img src="@Url.Action("GetProfilePicture", "Provider", new { providerId = Model.ProviderId })" 
+                         alt="Profile picture of @Model.BusinessName"
+                         class="rounded-circle" height="80" width="80" />
+                    <div class="ml-3">
+                        <h1 class="h4 font-weight-bold mb-0">@Model.BusinessName</h1>
+                        <p class="text-muted">@Model.Email</p>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editProviderModal">
+                    Edit Profile
+                </button>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-dark">Business Name</label>
+                    <input class="form-control bg-light" readonly type="text" value="@Model.BusinessName" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-dark">Contact Number</label>
+                    <input class="form-control bg-light" readonly type="text" value="@Model.PhoneNumber" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-dark">Address</label>
+                    <input class="form-control bg-light" readonly type="text" value="@Model.Address" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-dark">Approval Status</label>
+                    <input class="form-control bg-light" readonly type="text" value="@(Model.IsApproved ? "Approved" : "Pending Approval")" />
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <h2 class="h5 font-weight-semibold">Services</h2>
+                <div class="row mt-3">
+                    @foreach (var service in Model.Services)
+                    {
+                        <div class="col-md-6 mb-3">
+                            <div class="card shadow-sm">
+                                <div class="card-body">
+                                    <h5 class="card-title text-dark font-weight-bold">@service.ServiceName</h5>
+                                    <p class="card-text text-muted">Price: @service.Price.ToString("C")</p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="text-center mt-3">
+                    <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addServiceModal">
+                        Add More Services
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Provider Modal -->
+    <div class="modal fade" id="editProviderModal" tabindex="-1" aria-labelledby="editProviderModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editProviderModalLabel">Edit Provider Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                @* <div class="modal-body">
+                    @await Html.PartialAsync("_EditProviderPartial", Model)
+                </div> *@
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Service Modal -->
+    <div class="modal fade" id="addServiceModal" tabindex="-1" aria-labelledby="addServiceModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addServiceModalLabel">Add a New Service</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    @await Html.PartialAsync("_AddServicePartial", new ServiceViewModel { ProviderId = Model.ProviderId })
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
