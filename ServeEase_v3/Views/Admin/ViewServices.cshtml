@@ -1,0 +1,27 @@
+﻿@{
+    Layout = "_AdminLayout";
+}
+<div style="height:100vh">
+<h1>All Services</h1>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Service Name</th>
+            <th>Price</th>
+            <th>Provider Name</th>
+            <th>Business Name</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var service in Model)
+        {
+            <tr>
+                <td>@service.ServiceName</td>
+                <td>@service.Price</td>
+                <td>@service.ProviderName</td>
+                <td>@service.BusinessName</td>
+            </tr>
+        }
+    </tbody>
+</table>
+</div>

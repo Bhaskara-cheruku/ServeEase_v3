@@ -34,13 +34,12 @@ namespace ServeEase_v3.Controllers
                 {
                     UserId = model.UserId,
                     BusinessName = model.BusinessName,
-                    IsApproved = false // Assuming default is not approved
+                    IsApproved = false 
                 };
 
                 _context.Add(provider);
                 await _context.SaveChangesAsync();
 
-                // Redirect to add services
                 return RedirectToAction("AddServices", new { providerId = provider.Id });
             }
             return View(model);
@@ -101,6 +100,7 @@ namespace ServeEase_v3.Controllers
             {
                 ProviderId = provider.Id,
                 BusinessName = provider.BusinessName,
+                Username = user.UserName,
                 Email = user.Email,
                 PhoneNumber = user.PhoneNumber,
                 Address = $"{user.Street}, {user.City}, {user.State}, {user.PostalCode}", // Replace fields as per your schema

@@ -26,15 +26,19 @@
 <ul class="navbar-nav">
     @if (SignInManager.IsSignedIn(User))
     {
-        
         <div class="dropdown hover-dropdown" style="margin-right:90px;">
-            <!-- Display Profile Image if user is logged in -->
             <button class="btn btn-link text-decoration-none" type="button" id="profileDropdown" aria-expanded="false">
-                <!-- Profile Picture or Default Image -->
                 <img src="/Profile/GetProfilePicture/@UserManager.GetUserId(User)" alt="Profile" class="rounded-circle" width="40" height="40" />
             </button>
             <ul class="dropdown-menu" aria-labelledby="profileDropdown">
-                <a class="nav-link text-dark dropdown-item" asp-area="Identity" asp-controller="Provider" asp-action="ProviderDashboard" asp-route-providerId="@provider.Id" title="Manage">My Profile</a>
+                @if (provider != null)
+                {
+                    <a class="nav-link text-dark dropdown-item" asp-area="Identity" asp-controller="Provider" asp-action="ProviderDashboard" asp-route-providerId="@provider.Id" title="Manage">My Profile</a>
+                }
+                else
+                {
+                    <a class="nav-link text-dark dropdown-item" asp-area="Identity" asp-controller="Account" asp-action="Register" title="Register">Register as Provider</a>
+                }
                 <form class="form-inline" asp-area="Identity" asp-controller="Account" asp-action="Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
                     <button type="submit" class="nav-link btn btn-link text-dark dropdown-item">Logout</button>
                 </form>

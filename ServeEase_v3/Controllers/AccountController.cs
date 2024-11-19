@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using System.Web;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -44,7 +45,6 @@ namespace ServeEase_v3.Controllers
                 {
                     UserName = model.Username,
                     Email = model.Email,
-                    PasswordHash = model.Password,
                     Street = model.Street,
                     City = model.City,
                     State = model.State,
@@ -63,7 +63,7 @@ namespace ServeEase_v3.Controllers
                         user.Photo = memoryStream.ToArray();
                     }
                 }
-                await _userStore.SetUserNameAsync(user, model.Username, CancellationToken.None);
+                //await _userStore.SetUserNameAsync(user, model.Username, CancellationToken.None);
                 var result = await _userManager.CreateAsync(user, model.Password);
 
                 if (result.Succeeded)
@@ -86,7 +86,7 @@ namespace ServeEase_v3.Controllers
             }
             else
             {
-                return Ok(ModelState);
+                return View();
             }
             return View(model);
         }
@@ -126,9 +126,9 @@ namespace ServeEase_v3.Controllers
                     {
                         _logger.LogInformation("User logged in.");
                         var roles = await _userManager.GetRolesAsync(user);
-                        if (roles.Contains("ADMIN"))
+                        if (roles.Contains("Admin"))
                         {
-                            return RedirectToAction("AdminDashboard", "Admin"); // Redirect to Admin dashboard
+                            return RedirectToAction("ManageProviders", "Admin"); // Redirect to Admin dashboard
                         }
                         else if (roles.Contains("Provider"))
                         {
@@ -224,9 +224,16 @@ namespace ServeEase_v3.Controllers
                 var user = await _userManager.FindByEmailAsync(model.Email);
                 if (user == null || !(await _userManager.IsEmailConfirmedAsync(user)))
                 {
-                    // Don't reveal that the user does not exist or is not confirmed
-                    TempData["Message"] = "If your email is registered, you'll receive a password reset link.";
-                    return View("ForgotPasswordConfirmation");
+                    if (user == null)
+                    {
+                        TempData["Message"] = "User Doesn't exist with provided Email";
+                        return View();
+                    }
+                    else
+                    {
+                        TempData["Message"] = "If your email is registered, you'll receive a password reset link.";
+                        return View("ForgotPasswordConfirmation");
+                    }
                 }
 
                 await GenerateAndSendEmailToken(user, "ResetPassword", "ResetPassword");
@@ -239,14 +246,15 @@ namespace ServeEase_v3.Controllers
         }
 
         [HttpGet]
-        public IActionResult ResetPassword(string token, string email)
+        public IActionResult ResetPassword(string token, string UserID)
         {
-            if (token == null || email == null)
+            string decodedToken = HttpUtility.UrlDecode(token);
+            if (token == null || UserID == null)
             {
                 ModelState.AddModelError(string.Empty, "Invalid password reset token.");
                 return View();
             }
-            return View(new ResetPasswordViewModel { Token = token, Email = email });
+            return View(new ResetPasswordViewModel { Token = decodedToken, UserId = UserID });
         }
 
         [HttpPost]
@@ -255,13 +263,12 @@ namespace ServeEase_v3.Controllers
         {
             if (!ModelState.IsValid)
             {
-                return View(model);
+                return Ok(ModelState);
             }
-
-            var user = await _userManager.FindByEmailAsync(model.Email);
+            //string decodedToken = HttpUtility.UrlDecode(model.Token);
+            var user = await _userManager.FindByIdAsync(model.UserId);
             if (user == null)
             {
-                // Don't reveal that the user does not exist
                 return View("ResetPasswordConfirmation");
             }
 
@@ -276,13 +283,21 @@ namespace ServeEase_v3.Controllers
             {
                 ModelState.AddModelError(string.Empty, error.Description);
             }
-            return View(model);
+            return Ok(ModelState);
         }
 
         private async Task GenerateAndSendEmailToken(User user, string emailType, string callbackAction)
         {
-            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-
+            var token = "";
+            if (callbackAction == "ConfirmEmail")
+            {
+                token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            }
+            else
+            {
+                token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            }
+            Console.WriteLine(token);
             var callbackUrl = Url.Action(
                 callbackAction,
                 "Account",

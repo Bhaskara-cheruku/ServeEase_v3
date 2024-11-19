@@ -53,68 +53,69 @@
         </main>
     </div>
 
-    <footer class=" mt-4 py-4 border-top text-muted navbar-custom">
-        <div class="container d-flex justify-content-between align-items-center ">
-            <!-- Logo -->
-            <div class="d-flex align-items-center">
-                <span class="text-danger fw-bold fs-4">SE</span>
-                <span class="text-dark fw-semibold ms-2 fs-5">SERVE EASE</span>
+</body>
+
+<footer class=" mt-4 py-4 border-top text-muted navbar-custom" style="position: relative;">
+    <div class="container d-flex justify-content-between align-items-center ">
+        <!-- Logo -->
+        <div class="d-flex align-items-center">
+            <span class="text-danger fw-bold fs-4">SE</span>
+            <span class="text-dark fw-semibold ms-2 fs-5">SERVE EASE</span>
+        </div>
+
+        <!-- Footer Links -->
+        <div class="d-flex gap-4">
+            <!-- Company Section -->
+            <div>
+                <h5 class="fw-bold">Company</h5>
+                <ul class="list-unstyled">
+                    <li>
+                        <a asp-controller="Footer" asp-action="AboutUs" class="text-dark text-decoration-none">About Us</a>
+                    </li>
+                    <li>
+                        <a asp-controller="Footer" asp-action="TermsAndConditions" class="text-dark text-decoration-none">Terms & Conditions</a>
+                    </li>
+                </ul>
             </div>
 
-            <!-- Footer Links -->
-            <div class="d-flex gap-4">
-                <!-- Company Section -->
-                <div>
-                    <h5 class="fw-bold">Company</h5>
-                    <ul class="list-unstyled">
-                        <li>
-                            <a asp-controller="Footer" asp-action="AboutUs" class="text-dark text-decoration-none">About Us</a>
-                        </li>
-                        <li>
-                            <a asp-controller="Footer" asp-action="TermsAndConditions" class="text-dark text-decoration-none">Terms & Conditions</a>
-                        </li>
-                    </ul>
-                </div>
+            <!-- For Partners Section -->
+            <div>
+                <h5 class="fw-bold">For Partners</h5>
+                <ul class="list-unstyled">
+                    <li>
+                        <a href="#" class="text-dark text-decoration-none">Register as a professional</a>
+                    </li>
+                </ul>
+            </div>
 
-                <!-- For Partners Section -->
-                <div>
-                    <h5 class="fw-bold">For Partners</h5>
-                    <ul class="list-unstyled">
-                        <li>
-                            <a href="#" class="text-dark text-decoration-none">Register as a professional</a>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Social Links Section -->
-                <div>
-                    <h5 class="fw-bold">Social Links</h5>
-                    <ul class="list-unstyled d-flex gap-3">
-                        <li>
-                            <a href="#" class="text-dark">
-                                <i class="fab fa-instagram fs-5"></i>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="#" class="text-dark">
-                                <i class="fab fa-twitter fs-5"></i>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="#" class="text-dark">
-                                <i class="fab fa-facebook fs-5"></i>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+            <!-- Social Links Section -->
+            <div>
+                <h5 class="fw-bold">Social Links</h5>
+                <ul class="list-unstyled d-flex gap-3">
+                    <li>
+                        <a href="#" class="text-dark">
+                            <i class="fab fa-instagram fs-5"></i>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="text-dark">
+                            <i class="fab fa-twitter fs-5"></i>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="text-dark">
+                            <i class="fab fa-facebook fs-5"></i>
+                        </a>
+                    </li>
+                </ul>
             </div>
         </div>
-    </footer>
+    </div>
+</footer>
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
-</body>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
 </html>
 
