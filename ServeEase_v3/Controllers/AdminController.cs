@@ -3,6 +3,7 @@ using ServeEase_v3.Data;
 using ServeEase_v3.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
+using ServeEase_v3.Services;
 
 namespace ServeEase_v3.Controllers
 {
@@ -11,25 +12,24 @@ namespace ServeEase_v3.Controllers
     public class AdminController : Controller
     {
         private readonly ApplicationDbContext _context;
-
-        public AdminController(ApplicationDbContext context)
+        private readonly EmailSender _emailSender;
+        public AdminController(ApplicationDbContext context, EmailSender email)
         {
             _context = context;
+            _emailSender = email;
         }
 
-        // Action to view pending providers for approval
         [HttpGet("ManageProviders")]
         public async Task<IActionResult> ManageProviders()
         {
             var pendingProviders = await _context.Providers
-                .Include(p => p.User) // Assuming a navigation property exists for User
+                .Include(p => p.User) 
                 .Where(p => !p.IsApproved)
                 .ToListAsync();
 
             return View(pendingProviders);
         }
 
-        // Approve a provider
         [HttpPost("ApproveProvider")]
         public async Task<IActionResult> ApproveProvider(int providerId)
         {
@@ -43,26 +43,47 @@ namespace ServeEase_v3.Controllers
             return RedirectToAction("ManageProviders");
         }
 
-        // Reject a provider
         [HttpPost("RejectProvider")]
-        public async Task<IActionResult> RejectProvider(int providerId)
+        public async Task<IActionResult> RejectProvider(RejectProviderViewModel model)
         {
-            var provider = await _context.Providers.FindAsync(providerId);
-            if (provider == null)
-                return NotFound();
+            if (ModelState.IsValid)
+            {
+                var provider = await _context.Providers.FindAsync(model.ProviderId);
+                if (provider == null)
+                {
+                    return NotFound();
+                }
 
-            _context.Providers.Remove(provider);
-            await _context.SaveChangesAsync();
-            return RedirectToAction("ManageProviders");
+                var user = await _context.Users.FindAsync(provider.UserId);
+                if (user == null)
+                {
+                    return NotFound();
+                }
+
+                // Send the rejection email
+                string subject = "Your Provider Application Has Been Rejected";
+                string message = $"Dear {user.UserName},\n\nWe regret to inform you that your provider application has been rejected for the following reason:\n\n{model.Reason}\n\nThank you for your understanding.\n\nRegards,\nServeEase Team";
+
+                await _emailSender.SendEmailAsync(user.Email, subject, message);
+                // Optionally, remove or mark the provider as rejected in the database
+                //_context.Providers.Remove(provider); // Or set a "Rejected" status
+                //await _context.SaveChangesAsync();
+                TempData["Message"] = "The rejection email has been sent successfully.";
+                return RedirectToAction("ManageProviders");
+            }
+            else
+            {
+                return RedirectToAction("ManageProviders");
+
+            }
         }
 
-        // View all users and providers
         [HttpGet("ViewUsersAndProviders")]
         public async Task<IActionResult> ViewUsersAndProviders()
         {
             var users = await _context.Users.ToListAsync();
             var providers = await _context.Providers
-                .Include(p => p.User) // Assuming a navigation property for User
+                .Include(p => p.User)
                 .ToListAsync();
 
             var model = new AdminDashboardViewModel
@@ -73,26 +94,58 @@ namespace ServeEase_v3.Controllers
 
             return View(model);
         }
-
-        // View all services with provider details
         [HttpGet("ViewServices")]
         public async Task<IActionResult> ViewServices()
         {
             var services = await _context.Services
                 .Include(s => s.Provider)
-                .ThenInclude(p => p.User) // Assuming a navigation property for User
+                .ThenInclude(p => p.User)
                 .Where(s => s.Provider.IsApproved)
                 .ToListAsync();
 
             var model = services.Select(s => new ServiceAdminViewModel
             {
+                Id=s.Id,
                 ServiceName = s.ServiceName,
                 Price = s.Price,
-                ProviderName = s.Provider.User.UserName, // Adjust property name for User's full name
-                BusinessName = s.Provider.BusinessName
+                ProviderName = s.Provider.User.UserName,
+                BusinessName = s.Provider.BusinessName,
+                OriginalPrice=s.OriginalPrice
+                
             }).ToList();
 
             return View(model);
         }
+        [HttpPost]
+        public async Task<IActionResult> UpdatePrice(int serviceId, string actionType, decimal adjustmentValue)
+        {
+            var service = await _context.Services.FindAsync(serviceId);
+            if (service == null)
+            {
+                return NotFound();
+            }
+
+            if (actionType == "addPrice")
+            {
+                service.Price += adjustmentValue; 
+            }
+            else if (actionType == "addDiscount")
+            {
+                // Optionally you can add logic to apply a discount
+                if (service.OriginalPrice.HasValue && service.OriginalPrice > 0)
+                {
+                    service.Price -= (service.Price * adjustmentValue)/100; // Apply the discount
+                }
+                
+            }
+
+            // Update the service price
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction("ViewServices"); // Redirect after update
+        }
+
+
+
     }
 }

@@ -14,12 +14,12 @@
 
 <body>
     <header class="fixed-header ">
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light navbar-custom border-bottom box-shadow mb-3 navbar-custom">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light navbar-custom border-bottom box-shadow mb-3 navbar-custom ">
             <div class="d-flex align-items-center">
                 <span class="text-danger h1 mb-0">SE</span>
                 <span class="text-dark h6 ml-2 mb-0">SERVE EASE</span>
             </div>
-            <div class="container-fluid d-flex justify-content-lg-start">
+            <div class="container-fluid d-flex justify-content-lg-start ">
                 
                @*  <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
@@ -33,10 +33,31 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Beauty</a>
                         </li>
-                        <input type="text"
+                        @* <input type="text"
                                placeholder="Search Services"
-                               class="form-control rounded-pill px-4  border-light shadow-sm" style=" width:400px; margin-left:25%; ">
-                    </ul>
+                               class="form-control rounded-pill px-4  border-light shadow-sm" style=" width:400px; margin-left:25%; "> *@
+                        <li class="nav-item ms-auto d-flex align-items-center" style="margin-right:230px;">
+                            <form asp-controller ="Profile" asp-action="SearchServices" method="get" class="d-flex align-items-center">
+                                <select name="category" class="form-select me-2" style="height: 40px;">
+                                    <option value="">Select Category</option>
+                                    @if (ViewBag.Categories != null)
+                                    {
+                                        @foreach (var category in ViewBag.Categories as List<string>)
+                                        {
+                                            <option value="@category">@category</option>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <option value="">No Categories Available</option>
+                                    }
+                                </select>
+                                <input type="text" name="query" class="form-control me-2" placeholder="Search for services" style="height: 40px;">
+                                <button type="submit" class="btn btn-primary" style="height: 40px;">Search</button>
+                            </form>
+                        </li>
+
+                     </ul>
                     
                     <div class="d-flex align-items-center" style="  margin-left:5%;>
                       <i class="fas fa-user text-white"> </i>    
@@ -57,15 +78,14 @@
 
 <footer class=" mt-4 py-4 border-top text-muted navbar-custom" style="position: relative;">
     <div class="container d-flex justify-content-between align-items-center ">
-        <!-- Logo -->
+       
         <div class="d-flex align-items-center">
             <span class="text-danger fw-bold fs-4">SE</span>
             <span class="text-dark fw-semibold ms-2 fs-5">SERVE EASE</span>
         </div>
 
-        <!-- Footer Links -->
         <div class="d-flex gap-4">
-            <!-- Company Section -->
+            
             <div>
                 <h5 class="fw-bold">Company</h5>
                 <ul class="list-unstyled">
@@ -78,7 +98,6 @@
                 </ul>
             </div>
 
-            <!-- For Partners Section -->
             <div>
                 <h5 class="fw-bold">For Partners</h5>
                 <ul class="list-unstyled">
@@ -88,7 +107,6 @@
                 </ul>
             </div>
 
-            <!-- Social Links Section -->
             <div>
                 <h5 class="fw-bold">Social Links</h5>
                 <ul class="list-unstyled d-flex gap-3">

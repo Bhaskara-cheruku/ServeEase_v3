@@ -5,15 +5,15 @@
 <head>
     <style>
         .dropdown-menu {
-            display: none; /* Hidden by default */
-            position: absolute; /* Positioned relative to parent */
-            top: 100%; /* Positioned below the button */
+            display: none;
+            position: absolute;
+            top: 100%;
             left: 0;
-            z-index: 1000; /* Ensure it appears above other content */
+            z-index: 1000;
         }
 
         .dropdown:hover .dropdown-menu {
-            display: block; /* Show on hover */
+            display: block;
         }
 
     </style>
@@ -22,18 +22,11 @@
 <ul class="navbar-nav">
 @if (SignInManager.IsSignedIn(User))
 {
-    @* <li class="nav-item">
-            <a class="nav-link text-dark" asp-area="Identity" asp-controller="Profile" asp-action="Index" title="Manage">Hello @User.Identity?.Name!</a>
-    </li>
-    <li class="nav-item">
-        <form  class="form-inline" asp-area="Identity" asp-controller="Account" asp-action="Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-            <button  type="submit" class="nav-link btn btn-link text-dark">Logout</button>
-        </form>
-    </li> *@
+   
         <div class="dropdown hover-dropdown" style="margin-right:90px;">
-            <!-- Display Profile Image if user is logged in -->
+         
             <button class="btn btn-link text-decoration-none" type="button" id="profileDropdown" aria-expanded="false">
-                <!-- Profile Picture or Default Image -->
+
                 <img src="/Profile/GetProfilePicture/@UserManager.GetUserId(User)" alt="Profile" class="rounded-circle" width="40" height="40" />
             </button>
             <ul class="dropdown-menu" aria-labelledby="profileDropdown">

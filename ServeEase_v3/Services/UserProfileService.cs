@@ -43,5 +43,6 @@ namespace ServeEase_v3.Services
 
             return await _userManager.UpdateAsync(user);
         }
+
     }
 }

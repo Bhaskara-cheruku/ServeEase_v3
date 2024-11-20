@@ -14,27 +14,25 @@ namespace ServeEase_v3.Controllers
         private readonly UserManager<User> _userManager;
         private readonly SignInManager<User> _signInManager;
         private readonly EmailSender _emailSender;
-        private readonly ILogger<AccountController> _logger;
-        private readonly IUserStore<User> _userStore;
+        //private readonly ILogger<AccountController> _logger;
+        //private readonly IUserStore<User> _userStore;
         private readonly ApplicationDbContext _context;
-        public AccountController(UserManager<User> userManager, SignInManager<User> signInManager, ILogger<AccountController> logger, IUserStore<User> userStore, EmailSender emailsender,ApplicationDbContext context)
+        public AccountController(UserManager<User> userManager, SignInManager<User> signInManager, EmailSender emailsender,ApplicationDbContext context)
         {
             _userManager = userManager;
             _signInManager = signInManager;
-            _logger = logger;
-            _userStore = userStore;
+            //_logger = logger;
+            //_userStore = userStore;
             _emailSender = emailsender;
             _context = context;
         }
 
-        // GET: Account/Register
         [HttpGet]
         public IActionResult Register()
         {
             return View();
         }
 
-        // POST: Account/Register
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model)
@@ -68,7 +66,7 @@ namespace ServeEase_v3.Controllers
 
                 if (result.Succeeded)
                 {
-                    _logger.LogInformation("User created a new account with password.");
+                    //_logger.LogInformation("User created a new account with password.");
                     await _userManager.AddToRoleAsync(user, model.Role);
                     await _signInManager.SignInAsync(user, isPersistent: false);
                     if (model.Role == "PROVIDER")
@@ -124,7 +122,7 @@ namespace ServeEase_v3.Controllers
                     }
                     if (result.Succeeded)
                     {
-                        _logger.LogInformation("User logged in.");
+                        //_logger.LogInformation("User logged in.");
                         var roles = await _userManager.GetRolesAsync(user);
                         if (roles.Contains("Admin"))
                         {
@@ -136,21 +134,16 @@ namespace ServeEase_v3.Controllers
                                                   .FirstOrDefaultAsync(p => p.UserId == user.Id);
                             if (provider != null)
                             {
-                                // You can pass the ProviderId to the Provider dashboard
+                                
                                 return RedirectToAction("ProviderDashboard", "Provider", new { id = provider.Id });
                             }
-                            else
-                            {
-                                // Handle the case where the provider doesn't exist in the database
-                                TempData["Message"] = "Provider not found.";
-                                return RedirectToAction("Login");
-                            } // Redirect to Provider dashboard
+                            
                         }
                         return RedirectToAction("Index", "Home");
                     }
                     if (result.IsLockedOut)
                     {
-                        _logger.LogWarning("User account locked out.");
+                        //_logger.LogWarning("User account locked out.");
                         return View("Lockout");
                     }
                     else
@@ -180,7 +173,7 @@ namespace ServeEase_v3.Controllers
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
-            _logger.LogInformation("User logged out.");
+            //_logger.LogInformation("User logged out.");
             return RedirectToAction("Index", "Home");
         }
 
@@ -265,7 +258,7 @@ namespace ServeEase_v3.Controllers
             {
                 return Ok(ModelState);
             }
-            //string decodedToken = HttpUtility.UrlDecode(model.Token);
+            
             var user = await _userManager.FindByIdAsync(model.UserId);
             if (user == null)
             {

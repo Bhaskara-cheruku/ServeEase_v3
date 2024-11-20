@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ServeEase_v3.Data;
 using ServeEase_v3.Models;
 using ServeEase_v3.Services;
 namespace ServeEase_v3.Controllers
@@ -6,10 +8,11 @@ namespace ServeEase_v3.Controllers
     public class ProfileController : Controller
     {
         private readonly UserProfileService _profileService;
-
-        public ProfileController(UserProfileService profileService)
+        private readonly ApplicationDbContext _context;
+        public ProfileController(UserProfileService profileService, ApplicationDbContext context)
         {
             _profileService = profileService;
+            _context = context;
         }
 
         public async Task<IActionResult> Index()
@@ -76,6 +79,25 @@ namespace ServeEase_v3.Controllers
 
             return Redirect("Index");
         }
+        public IActionResult SearchServices(string category, string query)
+        {
+            // Fetch distinct categories for dropdown
+            ViewBag.Categories = _context.Services.Select(s => s.Category).Distinct().ToList();
 
+            // Query services based on category and search input
+            var services = _context.Services.AsQueryable();
+
+            if (!string.IsNullOrEmpty(category))
+            {
+                services = services.Where(s => s.Category == category);
+            }
+
+            if (!string.IsNullOrEmpty(query))
+            {
+                services = services.Where(s => s.ServiceName.Contains(query) || s.Description.Contains(query));
+            }
+
+            return View(services.ToList());
+        }
     }
 }

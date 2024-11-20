@@ -1,0 +1,23 @@
+﻿<div class="modal fade" id="rejectProviderModal-@Model.ProviderId" tabindex="-1" aria-labelledby="rejectProviderModalLabel-@Model.ProviderId" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="rejectProviderModalLabel-@Model.ProviderId">Reject Provider</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="rejectForm-@Model.ProviderId" action="/Admin/RejectProvider" method="post">
+                    <input type="hidden" id="ProviderId-@Model.ProviderId" name="ProviderId" value="@Model.ProviderId" />
+                    <div class="mb-3">
+                        <label for="Reason-@Model.ProviderId" class="form-label">Reason for Rejection</label>
+                        <textarea class="form-control" id="Reason-@Model.ProviderId" name="Reason" rows="4" required></textarea>
+                    </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-danger">Send Rejection</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

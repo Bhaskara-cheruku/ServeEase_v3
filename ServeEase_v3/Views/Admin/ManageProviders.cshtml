@@ -1,8 +1,8 @@
-﻿@{
+﻿@* @{
     Layout = "_AdminLayout";
 }
-
-<div style="height:100vh;">
+ *@
+@* <div style="height:100vh;">
 <h1>Manage Service Providers</h1>
 <table class="table">
     <thead>
@@ -27,11 +27,57 @@
                     </form>
                     <form asp-action="RejectProvider" method="post">
                         <input type="hidden" name="providerId" value="@provider.Id" />
-                        <button type="submit" class="btn btn-danger">Reject</button>
+                            <button type="submit" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#rejectProviderModal">Reject</button>
                     </form>
                 </td>
             </tr>
+                @Html.Partial("_RejectProviderPartial", new ServeEase_v3.Models.RejectProviderViewModel { ProviderId = provider.Id })
+
         }
     </tbody>
 </table>
 </div>
+ *@
+
+
+
+@{
+    Layout = "_AdminLayout";
+}
+
+<div style="height:100vh;">
+    <h1>Manage Service Providers</h1>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Provider ID</th>
+                <th>Business Name</th>
+                <th>User Email</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var provider in Model)
+            {
+                <tr>
+                    <td>@provider.Id</td>
+                    <td>@provider.BusinessName</td>
+                    <td>@provider.User.Email</td>
+                    <td>
+                        <form asp-action="ApproveProvider" method="post" style="display:inline;">
+                            <input type="hidden" name="providerId" value="@provider.Id" />
+                            <button type="submit" class="btn btn-success">Approve</button>
+                        </form>
+                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#rejectProviderModal-@provider.Id">Reject</button>
+                        @Html.Partial("_RejectProviderPartial", new ServeEase_v3.Models.RejectProviderViewModel { ProviderId = provider.Id })
+
+                    </td>
+                </tr>
+               @*  @Html.Partial("_RejectProviderPartial", new ServeEase_v3.Models.RejectProviderViewModel { ProviderId = provider.Id }) *@
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Partial Modal -->
+

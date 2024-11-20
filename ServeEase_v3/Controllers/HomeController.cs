@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ServeEase_v3.Data;
 using ServeEase_v3.Models;
 
 namespace ServeEase_v3.Controllers
@@ -7,14 +9,17 @@ namespace ServeEase_v3.Controllers
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
+        private readonly ApplicationDbContext _context;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(ILogger<HomeController> logger,ApplicationDbContext context)
         {
             _logger = logger;
+            _context = context;
         }
 
         public IActionResult Index()
         {
+            ViewBag.Categories = _context.Services.Select(s => s.Category).Distinct().ToList();
             return View();
         }
 

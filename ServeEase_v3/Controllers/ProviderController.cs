@@ -29,7 +29,6 @@ namespace ServeEase_v3.Controllers
         {
             if (ModelState.IsValid)
             {
-                // Create the new Provider entity
                 var provider = new Provider
                 {
                     UserId = model.UserId,
@@ -58,21 +57,54 @@ namespace ServeEase_v3.Controllers
         [HttpPost]
         public async Task<IActionResult> AddServices(ServiceViewModel model)
         {
+           
             if (ModelState.IsValid)
             {
+                if (model.Image == null)
+                {
+                    ModelState.AddModelError("Image", "Please upload an image.");
+                    return View(model); // Optionally, return the view with the model to display the error message
+                }
+
+                byte[] imageBytes = null;
+
+                using (var memoryStream = new MemoryStream())
+                {
+                    await model.Image.CopyToAsync(memoryStream);
+                    imageBytes = memoryStream.ToArray();
+                }
+
                 var service = new Service
                 {
                     ServiceName = model.ServiceName,
                     Price = model.Price,
-                    ProviderId = model.ProviderId
+                    Category=model.Category,
+                    Description=model.Description,
+                    ProviderId = model.ProviderId,
+                    OriginalPrice=model.Price,
+                    Image=imageBytes
                 };
-
+                if (model.Image != null)
+                
                 _context.Add(service);
                 await _context.SaveChangesAsync();
 
                 return RedirectToAction("ProviderDashboard", new { providerId = model.ProviderId });
             }
-            return View(model);
+            return Ok(ModelState);
+        }
+        [HttpGet("Service/GetServiceImage/{serviceName}")]
+        public async Task<IActionResult> GetServiceImage(string serviceName)
+        {
+            var service = await _context.Services
+                .FirstOrDefaultAsync(s => s.ServiceName == serviceName);
+
+            if (service?.Image != null)
+            {
+                return File(service.Image, "image/jpeg");
+            }
+
+            return NotFound();
         }
 
         [Route("Provider/ProviderDashboard/{providerId}")]
@@ -92,18 +124,18 @@ namespace ServeEase_v3.Controllers
 
             if (user == null)
             {
-                return NotFound(); // User not found
+                return NotFound(); 
             }
 
-            // Create the ViewModel
             var model = new ProviderDashboardViewModel
             {
                 ProviderId = provider.Id,
+                UserId=provider.UserId,
                 BusinessName = provider.BusinessName,
                 Username = user.UserName,
                 Email = user.Email,
                 PhoneNumber = user.PhoneNumber,
-                Address = $"{user.Street}, {user.City}, {user.State}, {user.PostalCode}", // Replace fields as per your schema
+                Address = $"{user.Street}, {user.City}, {user.State}, {user.PostalCode}", 
                 IsApproved = provider.IsApproved,
                 Services = provider.Services?.Select(s => new ServiceViewModel
                 {

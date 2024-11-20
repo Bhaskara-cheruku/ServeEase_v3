@@ -26,8 +26,7 @@ builder.Services.AddRazorPages();
 builder.Services.AddIdentity<User, IdentityRole>(options =>
 {
     options.SignIn.RequireConfirmedEmail = true;
-    options.Tokens.PasswordResetTokenProvider = TokenOptions.DefaultProvider;
-    //options.Tokens.PasswordResetTokenLifespan = TimeSpan.FromHours(1);
+    //options.Tokens.PasswordResetTokenProvider = TokenOptions.DefaultProvider; 
 })
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();

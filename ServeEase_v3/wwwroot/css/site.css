@@ -24,7 +24,6 @@ body {
     background-color: #D9D9D9;
 }
 
-/* Fixed header */
 .fixed-header {
     position: fixed;
     top: 0;
@@ -32,7 +31,6 @@ body {
     z-index: 1000;
 }
 
-/* Fixed footer */
 .fixed-footer {
     position: fixed;
     bottom: 0;
@@ -40,8 +38,7 @@ body {
     z-index: 1000;
 }
 
-/* Main content padding */
 .main-content {
-    padding-top: 70px; /* adjust based on header height */
-    padding-bottom: 50px; /* adjust based on footer height */
+    padding-top: 70px;
+    padding-bottom: 50px;
 }

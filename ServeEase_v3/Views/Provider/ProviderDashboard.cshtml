@@ -12,7 +12,7 @@
         <div class="card shadow p-4">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <div class="d-flex align-items-center">
-                    <img src="@Url.Action("GetProfilePicture", "Provider", new { providerId = Model.ProviderId })" 
+                    <img src="@Url.Action("GetProfilePicture", "Profile", new { providerId = Model.UserId })" 
                          alt="Profile picture of @Model.Username"
                          class="rounded-circle" height="80" width="80" />
                     <div class="ml-3">
@@ -50,16 +50,22 @@
                 <div class="row mt-3">
                     @foreach (var service in Model.Services)
                     {
-                        <div class="col-md-6 mb-3">
-                            <div class="card shadow-sm">
-                                <div class="card-body">
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card shadow-sm border-0 rounded">
+                                <div class="card-body text-center">
+                                    <img src="@Url.Action("GetServiceImage", "Provider", new { serviceName = service.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
                                     <h5 class="card-title text-dark font-weight-bold">@service.ServiceName</h5>
                                     <p class="card-text text-muted">Price: @service.Price.ToString("C")</p>
+                                    @* <div class="d-flex justify-content-center">
+                                        <a href="@Url.Action("ServiceDetails", "Provider", new { id = service.ServiceId })" class="btn btn-primary btn-sm">View Details</a>
+                                    </div> *@
+                                    <a href="#" class="btn btn-primary btn-block">View Details</a>
                                 </div>
                             </div>
                         </div>
                     }
                 </div>
+                
 
                 <div class="text-center mt-3">
                     <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addServiceModal">
@@ -70,7 +76,6 @@
         </div>
     </div>
 
-    <!-- Edit Provider Modal -->
     <div class="modal fade" id="editProviderModal" tabindex="-1" aria-labelledby="editProviderModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
@@ -78,14 +83,10 @@
                     <h5 class="modal-title" id="editProviderModalLabel">Edit Provider Details</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                @* <div class="modal-body">
-                    @await Html.PartialAsync("_EditProviderPartial", Model)
-                </div> *@
+                
             </div>
         </div>
     </div>
-
-    <!-- Add Service Modal -->
     <div class="modal fade" id="addServiceModal" tabindex="-1" aria-labelledby="addServiceModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">

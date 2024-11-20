@@ -1,0 +1,96 @@
+﻿@model List<Service>
+
+<div class="container">
+    <h2>Search Results</h2>
+
+    @if (Model.Count > 0)
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Service Name</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var service in Model)
+                {
+                    <tr>
+                        <td>@service.ServiceName</td>
+                        <td>@service.Category</td>
+                        <td>@service.Description</td>
+                        <td>@service.Price</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p>No services found matching your criteria.</p>
+    }
+</div>
+
+
+@* 
+@model PagedList.IPagedList<Service>  
+@using PagedList.Mvc;                 
+@using PagedList;                     <!-- Add PagedList for backend pagination -->
+
+<div class="container">
+    <h2 class="mb-4 text-center">Search Results</h2>
+
+    @if (Model.Count > 0)
+    {
+        <div class="row">
+            @foreach (var service in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="row no-gutters">
+                            <div class="col-md-4">
+                                <img src="@service.Image" alt="@service.ServiceName" class="img-fluid rounded-start" style="max-height: 150px; object-fit: cover;">
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card-body">
+                                    <h5 class="card-title text-primary">@service.ServiceName</h5>
+                                    <p class="card-text">
+                                        <strong>Category:</strong> @service.Category <br />
+                                        <strong>Description:</strong> @service.Description
+                                    </p>
+                                    <p class="card-text">
+                                        <span class="text-success"><strong>Price:</strong> $@service.Price</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="d-flex justify-content-center">
+            @Html.PagedListPager(
+                     Model,
+                     page => Url.Action("SearchServices", new { page }),
+                     new PagedListRenderOptions
+        {
+            DisplayLinkToFirstPage = true,
+            DisplayLinkToLastPage = true,
+            DisplayLinkToPreviousPage = true,
+            DisplayLinkToNextPage = true,
+            MaximumPageNumbersToDisplay = 5,
+            DisplayEllipsesWhenNotShowingAllPageNumbers = true
+        }
+                     )
+        </div>
+    }
+    else
+    {
+        <p class="text-center text-muted">No services found matching your criteria.</p>
+    }
+</div>
+ *@
