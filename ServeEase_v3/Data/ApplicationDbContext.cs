@@ -13,5 +13,6 @@ namespace ServeEase_v3.Data
         }
         public DbSet<Provider> Providers { get; set; }
         public DbSet<Service> Services { get; set; }
+        public DbSet<Brand> Brands { get; set; }
     }
 }

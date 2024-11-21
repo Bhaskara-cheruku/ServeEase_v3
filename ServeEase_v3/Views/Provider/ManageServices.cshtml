@@ -1,0 +1,153 @@
+﻿@* 
+@{
+    ViewBag.Title = "Manage Services";
+    Layout = "_providerLayout";
+    var Model = ViewBag.Services as List<Service>;
+}
+
+<div class="container mt-5">
+    <h2 class="text-center text-primary">Manage Your Services</h2>
+
+    <div class="text-end mb-3">
+        <a href="@Url.Action("AddService", "Provider", new { providerId = ViewBag.ProviderId })"
+           class="btn btn-success">
+            Add New Service
+        </a>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Service Name</th>
+                    <th>Price</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var service in Model)
+                {
+                    <tr>
+                        <td>@service.ServiceName</td>
+                        <td>@service.Price.ToString("C")</td>
+                        <td>@service.Description</td>
+                        <td>
+                            <a href="@Url.Action("EditService", "Provider", new { id = service.Id })"
+                               class="btn btn-warning btn-sm">
+                                Edit
+                            </a>
+                            <a href="@Url.Action("DeleteService", "Provider", new { id = service.Id })"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Are you sure you want to delete this service?');">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-info text-center">
+            @ViewBag.Message
+        </div>
+    }
+</div>
+ *@
+
+
+@{
+    ViewBag.Title = "Manage Services";
+    Layout = "_providerLayout";
+    var Model = ViewBag.Services as List<Service>;
+}
+<head>
+    <style>
+        .service-box {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.2s ease-in-out;
+        }
+
+            .service-box:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            }
+
+        .service-img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+        }
+
+    </style>
+</head>
+<div class="container mt-5">
+    <h2 class="text-center text-primary">Manage Your Services</h2>
+
+    <div class="text-end mb-4">
+        <a href="@Url.Action("AddService", "Provider", new { providerId = ViewBag.ProviderId })"
+           class="btn btn-success">
+            Add New Service
+        </a>
+    </div>
+
+    <div class="column" style="display:flex; flex-direction:column; align-items:center;">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var service in Model)
+            {
+                <div class=" mb-4" >
+                    <div class="card shadow-sm service-box" style="width:700px;">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title m-0 text-primary">@service.ServiceName</h5>
+                            
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div class="card-img-top mb-3 service-img">
+                                <img src="@Url.Action("GetServiceImage", "Provider", new { serviceName = service.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
+                                </div>
+                                <div>
+                                    <p class="mb-1"><strong>Price:</strong> @service.Price.ToString("C")</p>
+                                    <p class="mb-1"><strong>Category:</strong> @service.Category</p>
+                                    <p class="mb-1 text-truncate"><strong>Description:</strong> @service.Description</p>
+                                </div>
+                                <div>
+                                    <div style="display:flex; flex-direction:column;">
+                                    <a href="@Url.Action("EditService", "Provider", new { id = service.Id })"
+                                           class="btn btn-warning btn-sm me-2" style="width:90px;">
+                                        Edit
+                                    </a>
+                                    <a href="@Url.Action("DeleteService", "Provider", new { id = service.Id })"
+                                       class="btn btn-danger btn-sm " style="width:90px;"
+                                       onclick="return confirm('Are you sure you want to delete this service?');">
+                                        Delete
+                                    </a>
+                                </div>
+                                    <div class="card-footer text-end">
+                                        <a href="@Url.Action("ViewDetails", "Provider", new { id = service.Id })"
+                                           class="btn btn-primary btn-sm">
+                                            View Details
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="alert alert-info text-center col-12">
+                No services found. Click "Add New Service" to get started.
+            </div>
+        }
+    </div>
+</div>

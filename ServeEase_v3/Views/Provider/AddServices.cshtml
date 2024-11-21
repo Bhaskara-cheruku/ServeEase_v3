@@ -2,7 +2,7 @@
 @{
     Layout = "_providerLayout";
 }
-<form method="post" enctype="multipart/form-data">
+@* <form method="post" enctype="multipart/form-data">
     <input type="hidden" asp-for="ProviderId" />
     <div>
         <label asp-for="ServiceName"></label>
@@ -28,5 +28,136 @@
         <label asp-for="Image">Upload your photo</label>
         <input type="file" asp-for="Image" class="form-control" />
     </div>
+    <button class="btn btn-secondary" id="addBrandsButton">Add Brands</button>
+
+    <div id="addBrandsModal" class="modal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" >Add Brands</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" data-bs-target="#AddBrandsModal"></button>
+                </div>
+                <div class="modal-body">
+                    @await Html.PartialAsync("_AddBrandsPartial", Model.Brands)
+                </div>
+            </div>
+        </div>
+    </div>
+
     <button type="submit">Add Service</button>
-</form>
+</form> *@
+
+@* 
+
+<form method="post" enctype="multipart/form-data">
+    <input type="hidden" asp-for="ProviderId" />
+    <div>
+        <label asp-for="ServiceName"></label>
+        <input asp-for="ServiceName" required />
+        <span asp-validation-for="ServiceName"></span>
+    </div>
+    <div>
+        <label asp-for="Price"></label>
+        <input asp-for="Price" type="number" step="0.01" required />
+        <span asp-validation-for="Price"></span>
+    </div>
+    <div>
+        <label asp-for="Description"></label>
+        <input asp-for="Description" type="text" required />
+        <span asp-validation-for="Description"></span>
+    </div>
+    <div>
+        <label asp-for="Category"></label>
+        <input asp-for="Category" type="text" required />
+        <span asp-validation-for="Category"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Image">Upload your photo</label>
+        <input type="file" asp-for="Image" class="form-control" />
+    </div>
+
+    <!-- Add Brands Button -->
+    <button type="button" class="btn btn-secondary" id="addBrandsButton" data-bs-toggle="modal" data-bs-target="#addBrandsModal">Add Brands</button>
+
+    <!-- Modal -->
+    <div id="addBrandsModal" class="modal fade" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Brands</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    @await Html.PartialAsync("_AddBrandsPartial", Model.Brands)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button type="submit">Add Service</button>
+</form> *@
+
+<div class="container d-flex justify-content-center align-items-center min-vh-100">
+    <div class="card shadow-lg p-4" style="max-width: 600px; width: 100%;">
+        <h2 class="text-center mb-4">Add Service</h2>
+
+        <form method="post" enctype="multipart/form-data">
+            <input type="hidden" asp-for="ProviderId" />
+
+            <!-- Service Name -->
+            <div class="mb-3">
+                <label asp-for="ServiceName" class="form-label"></label>
+                <input asp-for="ServiceName" class="form-control" required />
+                <span asp-validation-for="ServiceName" class="text-danger"></span>
+            </div>
+
+            <!-- Price -->
+            <div class="mb-3">
+                <label asp-for="Price" class="form-label"></label>
+                <input asp-for="Price" type="number" step="0.01" class="form-control" required />
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+
+            <!-- Description -->
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <input asp-for="Description" type="text" class="form-control" required />
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <!-- Category -->
+            <div class="mb-3">
+                <label asp-for="Category" class="form-label"></label>
+                <input asp-for="Category" type="text" class="form-control" required />
+                <span asp-validation-for="Category" class="text-danger"></span>
+            </div>
+
+            <!-- Image Upload -->
+            <div class="mb-3">
+                <label asp-for="Image" class="form-label">Upload your photo</label>
+                <input type="file" asp-for="Image" class="form-control" />
+            </div>
+
+            <!-- Add Brands Button -->
+            <button type="button" class="btn btn-secondary" style="margin-left:220px; margin-top:15px;" id="addBrandsButton" data-bs-toggle="modal" data-bs-target="#addBrandsModal">
+                Add Brands
+            </button>
+
+            <!-- Modal for Adding Brands -->
+            <div id="addBrandsModal" class="modal fade " tabindex="-1" aria-labelledby="addBrandsModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="addBrandsModalLabel">Add Brands</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            @await Html.PartialAsync("_AddBrandsPartial", Model.Brands)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </form>
+    </div>
+</div>

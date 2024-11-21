@@ -19,5 +19,7 @@ namespace ServeEase_v3.Models
         public byte[]? Image { get; set; }
         public int ProviderId { get; set; }
         public Provider Provider { get; set; }
+
+        public List<int>? Brands { get; set; } = new List<int>();
     }
 }

@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@model ProviderDashboardViewModel
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -25,6 +26,17 @@
                     <ul class="navbar-nav flex-grow-1 d-flex align-items-center ">
                         <li class="nav-item">
                             <a class="nav-link text-dark">Bookings</a>
+                        </li>
+                        <li>
+                            @* <a href="@Url.Action("ManageServices", "Provider", new { providerId = Model.ProviderId })"
+                               class="nav-link text-dark">
+                                Manage Services
+                            </a> *@
+                            <a href="@Url.Action("ManageServices", "Provider", new { providerId = Model?.ProviderId ?? 0 })"
+                               class="nav-link text-dark">
+                                Manage Services
+                            </a>
+
                         </li>
                         <input type="text"
                                placeholder="Search Services"

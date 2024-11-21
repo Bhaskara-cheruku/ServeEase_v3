@@ -12,5 +12,6 @@ namespace ServeEase_v3.Models
         public string BusinessName { get; set; }
         public bool IsApproved { get; set; } = false;
         public ICollection<Service> Services { get; set; }
+        public ICollection<Brand> Brands { get; set; } = new List<Brand>();
     }
 }

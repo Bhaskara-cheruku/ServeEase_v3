@@ -44,9 +44,9 @@
                     <input class="form-control bg-light" readonly type="text" value="@(Model.IsApproved ? "Approved" : "Pending Approval")" />
                 </div>
             </div>
-
+            <div class="bg-light p-3">
             <div class="mt-4">
-                <h2 class="h5 font-weight-semibold">Services</h2>
+                <h2 class="h5 font-weight-semibold" style="text-align:center">Services</h2>
                 <div class="row mt-3">
                     @foreach (var service in Model.Services)
                     {
@@ -65,13 +65,14 @@
                         </div>
                     }
                 </div>
-                
-
+                </div>
+@* 
                 <div class="text-center mt-3">
                     <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addServiceModal">
                         Add More Services
                     </button>
-                </div>
+                </div> *@
+
             </div>
         </div>
     </div>
@@ -87,7 +88,7 @@
             </div>
         </div>
     </div>
-    <div class="modal fade" id="addServiceModal" tabindex="-1" aria-labelledby="addServiceModalLabel" aria-hidden="true">
+@*     <div class="modal fade" id="addServiceModal" tabindex="-1" aria-labelledby="addServiceModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
@@ -99,5 +100,5 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> *@
 </body>

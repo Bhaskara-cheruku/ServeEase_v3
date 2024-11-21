@@ -155,6 +155,32 @@ namespace ServeEase_v3.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ServeEase_v3.Models.Brand", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ImagePath")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ProviderId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProviderId");
+
+                    b.ToTable("Brands");
+                });
+
             modelBuilder.Entity("ServeEase_v3.Models.Provider", b =>
                 {
                     b.Property<int>("Id")
@@ -188,6 +214,9 @@ namespace ServeEase_v3.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Brands")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Category")
                         .IsRequired()
@@ -368,6 +397,13 @@ namespace ServeEase_v3.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ServeEase_v3.Models.Brand", b =>
+                {
+                    b.HasOne("ServeEase_v3.Models.Provider", null)
+                        .WithMany("Brands")
+                        .HasForeignKey("ProviderId");
+                });
+
             modelBuilder.Entity("ServeEase_v3.Models.Provider", b =>
                 {
                     b.HasOne("ServeEase_v3.Models.User", "User")
@@ -392,6 +428,8 @@ namespace ServeEase_v3.Data.Migrations
 
             modelBuilder.Entity("ServeEase_v3.Models.Provider", b =>
                 {
+                    b.Navigation("Brands");
+
                     b.Navigation("Services");
                 });
 #pragma warning restore 612, 618

@@ -47,12 +47,23 @@ namespace ServeEase_v3.Controllers
         [HttpGet]
         public IActionResult AddServices(int providerId)
         {
+            var brands = _context.Brands
+        .Select(b => new BrandViewModel
+        {
+            BrandId = b.Id,
+            BrandName = b.Name
+        }).ToList();
+
             var model = new ServiceViewModel
             {
-                ProviderId = providerId
+
+                ProviderId = providerId,
+                Brands = brands 
             };
+
             return View(model);
         }
+
 
         [HttpPost]
         public async Task<IActionResult> AddServices(ServiceViewModel model)
@@ -82,7 +93,8 @@ namespace ServeEase_v3.Controllers
                     Description=model.Description,
                     ProviderId = model.ProviderId,
                     OriginalPrice=model.Price,
-                    Image=imageBytes
+                    Image=imageBytes,
+                    Brands=model.SelectedBrands
                 };
                 if (model.Image != null)
                 
@@ -146,6 +158,114 @@ namespace ServeEase_v3.Controllers
 
             return View(model);
         }
+        [HttpPost]
+        public IActionResult SaveBrands(List<int> selectedBrands)
+        {
+            
+
+            return RedirectToAction("AddServices"); // Redirect to another action, or show a success message
+        }
+        public IActionResult ManageServices(int ProviderId)
+        {
+          
+            var services = _context.Services.Where(s => s.ProviderId == ProviderId).ToList();
+
+            ViewBag.Services = services;
+            ViewBag.ProviderId = ProviderId;
+
+            return View();
+        }
+
+        public async Task<IActionResult> DeleteService(int id)
+        {
+            var service = await _context.Services.FindAsync(id);
+            if (service == null)
+            {
+                return NotFound();
+            }
+
+            _context.Services.Remove(service);
+            await _context.SaveChangesAsync();
+            return RedirectToAction("ManageServices", new { providerId = service.ProviderId });
+        }
+        [HttpGet]
+        public async Task<IActionResult> EditService(int id)
+        {
+            var service = await _context.Services.FirstOrDefaultAsync(s => s.Id == id);
+            if (service == null)
+            {
+                return NotFound();
+            }
+
+            var Brands = await _context.Brands.ToListAsync();
+            List<BrandViewModel> existedBrands = new List<BrandViewModel>();
+            foreach (var brands in Brands)
+            {
+                existedBrands.Add ( new BrandViewModel
+                {
+                    BrandId = brands.Id,
+                    BrandName = brands.Name
+                });
+               }
+            
+            // Map service data to ViewModel
+            var viewModel = new ServiceViewModel
+            {
+                ServiceId = service.Id,
+                ProviderId = service.ProviderId,
+                ServiceName = service.ServiceName,
+                Category = service.Category,
+                Description = service.Description,
+                Price = service.Price,
+                Brands = existedBrands,
+                SelectedBrands = service.Brands // Already a list of integers
+            };
+
+            return View(viewModel);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditService(ServiceViewModel updatedService)
+        {
+            if (ModelState.IsValid)
+            {
+                var service = await _context.Services.FirstOrDefaultAsync(s => s.Id == updatedService.ServiceId);
+                if (service == null)
+                {
+                    return NotFound();
+                }
+
+                // Update service properties
+                service.ServiceName = updatedService.ServiceName;
+                service.Category = updatedService.Category;
+                service.Description = updatedService.Description;
+                service.Price = updatedService.Price;
+
+                // Update selected brands
+                service.Brands = updatedService.SelectedBrands;
+
+                // Handle image upload
+                if (updatedService.Image != null)
+                {
+                    using var memoryStream = new MemoryStream();
+                    await updatedService.Image.CopyToAsync(memoryStream);
+                    service.Image = memoryStream.ToArray();
+                }
+
+                _context.Services.Update(service);
+                await _context.SaveChangesAsync();
+
+                return RedirectToAction("ManageServices", new { providerId = updatedService.ProviderId });
+            }
+
+            // Reload brands for the dropdown in case of validation errors
+            updatedService.Brands = await _context.Brands
+                .Select(b => new BrandViewModel { BrandId = b.Id, BrandName = b.Name })
+                .ToListAsync();
+
+            return View(updatedService);
+        }
+
 
 
     }
