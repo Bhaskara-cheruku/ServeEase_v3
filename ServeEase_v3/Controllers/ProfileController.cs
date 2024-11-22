@@ -5,11 +5,11 @@ using ServeEase_v3.Models;
 using ServeEase_v3.Services;
 namespace ServeEase_v3.Controllers
 {
-    public class ProfileController : Controller
+    public class ProfileController : BaseController
     {
         private readonly UserProfileService _profileService;
         private readonly ApplicationDbContext _context;
-        public ProfileController(UserProfileService profileService, ApplicationDbContext context)
+        public ProfileController(UserProfileService profileService, ApplicationDbContext context, CategoryService categoryService): base(categoryService)
         {
             _profileService = profileService;
             _context = context;
@@ -99,5 +99,26 @@ namespace ServeEase_v3.Controllers
 
             return View(services.ToList());
         }
+
+
+        public IActionResult LoadServiceDetailsPartial(int id)
+        {
+            var service = _context.Services.Include(s => s.Provider).FirstOrDefault(s => s.Id == id);
+
+            if (service == null)
+            {
+                return NotFound();
+            }
+
+            return PartialView("_ServiceDetailsPartial", service);
+        }
+
+        [HttpPost]
+        public IActionResult AddToCart(int serviceId)
+        {
+            TempData["SuccessMessage"] = "Service added to cart successfully!";
+            return RedirectToAction("Index"); // Redirect to the cart page
+        }
+
     }
 }

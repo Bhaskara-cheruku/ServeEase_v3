@@ -1,0 +1,28 @@
+﻿@using ServeEase_v3.Data
+@inject ApplicationDbContext _context
+@model Service
+
+<div class="container " style="display:flex;flex-direction:column;justify-content:center; align-items:center;">
+    <div class="col-md-6 text-center">
+        <img src="@Url.Action("GetServiceImage", "Provider", new { serviceName = Model.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
+    </div>
+    <div>
+        <div class="m-5">
+            <h3 class="text-primary text-center">@Model.ServiceName</h3>
+            <p><strong>Price:</strong> @Model.Price.ToString("C")</p>
+            <p><strong>Category:</strong> @Model.Category</p>
+            <p><strong>Description:</strong> @Model.Description</p>
+            <form action="@Url.Action("AddToCart", "Cart", new { serviceId = Model.Id })" method="post" class="text-center">
+                <button type="submit" class="btn btn-success">Add to Cart</button>
+            </form>
+        </div>
+    </div>
+    <p><strong><center>Brands We Serve </center></strong></p>
+    <div>
+        @foreach(var BranchId in Model.Brands)
+        {
+            var brands = _context.Brands.FirstOrDefault(b => b.Id == BranchId);
+            <p> @brands.Name</p>
+        }
+    </div>
+</div>

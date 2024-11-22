@@ -1,0 +1,44 @@
+﻿@model ServeEase_v3.Models.ServiceViewModel
+
+@{
+    ViewData["Title"] = "Service Details";
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12">
+            <!-- Back Button -->
+            <a href="javascript:history.back()" class="btn btn-secondary mb-3">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+
+            <!-- Service Details Card -->
+            <div class="card shadow">
+                <div class="card-header text-center">
+                    <h2>@Model.ServiceName</h2>
+                </div>
+                <div class="card-body p-5" style="display:flex;flex-direction:row">
+                    <div class="bg-light" >
+                        <div class="text-center mb-4">
+                            <img src="@Url.Action("GetServiceImage", new { serviceName = Model.ServiceName })" class="img-fluid  rounded " alt="@Model.ServiceName" style="height:250px; width:250px;" />
+                        </div>
+                    </div>
+                    <div class="m-5">
+                    <h5>Provider: @ViewBag.Provider</h5>
+                    <p><strong>Category:</strong> @Model.Category</p>
+                    <p><strong>Description:</strong> @Model.Description</p>
+                    <p><strong>Price:</strong> $@Model.Price</p>
+                    @if (Model.SelectedBrands != null && Model.SelectedBrands.Any())
+                    {
+                            <p><strong>Brands:</strong></p>
+                        @foreach(var Brand in ViewBag.brands)
+                            {
+                                <p>@Brand.Name</p><br />
+                        }
+                    }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

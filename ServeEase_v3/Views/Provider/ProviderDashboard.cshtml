@@ -59,7 +59,9 @@
                                     @* <div class="d-flex justify-content-center">
                                         <a href="@Url.Action("ServiceDetails", "Provider", new { id = service.ServiceId })" class="btn btn-primary btn-sm">View Details</a>
                                     </div> *@
-                                    <a href="#" class="btn btn-primary btn-block">View Details</a>
+                                        <a href="@Url.Action("ViewDetails", "Provider", new { id = service.ServiceId})" class="btn btn-primary btn-sm">
+                                            View Details
+                                        </a>
                                 </div>
                             </div>
                         </div>

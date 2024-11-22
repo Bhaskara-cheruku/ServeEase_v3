@@ -1,4 +1,11 @@
-﻿@model ProviderDashboardViewModel
+﻿@using Microsoft.AspNetCore.Identity
+@inject ServeEase_v3.Data.ApplicationDbContext Context
+@inject SignInManager<User> SignInManager
+@inject UserManager<User> UserManager
+@{
+    var provider = Context.Providers.FirstOrDefault(p => p.UserId == UserManager.GetUserId(User));
+}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,14 +35,14 @@
                             <a class="nav-link text-dark">Bookings</a>
                         </li>
                         <li>
-                            @* <a href="@Url.Action("ManageServices", "Provider", new { providerId = Model.ProviderId })"
-                               class="nav-link text-dark">
-                                Manage Services
-                            </a> *@
-                            <a href="@Url.Action("ManageServices", "Provider", new { providerId = Model?.ProviderId ?? 0 })"
+                            <a href="@Url.Action("ManageServices", "Provider", new { providerId = provider.Id })"
                                class="nav-link text-dark">
                                 Manage Services
                             </a>
+                            @* <a href="@Url.Action("ManageServices", "Provider", new { providerId = provider.Id ?? 0 })"
+                               class="nav-link text-dark">
+                                Manage Services
+                            </a> *@
 
                         </li>
                         <input type="text"

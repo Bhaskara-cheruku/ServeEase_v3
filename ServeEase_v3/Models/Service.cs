@@ -21,5 +21,6 @@ namespace ServeEase_v3.Models
         public Provider Provider { get; set; }
 
         public List<int>? Brands { get; set; } = new List<int>();
+        public ICollection<Brand> Brand;
     }
 }

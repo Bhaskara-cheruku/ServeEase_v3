@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using ServeEase_v3.Data;
 using ServeEase_v3.Models;
+using System;
 
 namespace ServeEase_v3.Controllers
 {
@@ -151,6 +152,7 @@ namespace ServeEase_v3.Controllers
                 IsApproved = provider.IsApproved,
                 Services = provider.Services?.Select(s => new ServiceViewModel
                 {
+                    ServiceId = s.Id,
                     ServiceName = s.ServiceName,
                     Price = s.Price
                 }).ToList() ?? new List<ServiceViewModel>()
@@ -266,7 +268,39 @@ namespace ServeEase_v3.Controllers
             return View(updatedService);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> ViewDetails(int id)
+        {
+            var service = await _context.Services
+                .Include(s => s.Provider)
+                .FirstOrDefaultAsync(s => s.Id == id);
 
+            if (service == null)
+            {
+                return NotFound();
+            }
+
+            var ServicePrice = (decimal)service.OriginalPrice;
+            var model = new ServiceViewModel
+            {
+                ServiceId = service.Id,
+                ServiceName = service.ServiceName,
+                Category = service.Category,
+                Description = service.Description,
+                Price = ServicePrice,
+                SelectedBrands = service.Brands, // Assuming Brands is a list of IDs or names
+                
+            };
+            var brands = await _context.Brands
+                               .Where(b => model.SelectedBrands.Contains(b.Id))
+                               .ToListAsync();
+            Console.WriteLine($"Number of Brands found: {brands.Count}");
+            ViewBag.Provider = service.Provider?.BusinessName;
+            ViewBag.Brands = brands;
+            return View(model);
+        }
+
+        
 
     }
 }

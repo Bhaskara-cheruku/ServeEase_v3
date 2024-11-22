@@ -1,6 +1,5 @@
-﻿@using ServeEase_v3
-@inject ServeEase_v3.Data.ApplicationDbContext _context
+﻿
 @{
-    ViewBag.Categories = _context.Services.Select(s => s.Category).Distinct().ToList();
+  
     Layout = "_Layout";
 }

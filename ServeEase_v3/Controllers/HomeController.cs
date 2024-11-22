@@ -3,15 +3,16 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ServeEase_v3.Data;
 using ServeEase_v3.Models;
+using ServeEase_v3.Services;
 
 namespace ServeEase_v3.Controllers
 {
-    public class HomeController : Controller
+    public class HomeController : BaseController
     {
         private readonly ILogger<HomeController> _logger;
         private readonly ApplicationDbContext _context;
 
-        public HomeController(ILogger<HomeController> logger,ApplicationDbContext context)
+        public HomeController(ILogger<HomeController> logger,ApplicationDbContext context, CategoryService categoryService) : base(categoryService)
         {
             _logger = logger;
             _context = context;

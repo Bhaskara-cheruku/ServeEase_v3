@@ -79,8 +79,8 @@
             }
 
         .service-img {
-            width: 60px;
-            height: 60px;
+            width: fit-content;
+            height:fit-content  ;
             object-fit: cover;
         }
 
@@ -90,7 +90,7 @@
     <h2 class="text-center text-primary">Manage Your Services</h2>
 
     <div class="text-end mb-4">
-        <a href="@Url.Action("AddService", "Provider", new { providerId = ViewBag.ProviderId })"
+        <a href="@Url.Action("AddServices", "Provider", new { providerId = ViewBag.ProviderId })"
            class="btn btn-success">
             Add New Service
         </a>
@@ -108,19 +108,22 @@
                             
                         </div>
                         <div class="card-body">
-                            <div class="d-flex justify-content-between">
-                                <div class="card-img-top mb-3 service-img">
+                            <div class="d-flex justify-content-around">
+                                <div class=" service-img">
                                 <img src="@Url.Action("GetServiceImage", "Provider", new { serviceName = service.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
                                 </div>
-                                <div>
+
+                                <div class="mt-5 w-50 m-lg-5">
                                     <p class="mb-1"><strong>Price:</strong> @service.Price.ToString("C")</p>
                                     <p class="mb-1"><strong>Category:</strong> @service.Category</p>
                                     <p class="mb-1 text-truncate"><strong>Description:</strong> @service.Description</p>
                                 </div>
-                                <div>
-                                    <div style="display:flex; flex-direction:column;">
+                                
+                            </div>
+                            <div>
+                                <div style="display:flex; flex-direction:row; margin-left:225px; margin-bottom:4px;">
                                     <a href="@Url.Action("EditService", "Provider", new { id = service.Id })"
-                                           class="btn btn-warning btn-sm me-2" style="width:90px;">
+                                       class="btn btn-warning btn-sm me-2" style="width:90px;">
                                         Edit
                                     </a>
                                     <a href="@Url.Action("DeleteService", "Provider", new { id = service.Id })"
@@ -129,12 +132,11 @@
                                         Delete
                                     </a>
                                 </div>
-                                    <div class="card-footer text-end">
-                                        <a href="@Url.Action("ViewDetails", "Provider", new { id = service.Id })"
-                                           class="btn btn-primary btn-sm">
-                                            View Details
-                                        </a>
-                                    </div>
+                                <div class="card-footer text-end">
+                                    <a href="@Url.Action("ViewDetails", "Provider", new { id = service.Id })"
+                                       class="btn btn-primary btn-sm">
+                                        View Details
+                                    </a>
                                 </div>
                             </div>
                         </div>
