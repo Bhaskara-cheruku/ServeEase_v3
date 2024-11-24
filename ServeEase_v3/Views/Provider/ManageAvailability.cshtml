@@ -1,0 +1,81 @@
+﻿@model ProviderAvailabilityViewModel
+@{
+    Layout = "_providerLayout";
+}
+
+<h2>Manage Availability</h2>
+
+<div>
+    <h4>Select Available Dates</h4>
+    <form method="post">
+        <input type="hidden" asp-for="ProviderId" />
+
+        <label for="available-dates">Available Dates:</label>
+        <input type="text" id="available-dates" name="AvailableDates" class="form-control" readonly />
+
+        <label asp-for="MaxBookings">Max Bookings Per Day:</label>
+        <input asp-for="MaxBookings" class="form-control" type="number" min="1" />
+
+        <button type="submit" class="btn btn-primary mt-2">Add Availability</button>
+    </form>
+</div>
+
+<hr />
+
+<div>
+    <h4>Existing Availability</h4>
+    @if (Model.ExistingAvailabilities.Any())
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Max Bookings</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var availability in Model.ExistingAvailabilities)
+                {
+                    <tr>
+                        <td>@availability.AvailableDate.ToShortDateString()</td>
+                        <td>@availability.MaxBookings</td>
+                        <td>
+                            <form method="post" asp-action="DeleteAvailability">
+                                <input type="hidden" name="id" value="@availability.Id" />
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p>No availability dates added yet.</p>
+    }
+</div>
+
+@section Scripts {
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+
+    <script>
+        $(function () {
+            $('#available-dates').datepicker({
+                dateFormat: 'yy-mm-dd',
+                onSelect: function (dateText) {
+                    let existingDates = $('#available-dates').val();
+
+                    // Check if the dateText is already in the value, prevent duplication
+                    if (!existingDates.includes(dateText)) {
+                        $('#available-dates').val(existingDates ? existingDates + ',' + dateText : dateText);
+                    }
+                }
+            });
+        });
+    </script>
+
+}

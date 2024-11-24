@@ -1,0 +1,14 @@
+﻿namespace ServeEase_v3.Models
+{
+    public class Booking
+    {
+        public int Id { get; set; }
+        public int ServiceId { get; set; }
+        public Service Service { get; set; }
+        public DateTime BookingDate { get; set; }
+        public string UserId { get; set; } // Assuming UserId is a string
+        public User user { get; set; }
+        public string Status { get; set; } // e.g., Pending, Confirmed, Completed
+        public string CancellationReason { get; set; }
+    }
+}

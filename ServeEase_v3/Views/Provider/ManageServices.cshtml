@@ -109,7 +109,7 @@
                         </div>
                         <div class="card-body">
                             <div class="d-flex justify-content-around">
-                                <div class=" service-img">
+                                <div class="service-img rounded-3">
                                 <img src="@Url.Action("GetServiceImage", "Provider", new { serviceName = service.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
                                 </div>
 
@@ -123,7 +123,7 @@
                             <div>
                                 <div style="display:flex; flex-direction:row; margin-left:225px; margin-bottom:4px;">
                                     <a href="@Url.Action("EditService", "Provider", new { id = service.Id })"
-                                       class="btn btn-warning btn-sm me-2" style="width:90px;">
+                                       class="btn  btn-sm me-2" style="width:90px; background-color:#9ad15c;">
                                         Edit
                                     </a>
                                     <a href="@Url.Action("DeleteService", "Provider", new { id = service.Id })"

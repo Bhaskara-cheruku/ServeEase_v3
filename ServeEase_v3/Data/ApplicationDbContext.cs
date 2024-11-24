@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using ServeEase_v3.Models;
 
@@ -14,5 +15,31 @@ namespace ServeEase_v3.Data
         public DbSet<Provider> Providers { get; set; }
         public DbSet<Service> Services { get; set; }
         public DbSet<Brand> Brands { get; set; }
+        public DbSet<Availability> Availabilities { get; set; }
+        public DbSet<Booking> Bookings { get; set; }
+        public DbSet<Cart> Carts { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // Service to Bookings (One-to-Many)
+            modelBuilder.Entity<Booking>()
+                .HasOne(b => b.Service)
+                .WithMany(s => s.Bookings)
+                .HasForeignKey(b => b.ServiceId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // User to Bookings (One-to-Many)
+            modelBuilder.Entity<Booking>()
+                .HasOne(b => b.user)
+                .WithMany(u => u.Bookings)
+                .HasForeignKey(b => b.UserId);
+
+            
+
+
+        }
+
     }
 }

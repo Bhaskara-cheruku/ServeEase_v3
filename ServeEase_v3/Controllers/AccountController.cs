@@ -75,7 +75,7 @@ namespace ServeEase_v3.Controllers
                     }
                     await GenerateAndSendEmailToken(user, "ConfirmEmail", "ConfirmEmail");
                     TempData["Message"] = "Registration successful! Please check your email to confirm your account.";
-                    return RedirectToAction("Login");
+                    return RedirectToAction("Index","Home");
                 }
                 foreach (var error in result.Errors)
                 {
@@ -128,7 +128,7 @@ namespace ServeEase_v3.Controllers
                         {
                             return RedirectToAction("ManageProviders", "Admin"); // Redirect to Admin dashboard
                         }
-                        else if (roles.Contains("Provider"))
+                        else if (roles.Contains("PROVIDER"))
                         {
                             var provider = await _context.Providers
                                                   .FirstOrDefaultAsync(p => p.UserId == user.Id);

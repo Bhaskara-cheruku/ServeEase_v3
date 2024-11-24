@@ -1,0 +1,11 @@
+﻿namespace ServeEase_v3.Models
+{
+    public class BookingViewModel
+    {
+        public int BookingId { get; set; }
+        public string ServiceName { get; set; }
+        public string CustomerName { get; set; }
+        public string CustomerContact { get; set; }
+        public DateTime BookingDate { get; set; }
+    }
+}

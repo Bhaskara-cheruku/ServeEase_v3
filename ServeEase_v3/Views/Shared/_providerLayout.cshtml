@@ -45,9 +45,21 @@
                             </a> *@
 
                         </li>
-                        <input type="text"
-                               placeholder="Search Services"
-                               class="form-control rounded-pill px-4  border-light shadow-sm" style=" width:400px; margin-left:25%; ">
+                        <li>
+                            <a href="@Url.Action("ManageAvailability", "Provider", new { providerId = provider.Id })"
+                               class="nav-link text-dark">
+                                Manage Availability
+                            </a>
+
+                        </li>
+                        <li>
+                            <a href="@Url.Action("TodayBookings", "Provider", new { providerId = provider.Id })" class="nav-link text-dark">Today's Bookings</a>
+                            </li>
+                            <li>
+                            <a href="@Url.Action("BookingHistory", "Provider", new { providerId = provider.Id })" class="nav-link text-dark">Booking History</a>
+
+                        </li>
+                        
                     </ul>
 
                     <div class="d-flex align-items-center" style="  margin-left:5%;>

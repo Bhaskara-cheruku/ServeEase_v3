@@ -155,6 +155,65 @@ namespace ServeEase_v3.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ServeEase_v3.Models.Availability", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AvailableDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("MaxBookings")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProviderId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProviderId");
+
+                    b.ToTable("Availabilities");
+                });
+
+            modelBuilder.Entity("ServeEase_v3.Models.Booking", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("BookingDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CancellationReason")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Bookings");
+                });
+
             modelBuilder.Entity("ServeEase_v3.Models.Brand", b =>
                 {
                     b.Property<int>("Id")
@@ -179,6 +238,34 @@ namespace ServeEase_v3.Data.Migrations
                     b.HasIndex("ProviderId");
 
                     b.ToTable("Brands");
+                });
+
+            modelBuilder.Entity("ServeEase_v3.Models.Cart", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AddedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceId");
+
+                    b.ToTable("Carts");
                 });
 
             modelBuilder.Entity("ServeEase_v3.Models.Provider", b =>
@@ -397,11 +484,52 @@ namespace ServeEase_v3.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ServeEase_v3.Models.Availability", b =>
+                {
+                    b.HasOne("ServeEase_v3.Models.Provider", "Provider")
+                        .WithMany()
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Provider");
+                });
+
+            modelBuilder.Entity("ServeEase_v3.Models.Booking", b =>
+                {
+                    b.HasOne("ServeEase_v3.Models.Service", "Service")
+                        .WithMany("Bookings")
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ServeEase_v3.Models.User", "user")
+                        .WithMany("Bookings")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Service");
+
+                    b.Navigation("user");
+                });
+
             modelBuilder.Entity("ServeEase_v3.Models.Brand", b =>
                 {
                     b.HasOne("ServeEase_v3.Models.Provider", null)
                         .WithMany("Brands")
                         .HasForeignKey("ProviderId");
+                });
+
+            modelBuilder.Entity("ServeEase_v3.Models.Cart", b =>
+                {
+                    b.HasOne("ServeEase_v3.Models.Service", "service")
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("service");
                 });
 
             modelBuilder.Entity("ServeEase_v3.Models.Provider", b =>
@@ -431,6 +559,16 @@ namespace ServeEase_v3.Data.Migrations
                     b.Navigation("Brands");
 
                     b.Navigation("Services");
+                });
+
+            modelBuilder.Entity("ServeEase_v3.Models.Service", b =>
+                {
+                    b.Navigation("Bookings");
+                });
+
+            modelBuilder.Entity("ServeEase_v3.Models.User", b =>
+                {
+                    b.Navigation("Bookings");
                 });
 #pragma warning restore 612, 618
         }

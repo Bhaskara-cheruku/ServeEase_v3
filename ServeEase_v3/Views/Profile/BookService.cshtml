@@ -1,0 +1,25 @@
+﻿@model Tuple<int, DateTime> // You can pass serviceId and bookingDate as a model
+
+@{
+    ViewBag.Title = "Book Service";
+}
+
+<h2>Book Service</h2>
+
+@if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+{
+    <div class="alert alert-danger">
+        @ViewBag.ErrorMessage
+    </div>
+}
+
+<form asp-action="BookService" method="post">
+    <input type="hidden" name="serviceId" value="@Model.Item1" />
+
+    <div class="form-group">
+        <label for="bookingDate">Select Booking Date</label>
+        <input type="date" id="bookingDate" name="bookingDate" value="@Model.Item2.ToString("yyyy-MM-dd")" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Confirm Booking</button>
+</form>

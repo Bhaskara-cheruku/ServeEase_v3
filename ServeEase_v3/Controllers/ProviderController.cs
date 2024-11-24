@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ServeEase_v3.Data;
 using ServeEase_v3.Models;
 using System;
+using System.Globalization;
 
 namespace ServeEase_v3.Controllers
 {
@@ -299,8 +300,145 @@ namespace ServeEase_v3.Controllers
             ViewBag.Brands = brands;
             return View(model);
         }
+        [HttpGet]
+        public IActionResult ManageAvailability(int providerId)
+        {
+            var existingAvailabilities = _context.Availabilities
+                .Where(a => a.ProviderId == providerId)
+                .ToList();
 
-        
+            var model = new ProviderAvailabilityViewModel
+            {
+                ProviderId = providerId,
+                ExistingAvailabilities = existingAvailabilities
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ManageAvailability(ProviderAvailabilityViewModel model, string availableDates)
+        {
+            if (!string.IsNullOrEmpty(availableDates))
+            {
+                // Convert the comma-separated dates into a List<DateTime>
+                model.AvailableDates = availableDates.Split(',')
+                    .Select(date => DateTime.ParseExact(date.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture))
+                    .ToList();
+                model.AvailableDates = availableDates.Split(',')
+                .Select(date =>
+                {
+                    DateTime parsedDate;
+                    return DateTime.TryParseExact(date.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out parsedDate)
+                    ? parsedDate
+            :       (DateTime?)null;
+                 })
+                .Where(d => d.HasValue)
+                .Select(d => d.Value)
+                .ToList();
+            }
+
+            if (model.AvailableDates != null && model.AvailableDates.Any())
+            {
+                foreach (var date in model.AvailableDates)
+                {
+                    var existingAvailability = _context.Availabilities
+                        .FirstOrDefault(a => a.ProviderId == model.ProviderId && a.AvailableDate.Date == date.Date);
+
+                    if (existingAvailability == null)
+                    {
+                        var availability = new Availability
+                        {
+                            ProviderId = model.ProviderId,
+                            AvailableDate = date,
+                            MaxBookings = model.MaxBookings
+                        };
+                        _context.Availabilities.Add(availability);
+                    }
+                    else
+                    {
+                        existingAvailability.MaxBookings = model.MaxBookings; // Update max bookings if date exists
+                    }
+                }
+
+                await _context.SaveChangesAsync();
+                return RedirectToAction("ProviderDashboard", new { providerId = model.ProviderId });
+            }
+
+            ModelState.AddModelError("", "Please select at least one available date.");
+            model.ExistingAvailabilities = _context.Availabilities
+                .Where(a => a.ProviderId == model.ProviderId)
+                .ToList();
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteAvailability(int id)
+        {
+            var availability = _context.Availabilities.Find(id);
+            if (availability != null)
+            {
+                _context.Availabilities.Remove(availability);
+                await _context.SaveChangesAsync();
+            }
+            return RedirectToAction("ManageAvailability", new { providerId = availability.ProviderId });
+        }
+
+
+        public async Task<IActionResult> ProviderBookings(int providerId)
+        {
+            var bookings = await _context.Bookings
+                .Include(b => b.Service)
+                .Where(b => b.Service.ProviderId == providerId)
+                .ToListAsync();
+
+            return View(bookings);
+        }
+
+        [HttpGet]
+        public IActionResult TodayBookings(int providerId)
+        {
+            var today = DateTime.Today;
+
+            // Fetch bookings for the provider's services
+            var bookings = _context.Bookings
+                .Include(b => b.Service)
+                .Where(b => b.Service.ProviderId == providerId && b.BookingDate.Date == today)
+                .Select(b => new BookingViewModel
+                {
+                    BookingId = b.Id,
+                    ServiceName = b.Service.ServiceName,
+                    CustomerName = b.user.UserName,
+                    CustomerContact = b.user.PhoneNumber,
+                    BookingDate = b.BookingDate
+                }).ToList();
+
+            ViewBag.ProviderId = providerId;
+            return View(bookings);
+        }
+
+        [HttpGet]
+        public IActionResult BookingHistory(int providerId)
+        {
+            var today = DateTime.Today;
+
+            // Fetch past bookings for the provider's services
+            var bookings = _context.Bookings
+                .Include(b => b.Service)
+                .Where(b => b.Service.ProviderId == providerId && b.BookingDate.Date < today)
+                .Select(b => new BookingViewModel
+                {
+                    BookingId = b.Id,
+                    ServiceName = b.Service.ServiceName,
+                    CustomerName = b.user.UserName,
+                    CustomerContact = b.user.PhoneNumber,
+                    BookingDate = b.BookingDate
+                }).ToList();
+
+            ViewBag.ProviderId = providerId;
+            return View(bookings);
+        }
+
 
     }
 }

@@ -1,7 +1,9 @@
 ﻿@using ServeEase_v3.Data
 @inject ApplicationDbContext _context
 @model Service
-
+@{
+    var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+}
 <div class="container " style="display:flex;flex-direction:column;justify-content:center; align-items:center;">
     <div class="col-md-6 text-center">
         <img src="@Url.Action("GetServiceImage", "Provider", new { serviceName = Model.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
@@ -12,9 +14,15 @@
             <p><strong>Price:</strong> @Model.Price.ToString("C")</p>
             <p><strong>Category:</strong> @Model.Category</p>
             <p><strong>Description:</strong> @Model.Description</p>
-            <form action="@Url.Action("AddToCart", "Cart", new { serviceId = Model.Id })" method="post" class="text-center">
+            <form action="@Url.Action("AddToCart", "Profile", new { serviceId = Model.Id })" method="post" class="text-center">
+                <input type="number" name="quantity" value="1" min="1" class="form-control mb-2" style="width: 80px; display: inline;">
+                <div class="form-group">
+                    <label for="bookingDate">Select Booking Date</label>
+                    <input type="date" id="bookingDate" name="bookingDate" value=@ViewBag.BookingDate class="form-control" />
+                </div>
                 <button type="submit" class="btn btn-success">Add to Cart</button>
             </form>
+
         </div>
     </div>
     <p><strong><center>Brands We Serve </center></strong></p>

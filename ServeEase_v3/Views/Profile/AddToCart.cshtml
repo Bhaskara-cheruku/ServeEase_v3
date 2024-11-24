@@ -1,0 +1,13 @@
+﻿@{
+    var successMessage = TempData["SuccessMessage"] as string;
+}
+
+@if (!string.IsNullOrEmpty(successMessage))
+{
+    <div class="alert alert-success">
+        @successMessage
+    </div>
+}
+
+<!-- Add your cart display or other relevant content here -->
+<h2>Welcome to the Service Cart</h2>

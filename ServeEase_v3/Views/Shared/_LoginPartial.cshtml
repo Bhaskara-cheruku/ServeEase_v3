@@ -34,6 +34,8 @@
                 <form class="form-inline" asp-area="Identity" asp-controller="Account" asp-action="Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
                     <button type="submit" class="nav-link btn btn-link text-dark dropdown-item">Logout</button>
                 </form>
+                <a class="nav-link text-dark dropdown-item" asp-area="Identity" asp-controller="Profile" asp-action="MyBookings" title="Manage">My Bookings</a>
+
             </ul>
         </div>
 }

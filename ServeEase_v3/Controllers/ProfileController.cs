@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ServeEase_v3.Data;
 using ServeEase_v3.Models;
 using ServeEase_v3.Services;
+using System.Security.Claims;
 namespace ServeEase_v3.Controllers
 {
     public class ProfileController : BaseController
@@ -51,20 +52,21 @@ namespace ServeEase_v3.Controllers
         [HttpPost]
         public async Task<IActionResult> Edit(User model)
         {
+            var user = await _profileService.GetUserAsync(User);
+            if (model.Photo == null)
+            {
+                model.Photo = user.Photo;
+            }
             if (!ModelState.IsValid)
             {
                 return Ok(ModelState);
             }
 
-            var user = await _profileService.GetUserAsync(User);
             if (user == null)
             {
                 return NotFound();
             }
-            if(model.Photo == null)
-            {
-                model.Photo = user.Photo;
-            }
+            
             var result = await _profileService.UpdateUserAsync(user, model);
 
             if (!result.Succeeded)
@@ -109,15 +111,250 @@ namespace ServeEase_v3.Controllers
             {
                 return NotFound();
             }
-
+             ViewBag.bookingDate = DateTime.Now; 
             return PartialView("_ServiceDetailsPartial", service);
         }
 
-        [HttpPost]
-        public IActionResult AddToCart(int serviceId)
+        
+        
+
+        public async Task<bool> IsServiceAvailable(int providerId, DateTime date)
         {
-            TempData["SuccessMessage"] = "Service added to cart successfully!";
-            return RedirectToAction("Index"); // Redirect to the cart page
+            var availability = await _context.Availabilities
+                .Include(b=>b.Provider)
+                .FirstOrDefaultAsync(a => a.ProviderId == providerId && a.AvailableDate == date);
+
+            if (availability == null)
+                return false;
+
+            var bookingsOnDate = await _context.Bookings
+                .CountAsync(b => b.Service.ProviderId == providerId && b.BookingDate == date);
+
+            return bookingsOnDate < availability.MaxBookings;
+        }
+        
+        public async Task<IActionResult> MyBookings()
+        {
+            var user = await _profileService.GetUserAsync(User); // Assuming authentication
+            var bookings = await _context.Bookings
+                .Include(b => b.Service)
+                .Where(b => b.UserId == user.Id)
+                .ToListAsync();
+                          
+            return View(bookings);
+        }
+        [HttpPost]
+        public async Task<IActionResult> AddToCart(int serviceId, int quantity, DateTime bookingDate)
+        {
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            var service = await _context.Services.Include(s => s.Provider).FirstOrDefaultAsync(s => s.Id == serviceId);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+            if (service == null)
+                return NotFound();
+
+            var isAvailable = await IsServiceAvailable(service.ProviderId, bookingDate);
+            if (!isAvailable)
+            {
+                ViewBag.ErrorMessage = "The service is not available on the selected date.";
+                return RedirectToAction("SearchServices", new {service.Category , service.ServiceName});
+            }
+
+            // Check if the item already exists in the cart
+            var existingCartItem = await _context.Carts
+                .FirstOrDefaultAsync(c => c.ServiceId == serviceId && c.UserId == userId);
+
+            if (existingCartItem != null)
+            {
+                // Update the quantity if the item already exists
+                existingCartItem.Quantity += quantity;
+                _context.Carts.Update(existingCartItem);
+            }
+            else
+            {
+                // Add a new item to the cart
+                var newCartItem = new Cart
+                {
+                    ServiceId = serviceId,
+                    UserId = userId,
+                    Quantity = quantity,
+                    AddedDate = DateTime.UtcNow
+                };
+
+                await _context.Carts.AddAsync(newCartItem);
+            }
+
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction("Cart"); // Redirect to the Cart view
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> BookService(int serviceId, DateTime bookingDate)
+        {
+            var service = await _context.Services.Include(s => s.Provider).FirstOrDefaultAsync(s => s.Id == serviceId);
+            if (service == null)
+                return NotFound();
+
+            var isAvailable = await IsServiceAvailable(service.ProviderId, bookingDate);
+            if (!isAvailable)
+            {
+                ViewBag.ErrorMessage = "The service is not available on the selected date.";
+                return View("BookService", new Tuple<int, DateTime>(serviceId, bookingDate));
+            }
+
+
+            var booking = new Booking
+            {
+                ServiceId = serviceId,
+                BookingDate = bookingDate,
+                UserId = User.Identity.Name, // Assuming you have authentication
+                Status = "Pending"
+            };
+
+            _context.Bookings.Add(booking);
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction("MyBookings"); // Redirect to the user's bookings page
+        }
+        public async Task<List<CartItemViewModel>> GetCartItemsAsync(string userId)
+        {
+            var cartItems = await _context.Carts
+                .Where(c => c.UserId == userId)
+                .Join(
+                    _context.Services,
+                    cart => cart.ServiceId,
+                    service => service.Id,
+                    (cart, service) => new CartItemViewModel
+                    {
+                        CartId = cart.Id,
+                        ServiceId = service.Id,
+                        ServiceName = service.ServiceName,
+                        Price = service.Price,
+                        Quantity = cart.Quantity
+                    })
+                .ToListAsync();
+
+            return cartItems;
+        }
+
+
+
+        public async Task RemoveFromCart(string userId, int serviceId)
+        {
+            var cartItem = await _context.Carts
+                .FirstOrDefaultAsync(c => c.UserId == userId && c.ServiceId == serviceId);
+
+            if (cartItem != null)
+            {
+                _context.Carts.Remove(cartItem);
+                await _context.SaveChangesAsync();
+
+            }
+        }
+        [HttpPost]
+        public async Task<IActionResult> RemoveFromCart(int serviceId)
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (userId == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            await RemoveFromCart(userId, serviceId); // Use the existing RemoveFromCart method
+            return RedirectToAction("Cart");
+        }
+
+
+        public async Task ClearCart(string userId)
+        {
+            var cartItems = _context.Carts.Where(c => c.UserId == userId);
+            _context.Carts.RemoveRange(cartItems);
+            await _context.SaveChangesAsync();
+        }
+            public async Task<IActionResult> Cart()
+            {
+                var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                var cartItems = await GetCartItemsAsync(userId);
+                if (userId == null)
+                {
+                    return RedirectToAction("Login", "Account"); // Redirect to login if user is not authenticated
+                }
+
+                 // Fetch cart items
+                return View(cartItems);
+            }
+        [HttpPost]
+        public IActionResult Checkout()
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var CartItems =_context.Carts.
+                Include(c => c.service)
+                .Where(c => c.UserId == userId).ToList();
+            if (userId == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+            if (CartItems == null || !CartItems.Any())
+            {
+                return RedirectToAction("Cart"); // Redirect to cart if the model is empty
+            }
+            // Redirect to the payment page or render a Checkout view
+            var model = CartItems.Select(c => new CartItemViewModel
+            {
+                ServiceId=c.ServiceId,
+                CartId=c.Id,
+                ServiceName = c.service.ServiceName,
+                Price = c.service.Price,
+                Quantity = c.Quantity,
+            }
+            ).ToList();
+            return View(model);
+        }
+
+        [HttpPost]
+        public IActionResult ProcessPayment()
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+
+            if (userId == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            // Payment processing logic here
+
+            // Clear the cart after successful payment
+
+            var cartItems = _context.Carts
+        .Where(c => c.UserId == userId)
+        .Include(c => c.service) // Include service details
+        .ToList();
+            if (cartItems == null || !cartItems.Any())
+            {
+                return RedirectToAction("Cart"); // Redirect to cart if no items are found
+            }
+            foreach (var cartItem in cartItems)
+            {
+                var booking = new Booking
+                {
+                    ServiceId = cartItem.ServiceId,
+                    Service = cartItem.service,
+                    UserId = userId,
+                    BookingDate = DateTime.Now,
+                    Status = "Confirmed", // Assuming initial status is "Confirmed"
+                    CancellationReason = "Null"
+                };
+
+                _context.Bookings.Add(booking);
+            }
+            _context.SaveChanges();
+            ClearCart(userId);
+            return View("PaymentConfirmation");
         }
 
     }

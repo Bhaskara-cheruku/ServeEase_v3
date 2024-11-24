@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
 using ServeEase_v3.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
 namespace ServeEase_v3.Services
 {
     public class UserProfileService : IUserProfileService
@@ -43,6 +45,59 @@ namespace ServeEase_v3.Services
 
             return await _userManager.UpdateAsync(user);
         }
+
+        //public async Task<bool> IsServiceAvailable(int providerId, DateTime date)
+        //{
+        //    var availability = await _context.ProviderAvailabilities
+        //        .FirstOrDefaultAsync(a => a.ProviderId == providerId && a.AvailableDate == date);
+
+        //    if (availability == null)
+        //        return false;
+
+        //    var bookingsOnDate = await _context.Bookings
+        //        .CountAsync(b => b.ProviderId == providerId && b.BookingDate == date);
+
+        //    return bookingsOnDate < availability.MaxBookings;
+        //}
+        //[HttpPost]
+        //public async Task<IActionResult> BookService(int serviceId, DateTime bookingDate)
+        //{
+        //    var service = await _context.Services.Include(s => s.Provider).FirstOrDefaultAsync(s => s.Id == serviceId);
+        //    if (service == null)
+        //        return NotFound();
+
+        //    var isAvailable = await IsServiceAvailable(service.ProviderId, bookingDate);
+        //    if (!isAvailable)
+        //    {
+        //        ModelState.AddModelError("", "The service is not available on the selected date.");
+        //        return View(); // Redirect to booking form or handle error
+        //    }
+
+        //    var booking = new Booking
+        //    {
+        //        ServiceId = serviceId,
+        //        BookingDate = bookingDate,
+        //        UserId = User.Identity.Name, // Assuming you have authentication
+        //        ProviderId = service.ProviderId,
+        //        Status = "Pending"
+        //    };
+
+        //    _context.Bookings.Add(booking);
+        //    await _context.SaveChangesAsync();
+
+        //    return RedirectToAction("MyBookings"); // Redirect to the user's bookings page
+        //}
+        //public async Task<IActionResult> MyBookings()
+        //{
+        //    var userId = User.Identity.Name; // Assuming authentication
+        //    var bookings = await _context.Bookings
+        //        .Include(b => b.Service)
+        //        .Where(b => b.UserId == userId)
+        //        .ToListAsync();
+
+        //    return View(bookings);
+        //}
+
 
     }
 }
