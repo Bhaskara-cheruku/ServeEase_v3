@@ -1,4 +1,4 @@
-﻿@model IEnumerable<Booking>
+﻿@* @model IEnumerable<Booking>
 
 @{
     ViewBag.Title = "My Bookings";
@@ -34,3 +34,139 @@ else
         You have no bookings yet.
     </div>
 }
+ *@
+
+
+ @model IEnumerable<Booking>
+
+@{
+    ViewBag.Title = "My Bookings";
+    var statuses = new List<string> { "All", "Confirmed", "Pending", "Canceled" };
+}
+
+<h2>My Bookings</h2>
+
+<!-- Filter Dropdown -->
+@* <div class="mb-3">
+    <form asp-action="MyBookings" method="get" class="form-inline">
+        <label for="statusFilter" class="mr-2">Filter by Status:</label>
+        <select id="statusFilter" name="status" class="form-control mr-2">
+            @foreach (var status in statuses)
+            {
+                <option value="@status" @(ViewBag.SelectedStatus == status ? "selected" : "")>@status</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-primary">Filter</button>
+    </form>
+</div> *@
+<div class="d-flex justify-content-between align-items-center">
+    <span></span> <!-- Empty span to align -->
+    <div class="alert alert-info py-1 px-2 small" style="margin: 0; font-size: 0.9rem;">
+        Note: Cancellation and reschedule should be done at least <strong>24 hours</strong> before the service date.
+    </div>
+</div>
+<br />
+@if (Model != null && Model.Any())
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Service Name</th>
+                <th>Booking Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var booking in Model)
+            {
+                @if (booking.Status != "Canceled")
+                {
+                <tr>
+                    <td>@booking.Service.ServiceName</td>
+                    <td>@booking.BookingDate.ToString("yyyy-MM-dd")</td>
+                    <td>@booking.Status</td>
+                    <td>
+                        <!-- Cancellation Button -->
+                            @if ((booking.BookingDate - DateTime.Now).TotalHours >= 24)
+                            {
+                            <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#cancelModal-@booking.Id">
+                                Cancel
+                            </button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-danger btn-sm" disabled>
+                                    Cancel
+                                </button>
+
+                            }
+                            <!-- Cancel Modal -->
+                            <div class="modal fade" id="cancelModal-@booking.Id" tabindex="-1" aria-labelledby="cancelModalLabel-@booking.Id" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="cancelModalLabel-@booking.Id">Cancel Booking</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <form asp-action="CancelBooking" method="post">
+                                                <input type="hidden" name="bookingId" value="@booking.Id" />
+                                                <div class="form-group">
+                                                    <label for="cancellationReason">Reason for Cancellation</label>
+                                                    <textarea name="cancellationReason" class="form-control" required></textarea>
+                                                </div>
+                                                <button type="submit" class="btn btn-danger mt-2">Confirm Cancel</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        
+
+                        <!-- Reschedule Button -->
+                        @if (booking.Status != "Canceled")
+                        {
+                                @if ((booking.BookingDate - DateTime.Now).TotalHours >= 24)
+                                {
+                                    <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#rescheduleModal"
+                                    onclick="loadRescheduleModal(@booking.Id)">
+                                        Reschedule
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-warning btn-sm" disabled>
+                                        Reschedule
+                                    </button>
+                                }
+                                <!-- Modal Container -->
+                                <div class="modal fade" id="rescheduleModal" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content" id="rescheduleModalContent">
+                                            <!-- Content will be loaded here -->
+                                        </div>
+                                    </div>
+                                </div>
+                        }
+                    </td>
+                </tr>
+                }
+            }
+        </tbody>
+    </table>
+    <script>
+        function loadRescheduleModal(bookingId) {
+            $.get('/Profile/GetRescheduleModal', { bookingId: bookingId }, function (response) {
+                $('#rescheduleModalContent').html(response);
+            });
+        }
+    </script>
+}
+else
+{
+    <div class="alert alert-info">
+        You have no bookings yet.
+    </div>
+}
+

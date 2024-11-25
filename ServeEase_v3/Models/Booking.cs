@@ -9,6 +9,8 @@
         public string UserId { get; set; } // Assuming UserId is a string
         public User user { get; set; }
         public string Status { get; set; } // e.g., Pending, Confirmed, Completed
+        public bool IsCanceled { get; set; } = false;
         public string CancellationReason { get; set; }
+        public DateTime? CanceledAt { get; set; }
     }
 }

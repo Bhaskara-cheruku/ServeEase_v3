@@ -1,0 +1,10 @@
+﻿namespace ServeEase_v3.Models
+{
+    public class RescheduleViewModel
+    {
+        public int BookingId { get; set; }
+        public string ServiceName { get; set; }
+        public List<DateTime>? AvailableDates { get; set; } = new List<DateTime>();
+        public DateTime? SelectedDate { get; set; }
+    }
+}

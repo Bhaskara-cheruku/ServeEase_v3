@@ -106,18 +106,28 @@ namespace ServeEase_v3.Controllers
         public IActionResult LoadServiceDetailsPartial(int id)
         {
             var service = _context.Services.Include(s => s.Provider).FirstOrDefault(s => s.Id == id);
+            var availableDates = _context.Availabilities
+                .Where(a => a.ProviderId == service.ProviderId)
+                .Where(a => _context.Bookings.Count(b => b.BookingDate == a.AvailableDate) < a.MaxBookings)
+                .Select(a => a.AvailableDate)
+                .ToList();
 
             if (service == null)
             {
                 return NotFound();
             }
+            var model = new BookingViewModel
+            {
+                service = service,
+                AvailableDates=availableDates,
+                BookingDate = DateTime.Now,
+
+            };
              ViewBag.bookingDate = DateTime.Now; 
-            return PartialView("_ServiceDetailsPartial", service);
+            return PartialView("_ServiceDetailsPartial", model);
         }
 
         
-        
-
         public async Task<bool> IsServiceAvailable(int providerId, DateTime date)
         {
             var availability = await _context.Availabilities
@@ -140,7 +150,7 @@ namespace ServeEase_v3.Controllers
                 .Include(b => b.Service)
                 .Where(b => b.UserId == user.Id)
                 .ToListAsync();
-                          
+
             return View(bookings);
         }
         [HttpPost]
@@ -180,7 +190,8 @@ namespace ServeEase_v3.Controllers
                     ServiceId = serviceId,
                     UserId = userId,
                     Quantity = quantity,
-                    AddedDate = DateTime.UtcNow
+                    AddedDate = DateTime.UtcNow,
+                    ServiceDate = bookingDate
                 };
 
                 await _context.Carts.AddAsync(newCartItem);
@@ -188,37 +199,37 @@ namespace ServeEase_v3.Controllers
 
             await _context.SaveChangesAsync();
 
-            return RedirectToAction("Cart"); // Redirect to the Cart view
+            return RedirectToAction("Cart"); 
         }
 
-        [HttpPost]
-        public async Task<IActionResult> BookService(int serviceId, DateTime bookingDate)
-        {
-            var service = await _context.Services.Include(s => s.Provider).FirstOrDefaultAsync(s => s.Id == serviceId);
-            if (service == null)
-                return NotFound();
+        //[HttpPost]
+        //public async Task<IActionResult> BookService(int serviceId, DateTime bookingDate)
+        //{
+        //    var service = await _context.Services.Include(s => s.Provider).FirstOrDefaultAsync(s => s.Id == serviceId);
+        //    if (service == null)
+        //        return NotFound();
 
-            var isAvailable = await IsServiceAvailable(service.ProviderId, bookingDate);
-            if (!isAvailable)
-            {
-                ViewBag.ErrorMessage = "The service is not available on the selected date.";
-                return View("BookService", new Tuple<int, DateTime>(serviceId, bookingDate));
-            }
+        //    var isAvailable = await IsServiceAvailable(service.ProviderId, bookingDate);
+        //    if (!isAvailable)
+        //    {
+        //        ViewBag.ErrorMessage = "The service is not available on the selected date.";
+        //        return View("BookService", new Tuple<int, DateTime>(serviceId, bookingDate));
+        //    }
 
 
-            var booking = new Booking
-            {
-                ServiceId = serviceId,
-                BookingDate = bookingDate,
-                UserId = User.Identity.Name, // Assuming you have authentication
-                Status = "Pending"
-            };
+        //    var booking = new Booking
+        //    {
+        //        ServiceId = serviceId,
+        //        BookingDate = bookingDate,
+        //        UserId = User.Identity.Name, // Assuming you have authentication
+        //        Status = "Pending"
+        //    };
 
-            _context.Bookings.Add(booking);
-            await _context.SaveChangesAsync();
+        //    _context.Bookings.Add(booking);
+        //    await _context.SaveChangesAsync();
 
-            return RedirectToAction("MyBookings"); // Redirect to the user's bookings page
-        }
+        //    return RedirectToAction("MyBookings"); // Redirect to the user's bookings page
+        //}
         public async Task<List<CartItemViewModel>> GetCartItemsAsync(string userId)
         {
             var cartItems = await _context.Carts
@@ -300,9 +311,8 @@ namespace ServeEase_v3.Controllers
             }
             if (CartItems == null || !CartItems.Any())
             {
-                return RedirectToAction("Cart"); // Redirect to cart if the model is empty
+                return RedirectToAction("Cart");
             }
-            // Redirect to the payment page or render a Checkout view
             var model = CartItems.Select(c => new CartItemViewModel
             {
                 ServiceId=c.ServiceId,
@@ -310,6 +320,7 @@ namespace ServeEase_v3.Controllers
                 ServiceName = c.service.ServiceName,
                 Price = c.service.Price,
                 Quantity = c.Quantity,
+                ServiceDate = c.ServiceDate
             }
             ).ToList();
             return View(model);
@@ -326,17 +337,13 @@ namespace ServeEase_v3.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            // Payment processing logic here
-
-            // Clear the cart after successful payment
-
             var cartItems = _context.Carts
         .Where(c => c.UserId == userId)
-        .Include(c => c.service) // Include service details
+        .Include(c => c.service) 
         .ToList();
             if (cartItems == null || !cartItems.Any())
             {
-                return RedirectToAction("Cart"); // Redirect to cart if no items are found
+                return RedirectToAction("Cart");
             }
             foreach (var cartItem in cartItems)
             {
@@ -345,8 +352,8 @@ namespace ServeEase_v3.Controllers
                     ServiceId = cartItem.ServiceId,
                     Service = cartItem.service,
                     UserId = userId,
-                    BookingDate = DateTime.Now,
-                    Status = "Confirmed", // Assuming initial status is "Confirmed"
+                    BookingDate = cartItem.ServiceDate,
+                    Status = "Confirmed",
                     CancellationReason = "Null"
                 };
 
@@ -356,6 +363,67 @@ namespace ServeEase_v3.Controllers
             ClearCart(userId);
             return View("PaymentConfirmation");
         }
+
+        [HttpPost]
+        public async Task<IActionResult> CancelBooking(int bookingId, string cancellationReason)
+        {
+            var booking = await _context.Bookings.FindAsync(bookingId);
+            if (booking == null || booking.IsCanceled)
+            {
+                return NotFound("Booking not found or already canceled.");
+            }
+
+            // Update booking status
+            booking.IsCanceled = true;
+            booking.CancellationReason = cancellationReason;
+            booking.CanceledAt = DateTime.Now;
+            booking.Status = "Canceled";
+
+            _context.Bookings.Update(booking);
+            await _context.SaveChangesAsync();
+
+            //TempData["Message"] = "Booking canceled successfully.";
+            return RedirectToAction("MyBookings");
+        }
+
+
+
+        public IActionResult GetRescheduleModal(int bookingId)
+        {
+            // Fetch the booking and service details
+            var booking = _context.Bookings
+                .Include(b => b.Service)
+                .FirstOrDefault(b => b.Id == bookingId);
+
+            if (booking == null)
+                return NotFound();
+
+            // Prepare the ViewModel
+            var model = new RescheduleViewModel
+            {
+                BookingId = booking.Id,
+                ServiceName = booking.Service.ServiceName,
+                AvailableDates = _context.Availabilities
+                    .Where(a => a.ProviderId == booking.Service.ProviderId)
+                    .Select(a => a.AvailableDate)
+                    .ToList()
+            };
+
+            return PartialView("_RescheduleViewModel", model);
+        }
+        [HttpPost]
+        public IActionResult RescheduleBooking(RescheduleViewModel model)
+        {
+                var booking = _context.Bookings.FirstOrDefault(b => b.Id == model.BookingId);
+                if (booking != null)
+                {
+                    booking.BookingDate = model.SelectedDate ?? booking.BookingDate;
+                    _context.SaveChanges();
+                }
+                return RedirectToAction("MyBookings");
+            
+        }
+
 
     }
 }

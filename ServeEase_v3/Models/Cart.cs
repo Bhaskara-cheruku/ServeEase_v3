@@ -11,5 +11,7 @@ namespace ServeEase_v3.Models
         public DateTime AddedDate { get; set; } // When the item was added
 
         public Service service { get; set; }
+        public DateTime ServiceDate { get; set; }
+
     }
 }

@@ -2,10 +2,9 @@
 {
     public class BookingViewModel
     {
-        public int BookingId { get; set; }
-        public string ServiceName { get; set; }
-        public string CustomerName { get; set; }
-        public string CustomerContact { get; set; }
-        public DateTime BookingDate { get; set; }
+        public Service service  { get; set; }
+        public List<DateTime> AvailableDates { get; set; } = new List<DateTime>();
+        public DateTime? BookingDate { get; set; }
+        public DateTime? SelectedDate { get; set; }
     }
 }

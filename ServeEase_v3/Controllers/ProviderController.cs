@@ -321,7 +321,6 @@ namespace ServeEase_v3.Controllers
         {
             if (!string.IsNullOrEmpty(availableDates))
             {
-                // Convert the comma-separated dates into a List<DateTime>
                 model.AvailableDates = availableDates.Split(',')
                     .Select(date => DateTime.ParseExact(date.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture))
                     .ToList();
@@ -357,12 +356,12 @@ namespace ServeEase_v3.Controllers
                     }
                     else
                     {
-                        existingAvailability.MaxBookings = model.MaxBookings; // Update max bookings if date exists
+                        existingAvailability.MaxBookings = model.MaxBookings; 
                     }
                 }
 
                 await _context.SaveChangesAsync();
-                return RedirectToAction("ProviderDashboard", new { providerId = model.ProviderId });
+                return RedirectToAction("ManageAvailability", new { providerId = model.ProviderId });
             }
 
             ModelState.AddModelError("", "Please select at least one available date.");
@@ -404,7 +403,7 @@ namespace ServeEase_v3.Controllers
             var bookings = _context.Bookings
                 .Include(b => b.Service)
                 .Where(b => b.Service.ProviderId == providerId && b.BookingDate.Date == today)
-                .Select(b => new BookingViewModel
+                .Select(b => new ProviderBookingsViewModel
                 {
                     BookingId = b.Id,
                     ServiceName = b.Service.ServiceName,
@@ -426,13 +425,14 @@ namespace ServeEase_v3.Controllers
             var bookings = _context.Bookings
                 .Include(b => b.Service)
                 .Where(b => b.Service.ProviderId == providerId && b.BookingDate.Date < today)
-                .Select(b => new BookingViewModel
+                .Select(b => new ProviderBookingsViewModel
                 {
                     BookingId = b.Id,
                     ServiceName = b.Service.ServiceName,
                     CustomerName = b.user.UserName,
                     CustomerContact = b.user.PhoneNumber,
                     BookingDate = b.BookingDate
+                    
                 }).ToList();
 
             ViewBag.ProviderId = providerId;

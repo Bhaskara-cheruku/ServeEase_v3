@@ -142,7 +142,7 @@
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body" id="serviceDetailsContent">
-                                @await Html.PartialAsync("_ServiceDetailsPartial", @service)
+                                @Url.Action("LoadServiceDetailsPartial", "Profile", new { id = service.Id})
                             </div>
                         </div>
                     </div>

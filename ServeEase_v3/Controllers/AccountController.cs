@@ -128,7 +128,7 @@ namespace ServeEase_v3.Controllers
                         {
                             return RedirectToAction("ManageProviders", "Admin"); // Redirect to Admin dashboard
                         }
-                        else if (roles.Contains("PROVIDER"))
+                        else if (roles.Contains("Provider"))
                         {
                             var provider = await _context.Providers
                                                   .FirstOrDefaultAsync(p => p.UserId == user.Id);
