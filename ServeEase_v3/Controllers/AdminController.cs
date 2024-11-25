@@ -117,6 +117,7 @@ namespace ServeEase_v3.Controllers
             return View(model);
         }
         [HttpPost]
+        [HttpPost]
         public async Task<IActionResult> UpdatePrice(int serviceId, string actionType, decimal adjustmentValue)
         {
             var service = await _context.Services.FindAsync(serviceId);
@@ -145,7 +146,63 @@ namespace ServeEase_v3.Controllers
             return RedirectToAction("ViewServices"); // Redirect after update
         }
 
+        [HttpPost]
+     
+        public async Task<IActionResult> filter(string searchTerm)
+        {
+            var usersQuery = _context.Users.AsQueryable();
+            var providersQuery = _context.Providers.Include(p => p.User).AsQueryable();
 
+            if (!string.IsNullOrEmpty(searchTerm))
+            {
+                searchTerm = searchTerm.ToLower();
+
+                // Filter users and providers by ID, Email, or Name
+                usersQuery = usersQuery.Where(u => u.Id.ToString().Contains(searchTerm) ||
+                                                   u.Email.ToLower().Contains(searchTerm) ||
+                                                   u.PhoneNumber.Contains(searchTerm));
+
+                providersQuery = providersQuery.Where(p => p.Id.ToString().Contains(searchTerm) ||
+                                                           p.BusinessName.ToLower().Contains(searchTerm) ||
+                                                           p.User.Email.ToLower().Contains(searchTerm));
+            }
+
+            var model = new CustomersViewModel
+            {
+                Users = await usersQuery.ToListAsync(),
+                Providers = await providersQuery.ToListAsync()
+            };
+
+           
+            ViewData["SearchTerm"] = searchTerm;
+
+            return View("ViewUsersAndProviders", model);
+        }
+        [HttpPost]
+        [Route("admin/ToggleUserBlockStatus")]
+        public async Task<IActionResult> ToggleUserBlockStatus(string userId)
+        {
+            var user = await _context.Users.FindAsync(userId);
+            if (user != null)
+            {
+                user.IsBlocked = !user.IsBlocked;
+                await _context.SaveChangesAsync();
+            }
+            return RedirectToAction("ViewUsersAndProviders");
+        }
+
+        [HttpPost]
+        [Route("admin/toggle-provider-block-status")]
+        public async Task<IActionResult> ToggleProviderBlockStatus(int providerId)
+        {
+            var provider = await _context.Providers.FindAsync(providerId);
+            if (provider != null)
+            {
+                provider.User.IsBlocked = !provider.User.IsBlocked;
+                await _context.SaveChangesAsync();
+            }
+            return RedirectToAction("Index");
+        }
 
     }
 }

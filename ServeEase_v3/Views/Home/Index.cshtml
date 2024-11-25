@@ -2,8 +2,8 @@
     ViewData["Title"] = "Service Booking";
     var services = new List<(string IconUrl, string Name)>
     {
-        ("https://storage.googleapis.com/a1aa/image/7AclttvdCDbUFBMxz9scTMrMRpx4LMBVoFFVzDsKf4ESau4JA.jpg", "Haircut"),
-        ("https://storage.googleapis.com/a1aa/image/pfAX7rY0IeoRR08UmKVDBTnSn029ADMdo0WDW4c4my2fo5inA.jpg", "Beard Trim"),
+        ("https://www.shutterstock.com/image-vector/vector-logo-badge-emblem-symbol-600nw-1665694018.jpg", "Bike Repair"),
+        ("https://c8.alamy.com/comp/MK54B4/plumbing-maintenance-vector-line-icon-sign-illustration-on-background-editable-strokes-MK54B4.jpg","Plumbing"),
         ("https://storage.googleapis.com/a1aa/image/enhcsSM3c3RZECVubECbzwqWkP1WVS1SwhqOhfoDBI1V0cxTA.jpg", "AC Repair"),
         ("https://storage.googleapis.com/a1aa/image/bamUFaKj7eUFRaMFBBk5UULUWdz2O07pJPSWGoitLM1Nau4JA.jpg", "Cleaning"),
         ("https://storage.googleapis.com/a1aa/image/Rh32EqTHaIJSKp2ZpW7zcfOv9koFpefrqvvce8ifHZEBkmLeE.jpg", "Drilling"),
@@ -14,9 +14,9 @@
 
     var images = new List<string>
     {
-        "https://storage.googleapis.com/a1aa/image/AIg2tU3zXD6vLZidtHQNVYFanWfRcpjZelYLgNqHbAQZ0cxTA.jpg",
-        "https://storage.googleapis.com/a1aa/image/KDEYV7efyoqeWpeIsON0KkNtEYQHjh0c8eW6cMtmFY9UkmLeE.jpg",
-        "https://storage.googleapis.com/a1aa/image/wuRZR1eZhLRVSi5od6FZrJsx398Df1bz7gS0S3wfewQxRzFPB.jpg"
+        "https://content.jdmagicbox.com/v2/comp/hyderabad/j5/040pxx40.xx40.230624122700.b6j5/catalogue/naresh-full-home-deep-cleaning-services-saroor-nagar-hyderabad-residential-cleaning-services-g5mix8n7wz-250.jpg",
+        "https://deepcleanindia.in/wp-content/uploads/2024/05/pikaso_texttoimage_35mm-film-photography-Detailed-scene-of-a-thorough-min.webp",
+        "https://5.imimg.com/data5/KL/WF/MY-4790205/honda-bike-engine-repairing-service.jpg"
     };
 }
 <!DOCTYPE html>
@@ -35,10 +35,16 @@
         .service-icon img {
             width: 50px;
             height: 50px;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
         }
 
         .service-icon p {
             margin-top: 8px;
+        }
+        a img:hover{
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
         }
     </style>
 </head>
@@ -50,11 +56,11 @@
                 style="font-family: Copperplate, Papyrus, fantasy; background-color: #d6eaff; padding: 20px; border-radius: 8px;">
                 Book the Best,<br /> Leave the Rest to Us!
             </h1>
-            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-3 mt-3 d-flex justify-content-center">
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-3 mt-3 d-flex justify-content-center" >
                 @foreach (var image in images)
                 {
                     <div class="col">
-                        <img src="@image" alt="Service image" class="img-fluid rounded" />
+                        <img src="@image" alt="Service image" class="img-fluid rounded" style="min-height:300px" />
                     </div>
                 }
             </div>
@@ -66,10 +72,10 @@
                 <div class="row row-cols-2 row-cols-sm-4 g-3">
                     @foreach (var service in services)
                     {
-                        <div class="col text-center service-icon">
-                            <a asp-controller="Profile" asp-action="SearchServices" asp-route-query="@service.Name">
+                        <div class="col text-center service-icon" >
+                            <a asp-controller="Profile" asp-action="SearchServices" asp-route-query="@service.Name" style="text-decoration:none; color:black">
                                 <img src="@service.IconUrl" alt="@service.Name icon" class="img-fluid" />
-                            <p>@service.Name</p>
+                                <p >@service.Name</p>
                             </a>
                         </div>
                     }
@@ -81,7 +87,7 @@
             @foreach (var image in images)
             {
                 <div class="col">
-                    <img src="@image" alt="Service image" class="img-fluid rounded" />
+                    <img src="@image" alt="Service image" class="img-fluid rounded" style="min-height:400px" />
                 </div>
             }
         </div>

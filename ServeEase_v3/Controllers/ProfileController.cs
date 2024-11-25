@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ServeEase_v3.Data;
 using ServeEase_v3.Models;
 using ServeEase_v3.Services;
+using ServeEase_v3.Services.Interfaces;
 using System.Security.Claims;
 namespace ServeEase_v3.Controllers
 {
@@ -10,12 +11,13 @@ namespace ServeEase_v3.Controllers
     {
         private readonly UserProfileService _profileService;
         private readonly ApplicationDbContext _context;
-        public ProfileController(UserProfileService profileService, ApplicationDbContext context, CategoryService categoryService): base(categoryService)
+        private readonly IBookingService _bookingService;
+        public ProfileController(IBookingService bookingService,UserProfileService profileService, ApplicationDbContext context, CategoryService categoryService): base(categoryService)
         {
             _profileService = profileService;
             _context = context;
+            _bookingService = bookingService;
         }
-
         public async Task<IActionResult> Index()
         {
             var user = await _profileService.GetUserAsync(User);
@@ -36,7 +38,6 @@ namespace ServeEase_v3.Controllers
             }
             return NotFound();
         }
-
         [HttpGet]
         public async Task<IActionResult> Edit()
         {
@@ -48,7 +49,6 @@ namespace ServeEase_v3.Controllers
 
             return PartialView("_EditFormPartial", user);
         }
-
         [HttpPost]
         public async Task<IActionResult> Edit(User model)
         {
@@ -81,53 +81,72 @@ namespace ServeEase_v3.Controllers
 
             return Redirect("Index");
         }
-        public IActionResult SearchServices(string category, string query)
+        //public IActionResult SearchServices(string category, string query)
+        //{
+        //    // Fetch distinct categories for dropdown
+        //    ViewBag.Categories = _context.Services.Select(s => s.Category).Distinct().ToList();
+
+        //    // Query services based on category and search input
+        //    var services = _context.Services.AsQueryable();
+
+        //    if (!string.IsNullOrEmpty(category))
+        //    {
+        //        services = services.Where(s => s.Category == category);
+        //    }
+
+        //    if (!string.IsNullOrEmpty(query))
+        //    {
+        //        services = services.Where(s => s.ServiceName.Contains(query) || s.Description.Contains(query));
+        //    }
+
+        //    return View(services.ToList());
+        //}
+
+
+        //public IActionResult LoadServiceDetailsPartial(int id)
+        //{
+        //    var service = _context.Services.Include(s => s.Provider).FirstOrDefault(s => s.Id == id);
+        //    var availableDates = _context.Availabilities
+        //        .Where(a => a.ProviderId == service.ProviderId)
+        //        .Where(a => _context.Bookings.Count(b => b.BookingDate == a.AvailableDate) < a.MaxBookings)
+        //        .Select(a => a.AvailableDate)
+        //        .ToList();
+
+        //    if (service == null)
+        //    {
+        //        return NotFound();
+        //    }
+        //    var model = new BookingViewModel
+        //    {
+        //        service = service,
+        //        AvailableDates=availableDates,
+        //        BookingDate = DateTime.Now,
+
+        //    };
+        //     ViewBag.bookingDate = DateTime.Now; 
+        //    return PartialView("_ServiceDetailsPartial", model);
+        //}
+        public async Task<IActionResult> SearchServices(string category, string query)
         {
             // Fetch distinct categories for dropdown
-            ViewBag.Categories = _context.Services.Select(s => s.Category).Distinct().ToList();
+            ViewBag.Categories = await _bookingService.GetCategoriesAsync();
 
             // Query services based on category and search input
-            var services = _context.Services.AsQueryable();
+            var services = await _bookingService.GetServicesAsync(category, query);
 
-            if (!string.IsNullOrEmpty(category))
-            {
-                services = services.Where(s => s.Category == category);
-            }
-
-            if (!string.IsNullOrEmpty(query))
-            {
-                services = services.Where(s => s.ServiceName.Contains(query) || s.Description.Contains(query));
-            }
-
-            return View(services.ToList());
+            return View(services);
         }
-
-
-        public IActionResult LoadServiceDetailsPartial(int id)
+        public async Task<IActionResult> LoadServiceDetailsPartial(int id)
         {
-            var service = _context.Services.Include(s => s.Provider).FirstOrDefault(s => s.Id == id);
-            var availableDates = _context.Availabilities
-                .Where(a => a.ProviderId == service.ProviderId)
-                .Where(a => _context.Bookings.Count(b => b.BookingDate == a.AvailableDate) < a.MaxBookings)
-                .Select(a => a.AvailableDate)
-                .ToList();
-
-            if (service == null)
+            var model = await _bookingService.GetServiceDetailsAsync(id);
+            if (model == null)
             {
                 return NotFound();
             }
-            var model = new BookingViewModel
-            {
-                service = service,
-                AvailableDates=availableDates,
-                BookingDate = DateTime.Now,
 
-            };
-             ViewBag.bookingDate = DateTime.Now; 
+            ViewBag.bookingDate = DateTime.Now;
             return PartialView("_ServiceDetailsPartial", model);
         }
-
-        
         public async Task<bool> IsServiceAvailable(int providerId, DateTime date)
         {
             var availability = await _context.Availabilities
@@ -142,7 +161,6 @@ namespace ServeEase_v3.Controllers
 
             return bookingsOnDate < availability.MaxBookings;
         }
-        
         public async Task<IActionResult> MyBookings()
         {
             var user = await _profileService.GetUserAsync(User); // Assuming authentication
@@ -201,7 +219,6 @@ namespace ServeEase_v3.Controllers
 
             return RedirectToAction("Cart"); 
         }
-
         //[HttpPost]
         //public async Task<IActionResult> BookService(int serviceId, DateTime bookingDate)
         //{
@@ -250,9 +267,6 @@ namespace ServeEase_v3.Controllers
 
             return cartItems;
         }
-
-
-
         public async Task RemoveFromCart(string userId, int serviceId)
         {
             var cartItem = await _context.Carts
@@ -278,15 +292,13 @@ namespace ServeEase_v3.Controllers
             await RemoveFromCart(userId, serviceId); // Use the existing RemoveFromCart method
             return RedirectToAction("Cart");
         }
-
-
         public async Task ClearCart(string userId)
         {
             var cartItems = _context.Carts.Where(c => c.UserId == userId);
             _context.Carts.RemoveRange(cartItems);
             await _context.SaveChangesAsync();
         }
-            public async Task<IActionResult> Cart()
+        public async Task<IActionResult> Cart()
             {
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var cartItems = await GetCartItemsAsync(userId);
@@ -386,8 +398,6 @@ namespace ServeEase_v3.Controllers
             return RedirectToAction("MyBookings");
         }
 
-
-
         public IActionResult GetRescheduleModal(int bookingId)
         {
             // Fetch the booking and service details
@@ -423,7 +433,6 @@ namespace ServeEase_v3.Controllers
                 return RedirectToAction("MyBookings");
             
         }
-
 
     }
 }

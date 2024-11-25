@@ -1,0 +1,77 @@
+﻿using ServeEase_v3.Data;
+using ServeEase_v3.Models;
+using ServeEase_v3.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
+namespace ServeEase_v3.Repositories
+{
+    public class ServiceRepository: IServiceRepository
+    {
+        private readonly ApplicationDbContext _context;
+
+        public ServiceRepository(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<List<string>> GetDistinctCategoriesAsync()
+        {
+            return await _context.Services.Select(s => s.Category).Distinct().ToListAsync();
+        }
+
+        public async Task<List<Service>> GetServicesAsync(string category, string query)
+        {
+            var services = _context.Services.AsQueryable();
+
+            if (!string.IsNullOrEmpty(category))
+            {
+                services = services.Where(s => s.Category == category);
+            }
+
+            if (!string.IsNullOrEmpty(query))
+            {
+                services = services.Where(s => s.ServiceName.Contains(query) || s.Description.Contains(query));
+            }
+
+            return await services.ToListAsync();
+        }
+
+        public async Task<Service> GetServiceWithProviderAsync(int id)
+        {
+            return await _context.Services
+                .Include(s => s.Provider)
+                .FirstOrDefaultAsync(s => s.Id == id);
+        }
+
+        public async Task<List<DateTime>> GetAvailableDatesAsync(int providerId)
+        {
+            return await _context.Availabilities
+                .Where(a => a.ProviderId == providerId)
+                .Where(a => _context.Bookings.Count(b => b.BookingDate == a.AvailableDate) < a.MaxBookings)
+                .Select(a => a.AvailableDate)
+                .ToListAsync();
+        }
+        public async Task<Service> GetServiceAsync(int serviceId)
+        {
+            return await _context.Services.Include(s => s.Provider).FirstOrDefaultAsync(s => s.Id == serviceId);
+        }
+
+        public async Task<bool> IsServiceAvailable(int providerId, DateTime date)
+        {
+            var availability = await _context.Availabilities
+                .FirstOrDefaultAsync(a => a.ProviderId == providerId && a.AvailableDate == date);
+
+            if (availability == null)
+                return false;
+
+            var bookingsOnDate = await _context.Bookings
+                .CountAsync(b => b.Service.ProviderId == providerId && b.BookingDate == date);
+
+            return bookingsOnDate < availability.MaxBookings;
+        }
+
+        public async Task<IEnumerable<Service>> GetAllServicesAsync()
+        {
+            return await _context.Services.Include(s => s.Provider).ToListAsync();
+        }
+    }
+}

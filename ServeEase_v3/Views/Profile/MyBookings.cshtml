@@ -80,13 +80,14 @@ else
         <tbody>
             @foreach (var booking in Model)
             {
-                @if (booking.Status != "Canceled")
-                {
+                
                 <tr>
                     <td>@booking.Service.ServiceName</td>
                     <td>@booking.BookingDate.ToString("yyyy-MM-dd")</td>
                     <td>@booking.Status</td>
                     <td>
+                        @if (booking.Status != "Canceled")
+                        {
                         <!-- Cancellation Button -->
                             @if ((booking.BookingDate - DateTime.Now).TotalHours >= 24)
                             {
@@ -101,6 +102,7 @@ else
                                 </button>
 
                             }
+
                             <!-- Cancel Modal -->
                             <div class="modal fade" id="cancelModal-@booking.Id" tabindex="-1" aria-labelledby="cancelModalLabel-@booking.Id" aria-hidden="true">
                                 <div class="modal-dialog">
@@ -122,7 +124,7 @@ else
                                     </div>
                                 </div>
                             </div>
-                        
+                        }
 
                         <!-- Reschedule Button -->
                         @if (booking.Status != "Canceled")
@@ -150,8 +152,9 @@ else
                                 </div>
                         }
                     </td>
+                    
                 </tr>
-                }
+                
             }
         </tbody>
     </table>

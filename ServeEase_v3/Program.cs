@@ -4,6 +4,8 @@ using ServeEase_v3.Services;
 using ServeEase_v3.Services.Interfaces;
 using ServeEase_v3.Data;
 using ServeEase_v3.Models;
+using ServeEase_v3.Repositories.Interfaces;
+using ServeEase_v3.Repositories;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,6 +15,8 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString),
     ServiceLifetime.Scoped);
+builder.Services.AddScoped<IServiceRepository, ServiceRepository>();
+builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<UserProfileService>();
 builder.Services.AddScoped<EmailSender>();
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
@@ -49,7 +53,7 @@ else
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
-
+app.UseStatusCodePagesWithReExecute("/Home/Handle", "?statusCode={0}");
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 

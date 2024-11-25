@@ -66,7 +66,6 @@ namespace ServeEase_v3.Controllers
             return View(model);
         }
 
-
         [HttpPost]
         public async Task<IActionResult> AddServices(ServiceViewModel model)
         {
@@ -178,7 +177,6 @@ namespace ServeEase_v3.Controllers
 
             return View();
         }
-
         public async Task<IActionResult> DeleteService(int id)
         {
             var service = await _context.Services.FindAsync(id);
@@ -226,7 +224,6 @@ namespace ServeEase_v3.Controllers
 
             return View(viewModel);
         }
-
         [HttpPost]
         public async Task<IActionResult> EditService(ServiceViewModel updatedService)
         {
@@ -268,7 +265,6 @@ namespace ServeEase_v3.Controllers
 
             return View(updatedService);
         }
-
         [HttpGet]
         public async Task<IActionResult> ViewDetails(int id)
         {
@@ -315,7 +311,6 @@ namespace ServeEase_v3.Controllers
 
             return View(model);
         }
-
         [HttpPost]
         public async Task<IActionResult> ManageAvailability(ProviderAvailabilityViewModel model, string availableDates)
         {
@@ -370,7 +365,6 @@ namespace ServeEase_v3.Controllers
                 .ToList();
             return View(model);
         }
-
         [HttpPost]
         public async Task<IActionResult> DeleteAvailability(int id)
         {
@@ -382,8 +376,6 @@ namespace ServeEase_v3.Controllers
             }
             return RedirectToAction("ManageAvailability", new { providerId = availability.ProviderId });
         }
-
-
         public async Task<IActionResult> ProviderBookings(int providerId)
         {
             var bookings = await _context.Bookings
@@ -393,7 +385,6 @@ namespace ServeEase_v3.Controllers
 
             return View(bookings);
         }
-
         [HttpGet]
         public IActionResult TodayBookings(int providerId)
         {
@@ -415,7 +406,6 @@ namespace ServeEase_v3.Controllers
             ViewBag.ProviderId = providerId;
             return View(bookings);
         }
-
         [HttpGet]
         public IActionResult BookingHistory(int providerId)
         {
@@ -438,7 +428,5 @@ namespace ServeEase_v3.Controllers
             ViewBag.ProviderId = providerId;
             return View(bookings);
         }
-
-
     }
 }

@@ -1,4 +1,4 @@
-﻿@{
+﻿@* @{
     Layout = "_AdminLayout";
 }
 
@@ -42,6 +42,99 @@
                 <td>@provider.BusinessName</td>
                 <td>@provider.User.Email</td>
                 <td>@provider.IsApproved</td>
+            </tr>
+        }
+    </tbody>
+</table>
+ *@
+
+@{
+    Layout = "_AdminLayout";
+}
+<style>
+    form.form-inline {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+        form.form-inline .form-control {
+            width: 300px;
+        }
+
+        form.form-inline .btn {
+            margin-left: 10px;
+        }
+
+</style>
+<h1>Users and Providers</h1>
+<br />
+<br />
+<!-- Search Form -->
+<form asp-action="filter" asp-controller="Admin" method="get" class="form-inline mb-3">
+    <div class="form-group">
+        <input type="text" name="searchTerm" class="form-control" placeholder="Search by ID, Name, or Email" value="@ViewData["SearchTerm"]" />
+        <button type="submit" class="btn btn-primary ml-2">Search</button>
+    </div>
+</form>
+
+<h2>Users</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>User ID</th>
+            <th>Email</th>
+            <th>Phone Number</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model.Users)
+        {
+            <tr>
+                <td>@user.Id</td>
+                <td>@user.Email</td>
+                <td>@user.PhoneNumber</td>
+                <td>@user.IsBlocked</td>
+                <td>
+                    <form asp-action="ToggleUserBlockStatus" asp-controller="Admin" method="post">
+                        <input type="hidden" name="userId" value="@user.Id" />
+                        <button type="submit" class="btn btn-@(user.IsBlocked ? "danger" : "success")">
+                            @(user.IsBlocked ? "Unblock" : "Block")
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2>Providers</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Provider ID</th>
+            <th>Business Name</th>
+            <th>Email</th>
+            <th>Is Approved</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var provider in Model.Providers)
+        {
+            <tr>
+                <td>@provider.Id</td>
+                <td>@provider.BusinessName</td>
+                <td>@provider.User.Email</td>
+                <td>@provider.IsApproved</td>
+             @*    <td>@provider.User.IsBlocked</td>
+                <td>
+                    <form asp-action="ToggleProviderBlockStatus" method="post">
+                        <input type="hidden" name="providerId" value="@provider.Id" />
+                        <button type="submit" class="btn btn-@(provider.IsBlocked ? "danger" : "success")">
+                            @(provider.IsBlocked ? "Unblock" : "Block")
+                        </button>
+                    </form>
+                </td> *@
             </tr>
         }
     </tbody>

@@ -34,5 +34,18 @@ namespace ServeEase_v3.Controllers
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
+
+        public IActionResult Handle(int statusCode)
+        {
+            _logger.LogWarning($"Error with status code {statusCode} occurred.");
+
+            return statusCode switch
+            {
+                404 => View("NotFound"),
+                403 => View("Forbidden"),
+                500 => View("InternalServerError"),
+                _ => View("Error1"),
+            };
+        }
     }
 }

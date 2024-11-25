@@ -12,7 +12,7 @@ namespace ServeEase_v3.Models
         public string Language { get; set; }
         public string Country { get; set; }
         public byte[]? Photo { get; set; }
-
+        public bool IsBlocked { get; set; } =  false;
         public ICollection<Booking>? Bookings { get; set; }
     }
 }
