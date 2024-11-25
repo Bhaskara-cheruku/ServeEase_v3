@@ -180,7 +180,7 @@ namespace ServeEase_v3.Controllers
         }
         [HttpPost]
         [Route("admin/ToggleUserBlockStatus")]
-        public async Task<IActionResult> ToggleUserBlockStatus(string userId)
+        public async Task<IActionResult> ToggleUserBlockStatus(string userId, string reason)
         {
             var user = await _context.Users.FindAsync(userId);
             if (user != null)
@@ -188,6 +188,10 @@ namespace ServeEase_v3.Controllers
                 user.IsBlocked = !user.IsBlocked;
                 await _context.SaveChangesAsync();
             }
+            string subject = "Your ServeEase Account Was Blocked";
+            string message = $"Dear {user.UserName},\n\nWe regret to inform you that your Account has been Blocked for the following reason:\n\n{reason}\n\nThank you for your understanding.\n\nRegards,\nServeEase Team";
+
+            await _emailSender.SendEmailAsync(user.Email, subject, message);
             return RedirectToAction("ViewUsersAndProviders");
         }
 

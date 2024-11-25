@@ -22,6 +22,7 @@ builder.Services.AddScoped<EmailSender>();
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddRazorPages();
 builder.Services.AddScoped<CategoryService>();
+builder.Services.AddHostedService<DeletePastAvailabilityDatesService>();
 
 //builder.Services.AddDefaultIdentity<User>(options =>
 //{

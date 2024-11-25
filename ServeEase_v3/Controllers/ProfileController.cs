@@ -168,6 +168,16 @@ namespace ServeEase_v3.Controllers
                 .Include(b => b.Service)
                 .Where(b => b.UserId == user.Id)
                 .ToListAsync();
+            foreach (var booking in bookings)
+            {
+                if (booking.BookingDate < DateTime.Now && booking.Status != "Completed")
+                {
+                    booking.Status = "Completed";
+                }
+            }
+
+            // Save changes to the database
+            await _context.SaveChangesAsync();
 
             return View(bookings);
         }

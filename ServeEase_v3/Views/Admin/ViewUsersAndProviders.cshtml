@@ -98,9 +98,12 @@
                 <td>
                     <form asp-action="ToggleUserBlockStatus" asp-controller="Admin" method="post">
                         <input type="hidden" name="userId" value="@user.Id" />
-                        <button type="submit" class="btn btn-@(user.IsBlocked ? "danger" : "success")">
+                        <button type="button" class="btn btn-@(user.IsBlocked ? "danger" : "success")" data-bs-toggle="modal" data-bs-target="#BlockUserModel-@user.Id">
                             @(user.IsBlocked ? "Unblock" : "Block")
                         </button>
+
+                        @Html.Partial("_BlockUserPartialView", new  { userId = @user.Id })   
+
                     </form>
                 </td>
             </tr>
