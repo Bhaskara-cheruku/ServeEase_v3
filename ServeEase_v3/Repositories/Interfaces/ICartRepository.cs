@@ -8,5 +8,9 @@ namespace ServeEase_v3.Repositories.Interfaces
         Task AddCartItemAsync(Cart cartItem);
         Task UpdateCartItemAsync(Cart cartItem);
         Task<Service> GetServiceAsync(int serviceId);
+        Task<List<CartItemViewModel>> GetCartItemsAsync(string userId);
+        Task RemoveFromCartAsync(string userId, int serviceId);
+        Task ClearCartAsync(string userId);
+        Task<List<Cart>> GetCartItemsByUserIdAsync(string userId);
     }
 }

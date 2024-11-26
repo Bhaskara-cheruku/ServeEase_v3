@@ -136,16 +136,23 @@ namespace ServeEase_v3.Controllers
 
             return View(services);
         }
-        public async Task<IActionResult> LoadServiceDetailsPartial(int id)
+        public async Task<IActionResult> LoadServiceDetailsPartial(Service service)
         {
-            var model = await _bookingService.GetServiceDetailsAsync(id);
-            if (model == null)
+            if (service != null)
             {
-                return NotFound();
+                var model = await _bookingService.GetServiceDetailsAsync(service);
+                if (model == null)
+                {
+                    return NotFound();
+                }
+                ViewBag.bookingDate = DateTime.Now;
+                return PartialView("_ServiceDetailsPartial", model);
             }
-
-            ViewBag.bookingDate = DateTime.Now;
-            return PartialView("_ServiceDetailsPartial", model);
+            else
+            {
+                return RedirectToAction("SearchServices");
+            }
+           
         }
         //public async Task<bool> IsServiceAvailable(int providerId, DateTime date)
         //{
@@ -273,38 +280,38 @@ namespace ServeEase_v3.Controllers
 
         //    return RedirectToAction("MyBookings"); // Redirect to the user's bookings page
         //}
-        public async Task<List<CartItemViewModel>> GetCartItemsAsync(string userId)
-        {
-            var cartItems = await _context.Carts
-                .Where(c => c.UserId == userId)
-                .Join(
-                    _context.Services,
-                    cart => cart.ServiceId,
-                    service => service.Id,
-                    (cart, service) => new CartItemViewModel
-                    {
-                        CartId = cart.Id,
-                        ServiceId = service.Id,
-                        ServiceName = service.ServiceName,
-                        Price = service.Price,
-                        Quantity = cart.Quantity
-                    })
-                .ToListAsync();
+        //public async Task<List<CartItemViewModel>> GetCartItemsAsync(string userId)
+        //{
+        //    var cartItems = await _context.Carts
+        //        .Where(c => c.UserId == userId)
+        //        .Join(
+        //            _context.Services,
+        //            cart => cart.ServiceId,
+        //            service => service.Id,
+        //            (cart, service) => new CartItemViewModel
+        //            {
+        //                CartId = cart.Id,
+        //                ServiceId = service.Id,
+        //                ServiceName = service.ServiceName,
+        //                Price = service.Price,
+        //                Quantity = cart.Quantity
+        //            })
+        //        .ToListAsync();
 
-            return cartItems;
-        }
-        public async Task RemoveFromCart(string userId, int serviceId)
-        {
-            var cartItem = await _context.Carts
-                .FirstOrDefaultAsync(c => c.UserId == userId && c.ServiceId == serviceId);
+        //    return cartItems;
+        //}
+        //public async Task RemoveFromCart(string userId, int serviceId)
+        //{
+        //    var cartItem = await _context.Carts
+        //        .FirstOrDefaultAsync(c => c.UserId == userId && c.ServiceId == serviceId);
 
-            if (cartItem != null)
-            {
-                _context.Carts.Remove(cartItem);
-                await _context.SaveChangesAsync();
+        //    if (cartItem != null)
+        //    {
+        //        _context.Carts.Remove(cartItem);
+        //        await _context.SaveChangesAsync();
 
-            }
-        }
+        //    }
+        //}
         [HttpPost]
         public async Task<IActionResult> RemoveFromCart(int serviceId)
         {
@@ -315,20 +322,24 @@ namespace ServeEase_v3.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            await RemoveFromCart(userId, serviceId); // Use the existing RemoveFromCart method
+            await _cartService.RemoveFromCartAsync(userId, serviceId);
             return RedirectToAction("Cart");
         }
-        public async Task ClearCart(string userId)
-        {
-            var cartItems = _context.Carts.Where(c => c.UserId == userId);
-            _context.Carts.RemoveRange(cartItems);
-            await _context.SaveChangesAsync();
-        }
+        //public async Task ClearCart(string userId)
+        //{
+        //    var cartItems = _context.Carts.Where(c => c.UserId == userId);
+        //    //_context.Carts.RemoveRange(cartItems);
+        //    foreach(var items in cartItems)
+        //    {
+        //        _context.Carts.Remove(items);
+        //    }
+        //    await _context.SaveChangesAsync();
+        //}
         public async Task<IActionResult> Cart()
             {
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                var cartItems = await GetCartItemsAsync(userId);
-                if (userId == null)
+                var cartItems = await _cartService.GetCartItemsAsync(userId);
+            if (userId == null)
                 {
                     return RedirectToAction("Login", "Account"); // Redirect to login if user is not authenticated
                 }
@@ -337,31 +348,47 @@ namespace ServeEase_v3.Controllers
                 return View(cartItems);
             }
         [HttpPost]
-        public IActionResult Checkout()
+        public async Task<IActionResult> Checkout()
         {
+            //var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            //var CartItems =_context.Carts.
+            //    Include(c => c.service)
+            //    .Where(c => c.UserId == userId).ToList();
+            //if (userId == null)
+            //{
+            //    return RedirectToAction("Login", "Account");
+            //}
+            //if (CartItems == null || !CartItems.Any())
+            //{
+            //    return RedirectToAction("Cart");
+            //}
+            //var model = CartItems.Select(c => new CartItemViewModel
+            //{
+            //    ServiceId=c.ServiceId,
+            //    CartId=c.Id,
+            //    ServiceName = c.service.ServiceName,
+            //    Price = c.service.Price,
+            //    Quantity = c.Quantity,
+            //    ServiceDate = c.ServiceDate
+            //}
+            //).ToList();
+            //return View(model);
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var CartItems =_context.Carts.
-                Include(c => c.service)
-                .Where(c => c.UserId == userId).ToList();
+
             if (userId == null)
             {
                 return RedirectToAction("Login", "Account");
             }
-            if (CartItems == null || !CartItems.Any())
+
+            // Call the service to get cart items for the user
+            var cartItems = await _cartService.GetCartItemsForCheckoutAsync(userId);
+
+            if (cartItems == null || !cartItems.Any())
             {
                 return RedirectToAction("Cart");
             }
-            var model = CartItems.Select(c => new CartItemViewModel
-            {
-                ServiceId=c.ServiceId,
-                CartId=c.Id,
-                ServiceName = c.service.ServiceName,
-                Price = c.service.Price,
-                Quantity = c.Quantity,
-                ServiceDate = c.ServiceDate
-            }
-            ).ToList();
-            return View(model);
+
+            return View(cartItems);
         }
 
         [HttpPost]
@@ -396,9 +423,9 @@ namespace ServeEase_v3.Controllers
                 };
 
                 _context.Bookings.Add(booking);
+                _context.SaveChanges();
             }
-            _context.SaveChanges();
-            ClearCart(userId);
+            _cartService.ClearCartAsync(userId);
             return View("PaymentConfirmation");
         }
 

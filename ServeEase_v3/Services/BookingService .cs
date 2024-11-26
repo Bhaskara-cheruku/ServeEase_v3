@@ -23,9 +23,8 @@ namespace ServeEase_v3.Services
             return await _serviceRepository.GetServicesAsync(category, query);
         }
 
-        public async Task<BookingViewModel> GetServiceDetailsAsync(int id)
+        public async Task<BookingViewModel> GetServiceDetailsAsync(Service service)
         {
-            var service = await _serviceRepository.GetServiceWithProviderAsync(id);
             if (service == null)
             {
                 return null;

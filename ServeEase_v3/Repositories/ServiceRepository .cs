@@ -44,9 +44,10 @@ namespace ServeEase_v3.Repositories
 
         public async Task<List<DateTime>> GetAvailableDatesAsync(int providerId)
         {
+
             return await _context.Availabilities
                 .Where(a => a.ProviderId == providerId)
-                .Where(a => _context.Bookings.Count(b => b.BookingDate == a.AvailableDate) < a.MaxBookings)
+                .Where(a => _context.Bookings.Count(b => b.BookingDate == a.AvailableDate && b.Status == "Confirmed") < a.MaxBookings)
                 .Select(a => a.AvailableDate)
                 .ToListAsync();
         }
@@ -64,7 +65,7 @@ namespace ServeEase_v3.Repositories
                 return false;
 
             var bookingsOnDate = await _context.Bookings
-                .CountAsync(b => b.Service.ProviderId == providerId && b.BookingDate == date);
+                .CountAsync(b => b.Service.ProviderId == providerId && b.BookingDate == date   && b.Status == "Confirmed");
 
             return bookingsOnDate < availability.MaxBookings;
         }

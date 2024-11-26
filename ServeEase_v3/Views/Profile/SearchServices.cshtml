@@ -131,7 +131,6 @@
                         </div>
                         </a>
                     </div>
-                    
                 </div>
                 
                 <div class="modal fade" id="serviceDetailsModal" tabindex="-1" aria-labelledby="serviceDetailsModalLabel" aria-hidden="true">
@@ -142,7 +141,7 @@
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body" id="serviceDetailsContent">
-                                @Url.Action("LoadServiceDetailsPartial", "Profile", new { id = service.Id})
+                                @Url.Action("LoadServiceDetailsPartial", "Profile", new { service = service})
                             </div>
                         </div>
                     </div>

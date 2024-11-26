@@ -18,17 +18,37 @@ namespace ServeEase_v3.Repositories
             return await _context.Carts
                 .FirstOrDefaultAsync(c => c.ServiceId == serviceId && c.UserId == userId);
         }
+        public async Task<List<CartItemViewModel>> GetCartItemsAsync(string userId)
+        {
+            var cartItems = await _context.Carts
+                .Where(c => c.UserId == userId)
+                .Join(
+                    _context.Services,
+                    cart => cart.ServiceId,
+                    service => service.Id,
+                    (cart, service) => new CartItemViewModel
+                    {
+                        CartId = cart.Id,
+                        ServiceId = service.Id,
+                        ServiceName = service.ServiceName,
+                        Price = service.Price,
+                        Quantity = cart.Quantity
+                    })
+                .ToListAsync();
+
+            return cartItems;
+        }
 
         public async Task AddCartItemAsync(Cart cartItem)
         {
             await _context.Carts.AddAsync(cartItem);
-            _context.SaveChangesAsync();
+            await _context.SaveChangesAsync();
         }
 
         public async Task UpdateCartItemAsync(Cart cartItem)
         {
             _context.Carts.Update(cartItem);
-            _context.SaveChangesAsync();
+            await _context.SaveChangesAsync();
         }
 
         public async Task<Service> GetServiceAsync(int serviceId)
@@ -37,5 +57,39 @@ namespace ServeEase_v3.Repositories
                 .Include(s => s.Provider)
                 .FirstOrDefaultAsync(s => s.Id == serviceId);
         }
+
+        public async Task RemoveFromCartAsync(string userId, int serviceId)
+        {
+            var cartItem = await _context.Carts
+                .FirstOrDefaultAsync(c => c.UserId == userId && c.ServiceId == serviceId);
+
+            if (cartItem != null)
+            {
+                _context.Carts.Remove(cartItem);
+                await _context.SaveChangesAsync();
+
+            }
+        }
+
+        public async Task ClearCartAsync(string userId) 
+        {
+            var cartItems = _context.Carts.Where(c => c.UserId == userId);
+            //_context.Carts.RemoveRange(cartItems);
+            foreach (var items in cartItems)
+            {
+                _context.Carts.Remove(items);
+            }
+            await _context.SaveChangesAsync();
+        }
+        public async Task<List<Cart>> GetCartItemsByUserIdAsync(string userId)
+        {
+
+            return await _context.Carts
+                .Include(c => c.service)  // Include Service details
+                .Where(c => c.UserId == userId)
+                .ToListAsync();
+        }
     }
+
 }
+
