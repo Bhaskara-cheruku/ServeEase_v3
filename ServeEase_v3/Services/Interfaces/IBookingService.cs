@@ -7,5 +7,9 @@ namespace ServeEase_v3.Services.Interfaces
         Task<List<string>> GetCategoriesAsync();
         Task<List<Service>> GetServicesAsync(string category, string query);
         Task<BookingViewModel> GetServiceDetailsAsync(int id);
+
+        Task<bool> IsServiceAvailableAsync(int providerId, DateTime date);
+        Task<List<Booking>> GetMyBookingsAsync(string userId);
+        Task MarkCompletedBookingsAsync(List<Booking> bookings);
     }
 }

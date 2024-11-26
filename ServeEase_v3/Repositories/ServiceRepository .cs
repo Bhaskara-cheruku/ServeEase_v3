@@ -55,7 +55,7 @@ namespace ServeEase_v3.Repositories
             return await _context.Services.Include(s => s.Provider).FirstOrDefaultAsync(s => s.Id == serviceId);
         }
 
-        public async Task<bool> IsServiceAvailable(int providerId, DateTime date)
+        public async Task<bool> IsServiceAvailableAsync(int providerId, DateTime date)
         {
             var availability = await _context.Availabilities
                 .FirstOrDefaultAsync(a => a.ProviderId == providerId && a.AvailableDate == date);
@@ -72,6 +72,20 @@ namespace ServeEase_v3.Repositories
         public async Task<IEnumerable<Service>> GetAllServicesAsync()
         {
             return await _context.Services.Include(s => s.Provider).ToListAsync();
+        }
+
+        public async Task<List<Booking>> GetUserBookingsAsync(string userId)
+        {
+            return await _context.Bookings
+                .Include(b => b.Service)
+                .Where(b => b.UserId == userId)
+                .ToListAsync();
+        }
+
+        public async Task UpdateBookingsAsync(List<Booking> bookings)
+        {
+            _context.Bookings.UpdateRange(bookings); // Update all modified bookings
+            await _context.SaveChangesAsync();
         }
     }
 }

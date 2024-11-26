@@ -42,5 +42,27 @@ namespace ServeEase_v3.Services
 
             return model;
         }
+
+        public async Task<bool> IsServiceAvailableAsync(int providerId, DateTime date)
+        {
+            return await _serviceRepository.IsServiceAvailableAsync(providerId, date);
+        }
+
+        public async Task<List<Booking>> GetMyBookingsAsync(string userId)
+        {
+            return await _serviceRepository.GetUserBookingsAsync(userId);
+        }
+
+        public async Task MarkCompletedBookingsAsync(List<Booking> bookings)
+        {
+            foreach (var booking in bookings)
+            {
+                if (booking.BookingDate < DateTime.Now.Date && booking.Status != "Completed")
+                {
+                    booking.Status = "Completed";
+                }
+            }
+            await _serviceRepository.UpdateBookingsAsync(bookings);
+        }
     }
 }

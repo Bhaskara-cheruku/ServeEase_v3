@@ -14,8 +14,7 @@ namespace ServeEase_v3.Controllers
         private readonly UserManager<User> _userManager;
         private readonly SignInManager<User> _signInManager;
         private readonly EmailSender _emailSender;
-        //private readonly ILogger<AccountController> _logger;
-        //private readonly IUserStore<User> _userStore;
+
         private readonly ApplicationDbContext _context;
         public AccountController(UserManager<User> userManager, SignInManager<User> signInManager, EmailSender emailsender,ApplicationDbContext context)
         {
@@ -61,12 +60,12 @@ namespace ServeEase_v3.Controllers
                         user.Photo = memoryStream.ToArray();
                     }
                 }
-                //await _userStore.SetUserNameAsync(user, model.Username, CancellationToken.None);
+               
                 var result = await _userManager.CreateAsync(user, model.Password);
 
                 if (result.Succeeded)
                 {
-                    //_logger.LogInformation("User created a new account with password.");
+                   
                     await _userManager.AddToRoleAsync(user, model.Role);
                     await _signInManager.SignInAsync(user, isPersistent: false);
                     if (model.Role == "PROVIDER")
@@ -75,7 +74,7 @@ namespace ServeEase_v3.Controllers
                     }
                     await GenerateAndSendEmailToken(user, "ConfirmEmail", "ConfirmEmail");
                     TempData["Message"] = "Registration successful! Please check your email to confirm your account.";
-                    return RedirectToAction("Index","Home");
+                    return RedirectToAction("Login");
                 }
                 foreach (var error in result.Errors)
                 {
@@ -109,17 +108,12 @@ namespace ServeEase_v3.Controllers
                     {
                         await GenerateAndSendEmailToken(user, "ConfirmEmail", "ConfirmEmail");
 
-                        TempData["Message"] = "Please confirm your mail Id";
+                        ModelState.AddModelError(string.Empty, "Please confirm your email before logging in.");
                         return RedirectToAction("Login");
                     }
 
                     var result = await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, lockoutOnFailure: false);
                     
-                    if (!await _userManager.IsEmailConfirmedAsync(user))
-                    {
-                        ModelState.AddModelError(string.Empty, "Please confirm your email before logging in.");
-                        return View(model);
-                    }
                     if (result.Succeeded)
                     {
                         //_logger.LogInformation("User logged in.");
@@ -141,28 +135,23 @@ namespace ServeEase_v3.Controllers
                         }
                         return RedirectToAction("Index", "Home");
                     }
-                    if (result.IsLockedOut)
-                    {
-                        //_logger.LogWarning("User account locked out.");
-                        return View("Lockout");
-                    }
+                   
                     else
                     {
-                        ModelState.AddModelError(string.Empty, "Invalid login attempt.");
                         if(model.Password != user.PasswordHash)
                         {
-                            TempData["Message"] = "Invalid Password";
+                            ModelState.AddModelError(string.Empty, "Invalid Password");
                         }
                         else
                         {
-                            TempData["Message"] = "Invalid Email";
+                            ModelState.AddModelError(string.Empty, "Invalid Email");
                         }
                     }
                 }
                 else
                 {
-                    ModelState.AddModelError(string.Empty, "Invalid login attempt.");
-                    TempData["Message"] = "User doesn't Exist";
+                    ModelState.AddModelError(string.Empty, "User doesn't Exist");
+                    return View();
                 }
             }
             return View(model);
@@ -327,5 +316,8 @@ namespace ServeEase_v3.Controllers
 
             await _emailSender.SendEmailAsync(user.Email, subject, message);
         }
+    
+        
+    
     }
 }

@@ -26,7 +26,7 @@ namespace ServeEase_v3.Services
                     {
                         var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-                        var pastDates = dbContext.Availabilities.Where(a => a.AvailableDate < DateTime.Now);
+                        var pastDates = dbContext.Availabilities.Where(a => a.AvailableDate < DateTime.Now.Date);
                         if (pastDates.Any())
                         {
                             dbContext.Availabilities.RemoveRange(pastDates);
