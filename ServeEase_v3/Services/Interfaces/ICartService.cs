@@ -9,6 +9,7 @@ namespace ServeEase_v3.Services.Interfaces
         Task RemoveFromCartAsync(string userId, int serviceId);
         Task ClearCartAsync(string userId);
         Task<List<CartItemViewModel>> GetCartItemsForCheckoutAsync(string userId);
+        Task<bool> ProcessPaymentAsync(string userId);
     }
 }
 

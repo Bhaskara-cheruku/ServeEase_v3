@@ -75,17 +75,40 @@ namespace ServeEase_v3.Repositories
             return await _context.Services.Include(s => s.Provider).ToListAsync();
         }
 
+        private static List<Booking> UserBookings = null;
         public async Task<List<Booking>> GetUserBookingsAsync(string userId)
         {
-            return await _context.Bookings
+            UserBookings = await _context.Bookings
                 .Include(b => b.Service)
                 .Where(b => b.UserId == userId)
                 .ToListAsync();
+
+            return UserBookings;
         }
 
         public async Task UpdateBookingsAsync(List<Booking> bookings)
         {
             _context.Bookings.UpdateRange(bookings); // Update all modified bookings
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<Booking> GetBookingByIdAsync(int bookingId)
+        {
+            List<Booking> bookings = UserBookings;
+
+            Booking booking = null;
+            foreach(var b in bookings)
+            {
+                if(b.Id == bookingId)
+                {
+                    booking = b; break;
+                }
+            }
+            return booking;
+        }
+        public async Task UpdateBookingAsync(Booking booking)
+        {
+            _context.Bookings.Update(booking);
             await _context.SaveChangesAsync();
         }
     }

@@ -12,5 +12,6 @@ namespace ServeEase_v3.Repositories.Interfaces
         Task RemoveFromCartAsync(string userId, int serviceId);
         Task ClearCartAsync(string userId);
         Task<List<Cart>> GetCartItemsByUserIdAsync(string userId);
+        Task AddBookingAsync(Booking booking);
     }
 }

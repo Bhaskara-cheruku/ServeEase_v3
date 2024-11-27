@@ -89,6 +89,11 @@ namespace ServeEase_v3.Repositories
                 .Where(c => c.UserId == userId)
                 .ToListAsync();
         }
+        public async Task AddBookingAsync(Booking booking)
+        {
+            await _context.Bookings.AddAsync(booking);
+            await _context.SaveChangesAsync();
+        }
     }
 
 }

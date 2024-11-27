@@ -8,11 +8,12 @@ namespace ServeEase_v3.Services
     {
         private readonly ICartRepository _cartRepository;
         private readonly IBookingService _bookingService;
-
+      
         public CartService(ICartRepository cartRepository, IBookingService bookingService)
         {
             _cartRepository = cartRepository;
             _bookingService = bookingService;
+
         }
 
         public async Task<bool> AddToCartAsync(int serviceId, int quantity, DateTime bookingDate, string userId)
@@ -83,6 +84,40 @@ namespace ServeEase_v3.Services
                 Quantity = c.Quantity,
                 ServiceDate = c.ServiceDate
             }).ToList();
+        }
+
+        public async Task<bool> ProcessPaymentAsync(string userId)
+        {
+            if (string.IsNullOrEmpty(userId))
+            {
+                return false; // User is not logged in
+            }
+
+            var cartItems = await _cartRepository.GetCartItemsByUserIdAsync(userId);
+
+            if (cartItems == null || !cartItems.Any())
+            {
+                return false; // No items in the cart
+            }
+
+            foreach (var cartItem in cartItems)
+            {
+                var booking = new Booking
+                {
+                    ServiceId = cartItem.ServiceId,
+                    Service = cartItem.service,
+                    UserId = userId,
+                    BookingDate = cartItem.ServiceDate,
+                    Status = "Confirmed",
+                    CancellationReason = "Null"
+                };
+
+                await _cartRepository.AddBookingAsync(booking);
+            }
+
+            await ClearCartAsync(userId);
+
+            return true;
         }
 
     }

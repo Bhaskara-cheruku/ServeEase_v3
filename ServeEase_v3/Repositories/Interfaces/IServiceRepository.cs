@@ -13,5 +13,7 @@ namespace ServeEase_v3.Repositories.Interfaces
         Task<IEnumerable<Service>> GetAllServicesAsync();
         Task<List<Booking>> GetUserBookingsAsync(string userId);
         Task UpdateBookingsAsync(List<Booking> bookings);
+        Task<Booking> GetBookingByIdAsync(int bookingId);
+        Task UpdateBookingAsync(Booking booking);
     }
 }

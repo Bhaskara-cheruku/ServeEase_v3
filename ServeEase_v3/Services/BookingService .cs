@@ -17,14 +17,27 @@ namespace ServeEase_v3.Services
         {
             return await _serviceRepository.GetDistinctCategoriesAsync();
         }
-
+        private static List<Service> _allServices;
         public async Task<List<Service>> GetServicesAsync(string category, string query)
         {
-            return await _serviceRepository.GetServicesAsync(category, query);
+                // Load all services only once
+                _allServices = await _serviceRepository.GetServicesAsync(category, query);
+            
+            return _allServices;
         }
 
-        public async Task<BookingViewModel> GetServiceDetailsAsync(Service service)
+        public async Task<BookingViewModel> GetServiceDetailsAsync(int id)
         {
+            List<Service> Services = _allServices;
+            Service service = null;
+            foreach (var s in Services) {
+                   if(s.Id == id)
+                {
+                    service = s;
+                    break;
+                }
+            }
+
             if (service == null)
             {
                 return null;
@@ -62,6 +75,24 @@ namespace ServeEase_v3.Services
                 }
             }
             await _serviceRepository.UpdateBookingsAsync(bookings);
+        }
+
+        public async Task<bool> CancelBookingAsync(int bookingId, string cancellationReason)
+        {
+            var booking = await _serviceRepository.GetBookingByIdAsync(bookingId);
+
+            if (booking == null || booking.IsCanceled)
+            {
+                return false; // Booking not found or already canceled
+            }
+
+            // Update booking status
+            booking.IsCanceled = true;
+            booking.CancellationReason = cancellationReason;
+            booking.CanceledAt = DateTime.Now;
+            booking.Status = "Canceled";
+            await _serviceRepository.UpdateBookingAsync(booking);
+            return true;
         }
     }
 }
