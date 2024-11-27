@@ -6,6 +6,7 @@ using ServeEase_v3.Data;
 using ServeEase_v3.Models;
 using ServeEase_v3.Repositories.Interfaces;
 using ServeEase_v3.Repositories;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,6 +26,7 @@ builder.Services.AddScoped<EmailSender>();
 builder.Services.AddRazorPages();
 builder.Services.AddScoped<CategoryService>();
 builder.Services.AddHostedService<DeletePastAvailabilityDatesService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddAuthentication()
 .AddGoogle(options =>
 {
@@ -32,16 +34,12 @@ builder.Services.AddAuthentication()
     options.ClientSecret = builder.Configuration["Google:ClientSecret"];
     options.CallbackPath =new PathString("/SignIn-Google");
 });
-//builder.Services.AddDefaultIdentity<User>(options =>
-//{
 
-//})
-//    .AddEntityFrameworkStores<ApplicationDbContext>()
-//    .AddDefaultTokenProviders(); 
+
 builder.Services.AddIdentity<User, IdentityRole>(options =>
 {
     options.SignIn.RequireConfirmedEmail = true;
-    //options.Tokens.PasswordResetTokenProvider = TokenOptions.DefaultProvider; 
+    
 })
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
@@ -62,6 +60,8 @@ else
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
+
 app.UseStatusCodePagesWithReExecute("/Home/Handle", "?statusCode={0}");
 app.UseHttpsRedirection();
 app.UseStaticFiles();

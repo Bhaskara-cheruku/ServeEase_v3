@@ -112,20 +112,18 @@ namespace ServeEase_v3.Controllers
                     if (!user.EmailConfirmed)
                     {
                         await GenerateAndSendEmailToken(user, "ConfirmEmail", "ConfirmEmail");
-
                         ModelState.AddModelError(string.Empty, "Please confirm your email before logging in.");
                         return RedirectToAction("Login");
                     }
 
-                    var result = await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, lockoutOnFailure: false);
+                    var result = await _signInManager.PasswordSignInAsync(user, model.Password, false, lockoutOnFailure: false);
                     
                     if (result.Succeeded)
                     {
-                        //_logger.LogInformation("User logged in.");
                         var roles = await _userManager.GetRolesAsync(user);
                         if (roles.Contains("Admin"))
                         {
-                            return RedirectToAction("ManageProviders", "Admin"); // Redirect to Admin dashboard
+                            return RedirectToAction("ManageProviders", "Admin");
                         }
                         else if (roles.Contains("Provider"))
                         {

@@ -15,5 +15,7 @@ namespace ServeEase_v3.Repositories.Interfaces
         Task UpdateBookingsAsync(List<Booking> bookings);
         Task<Booking> GetBookingByIdAsync(int bookingId);
         Task UpdateBookingAsync(Booking booking);
+
+        void AddReview(Review review);
     }
 }

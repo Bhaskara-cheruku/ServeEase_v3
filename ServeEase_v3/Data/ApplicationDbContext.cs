@@ -18,7 +18,7 @@ namespace ServeEase_v3.Data
         public DbSet<Availability> Availabilities { get; set; }
         public DbSet<Booking> Bookings { get; set; }
         public DbSet<Cart> Carts { get; set; }
-
+        public DbSet<Review> reviews { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

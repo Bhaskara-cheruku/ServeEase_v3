@@ -14,12 +14,14 @@ namespace ServeEase_v3.Controllers
         private readonly ApplicationDbContext _context;
         private readonly IBookingService _bookingService;
         private readonly ICartService _cartService;
-        public ProfileController(IBookingService bookingService, ICartService cartService, UserProfileService profileService, ApplicationDbContext context, CategoryService categoryService): base(categoryService)
+        private readonly IReviewService _reviewService;
+        public ProfileController(IBookingService bookingService, IReviewService reviewService, ICartService cartService, UserProfileService profileService, ApplicationDbContext context, CategoryService categoryService): base(categoryService)
         {
             _profileService = profileService;
             _context = context;
             _bookingService = bookingService;
             _cartService = cartService;
+            _reviewService = reviewService;
         }
         public async Task<IActionResult> Index()
         {
@@ -106,7 +108,7 @@ namespace ServeEase_v3.Controllers
             return PartialView("_ServiceDetailsPartial", model);
         }
 
-        public async Task<IActionResult> MyBookings()
+        public async Task<IActionResult> MyBookings(string statusFilter)
         {
             //var user = await _profileService.GetUserAsync(User);
             //var bookings = await _context.Bookings
@@ -126,6 +128,12 @@ namespace ServeEase_v3.Controllers
             //return View(bookings);
             var user = await _profileService.GetUserAsync(User);
             var bookings = await _bookingService.GetMyBookingsAsync(user.Id);
+
+            if(statusFilter != "ALL")
+            {
+                bookings = bookings.FindAll(b => b.Status == statusFilter);
+                return View(bookings);
+            }
             await _bookingService.MarkCompletedBookingsAsync(bookings);
             return View(bookings);
         }
@@ -473,6 +481,21 @@ namespace ServeEase_v3.Controllers
             }
 
             return RedirectToAction("MyBookings"); // Redirect after successful reschedule
+        }
+        [HttpPost]
+        public IActionResult SubmitReview(int bookingId, int serviceId, string reviewText, int rating)
+        {
+            try
+            {
+                _reviewService.SubmitReview(bookingId, serviceId, reviewText, rating);
+                TempData["SuccessMessage"] = "Your review has been submitted successfully.";
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"Error: {ex.Message}";
+            }
+
+            return RedirectToAction("MyBookings");
         }
 
     }

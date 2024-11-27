@@ -111,5 +111,10 @@ namespace ServeEase_v3.Repositories
             _context.Bookings.Update(booking);
             await _context.SaveChangesAsync();
         }
+        public void AddReview(Review review)
+        {
+            _context.reviews.Add(review);
+            _context.SaveChanges();
+        }
     }
 }
