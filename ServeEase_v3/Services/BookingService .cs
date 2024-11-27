@@ -83,16 +83,49 @@ namespace ServeEase_v3.Services
 
             if (booking == null || booking.IsCanceled)
             {
-                return false; // Booking not found or already canceled
+                return false; 
             }
 
-            // Update booking status
             booking.IsCanceled = true;
             booking.CancellationReason = cancellationReason;
             booking.CanceledAt = DateTime.Now;
             booking.Status = "Canceled";
             await _serviceRepository.UpdateBookingAsync(booking);
             return true;
+        }
+
+
+        public async Task<RescheduleViewModel> GetRescheduleViewModelAsync(int bookingId)
+        {
+            var booking = await _serviceRepository.GetBookingByIdAsync(bookingId);
+
+            if (booking == null)
+            {
+                return null; // Booking not found
+            }
+
+            var availableDates = await _serviceRepository.GetAvailableDatesAsync(booking.Service.ProviderId);
+
+            return new RescheduleViewModel
+            {
+                BookingId = booking.Id,
+                ServiceName = booking.Service.ServiceName,
+                AvailableDates = availableDates
+            };
+        }
+
+        public async Task<bool> RescheduleBookingAsync(RescheduleViewModel model)
+        {
+            var booking = await _serviceRepository.GetBookingByIdAsync(model.BookingId);
+
+            if (booking != null)
+            {
+                booking.BookingDate = model.SelectedDate ?? booking.BookingDate;
+                await _serviceRepository.UpdateBookingAsync(booking);
+                return true; // Booking successfully rescheduled
+            }
+
+            return false; // Booking not found
         }
     }
 }

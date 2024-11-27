@@ -414,40 +414,65 @@ namespace ServeEase_v3.Controllers
 
         }
 
-        public IActionResult GetRescheduleModal(int bookingId)
+        //public IActionResult GetRescheduleModal(int bookingId)
+        //{
+        //    // Fetch the booking and service details
+        //    var booking = _context.Bookings
+        //        .Include(b => b.Service)
+        //        .FirstOrDefault(b => b.Id == bookingId);
+
+        //    if (booking == null)
+        //        return NotFound();
+
+        //    // Prepare the ViewModel
+        //    var model = new RescheduleViewModel
+        //    {
+        //        BookingId = booking.Id,
+        //        ServiceName = booking.Service.ServiceName,
+        //        AvailableDates = _context.Availabilities
+        //            .Where(a => a.ProviderId == booking.Service.ProviderId)
+        //            .Select(a => a.AvailableDate)
+        //            .ToList()
+        //    };
+
+        //    return PartialView("_RescheduleViewModel", model);
+        //}
+        //[HttpPost]
+        //public IActionResult RescheduleBooking(RescheduleViewModel model)
+        //{
+        //        var booking = _context.Bookings.FirstOrDefault(b => b.Id == model.BookingId);
+        //        if (booking != null)
+        //        {
+        //            booking.BookingDate = model.SelectedDate ?? booking.BookingDate;
+        //            _context.SaveChanges();
+        //        }
+        //        return RedirectToAction("MyBookings");
+
+        //}
+        public async Task<IActionResult> GetRescheduleModal(int bookingId)
         {
-            // Fetch the booking and service details
-            var booking = _context.Bookings
-                .Include(b => b.Service)
-                .FirstOrDefault(b => b.Id == bookingId);
+            var model = await _bookingService.GetRescheduleViewModelAsync(bookingId);
 
-            if (booking == null)
-                return NotFound();
-
-            // Prepare the ViewModel
-            var model = new RescheduleViewModel
+            if (model == null)
             {
-                BookingId = booking.Id,
-                ServiceName = booking.Service.ServiceName,
-                AvailableDates = _context.Availabilities
-                    .Where(a => a.ProviderId == booking.Service.ProviderId)
-                    .Select(a => a.AvailableDate)
-                    .ToList()
-            };
+                return NotFound(); // Booking not found
+            }
 
             return PartialView("_RescheduleViewModel", model);
         }
+
+        // RescheduleBooking method
         [HttpPost]
-        public IActionResult RescheduleBooking(RescheduleViewModel model)
+        public async Task<IActionResult> RescheduleBooking(RescheduleViewModel model)
         {
-                var booking = _context.Bookings.FirstOrDefault(b => b.Id == model.BookingId);
-                if (booking != null)
-                {
-                    booking.BookingDate = model.SelectedDate ?? booking.BookingDate;
-                    _context.SaveChanges();
-                }
-                return RedirectToAction("MyBookings");
-            
+            var success = await _bookingService.RescheduleBookingAsync(model);
+
+            if (!success)
+            {
+                return NotFound("Booking not found.");
+            }
+
+            return RedirectToAction("MyBookings"); // Redirect after successful reschedule
         }
 
     }

@@ -1,15 +1,15 @@
-﻿<div class="modal fade" id="BlockUserModel-@Model.userId" tabindex="-1" aria-labelledby="BlockUserModelLabel-@Model.userId" aria-hidden="true">
+﻿<div class="modal fade" id="BlockUserModel-@Model.userID" tabindex="-1" aria-labelledby="BlockUserModelLabel-@Model.userID" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="BlockUserModelLabel-@Model.userId">Reject Provider</h5>
+                <h5 class="modal-title" id="BlockUserModelLabel-@Model.userID">Reject Provider</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form id="rejectForm-@Model.userId" action="/Admin/ToggleUserBlockStatus" method="post">
-                    <input type="hidden" id="userId-@Model.userId" name="userId" value="@Model.userId" />
+                <form id="rejectForm-@Model.userID" action="/Admin/ToggleUserBlockStatus" method="post">
+                    <input type="hidden" id="userId-@Model.userID" name="userId" value="@Model.userID" />
                     <div class="mb-3">
-                        <label for="Reason-@Model.userId" class="form-label">Reason for Blocking</label>
+                        <label for="Reason-@Model.userID" class="form-label">Reason for Blocking</label>
                         <textarea class="form-control" id="Reason-@Model.userID" name="Reason" rows="4" required></textarea>
                     </div>
                     <div class="text-end">

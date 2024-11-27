@@ -116,7 +116,7 @@ namespace ServeEase_v3.Controllers
 
             return View(model);
         }
-        [HttpPost]
+      
         [HttpPost]
         public async Task<IActionResult> UpdatePrice(int serviceId, string actionType, decimal adjustmentValue)
         {
@@ -146,8 +146,7 @@ namespace ServeEase_v3.Controllers
             return RedirectToAction("ViewServices"); // Redirect after update
         }
 
-        [HttpPost]
-     
+        [HttpPost("filter")]
         public async Task<IActionResult> filter(string searchTerm)
         {
             var usersQuery = _context.Users.AsQueryable();

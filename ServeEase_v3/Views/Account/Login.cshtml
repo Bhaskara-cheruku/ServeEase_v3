@@ -77,11 +77,28 @@
         <div class="d-flex align-items-center justify-content-center mt-4 position-relative">
             <hr class="border-secondary w-100" />
             <span class="position-absolute bg-white px-3 text-secondary">or Login/Signup with Google</span>
+            
         </div>
 
         <!-- Google Icon -->
         <div class="d-flex justify-content-center mt-2">
-            <i class="fab fa-google  display-6"></i>
+            @if (Model.Schemes.Count() == 0)
+            {
+                <div>No External Login Providers have been configured</div>
+            }
+            else
+            {
+                <form asp-action="GoogleLogin" method="get">
+                    <div>
+                        @foreach (var provider in Model.Schemes)
+                        {
+                            <button type="submit" name="provider" value="@provider.Name" title="Login using your @provider.Name account" class="btn btn-outline-secondary d-flex align-items-center justify-content-center rounded-circle" style="width: 40px; height: 40px;">
+                                <img src="~/Images/google.png" alt="Google logo" width="20" />
+                            </button>
+                        }
+                    </div>
+                </form>
+            }
         </div>
     </div>
 </div>

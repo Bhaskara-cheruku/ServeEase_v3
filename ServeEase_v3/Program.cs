@@ -25,7 +25,13 @@ builder.Services.AddScoped<EmailSender>();
 builder.Services.AddRazorPages();
 builder.Services.AddScoped<CategoryService>();
 builder.Services.AddHostedService<DeletePastAvailabilityDatesService>();
-
+builder.Services.AddAuthentication()
+.AddGoogle(options =>
+{
+    options.ClientId = builder.Configuration["Google:ClientId"];
+    options.ClientSecret = builder.Configuration["Google:ClientSecret"];
+    options.CallbackPath =new PathString("/SignIn-Google");
+});
 //builder.Services.AddDefaultIdentity<User>(options =>
 //{
 

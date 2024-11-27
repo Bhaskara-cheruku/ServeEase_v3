@@ -71,7 +71,7 @@
 <br />
 <br />
 <!-- Search Form -->
-<form asp-action="filter" asp-controller="Admin" method="get" class="form-inline mb-3">
+<form asp-action="filter" asp-controller="Admin" method="post" class="form-inline mb-3">
     <div class="form-group">
         <input type="text" name="searchTerm" class="form-control" placeholder="Search by ID, Name, or Email" value="@ViewData["SearchTerm"]" />
         <button type="submit" class="btn btn-primary ml-2">Search</button>
@@ -97,14 +97,13 @@
                 <td>@user.IsBlocked</td>
                 <td>
                     <form asp-action="ToggleUserBlockStatus" asp-controller="Admin" method="post">
-                        <input type="hidden" name="userId" value="@user.Id" />
+                        <input type="hidden" name="Id" value="@user.Id" />
                         <button type="button" class="btn btn-@(user.IsBlocked ? "danger" : "success")" data-bs-toggle="modal" data-bs-target="#BlockUserModel-@user.Id">
                             @(user.IsBlocked ? "Unblock" : "Block")
                         </button>
-
-                        @Html.Partial("_BlockUserPartialView", new  { userId = @user.Id })   
-
+                        @Html.Partial("_BlockUserPartialView", new { userID = @user.Id }) <!-- Ensure casing matches the partial view's expectations -->
                     </form>
+
                 </td>
             </tr>
         }

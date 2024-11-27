@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using System.Security.Claims;
 using System.Web;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
@@ -89,9 +90,13 @@ namespace ServeEase_v3.Controllers
         }
 
         [HttpGet]
-        public IActionResult Login()
+        public async Task<IActionResult> Login()
         {
-            return View();
+            var loginVM = new LoginViewModel()
+            {
+                Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync()
+            };
+            return View(loginVM);
         }
 
         [HttpPost]
@@ -316,8 +321,96 @@ namespace ServeEase_v3.Controllers
 
             await _emailSender.SendEmailAsync(user.Email, subject, message);
         }
-    
-        
-    
+
+
+
+        [HttpGet]
+        public IActionResult GoogleLogin(String provider, String returnUrl = "")
+        {
+            var redirectUrl = Url.Action("GoogleLoginCallBack", "Account", new { ReturnUrl = returnUrl });
+            var properties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
+            properties.Items["prompt"] = "select_account";
+            return new ChallengeResult(provider, properties);
+        }
+
+        //public async Task<IActionResult> GoogleLoginCallBack(string remoteError, String returnUrl = "")
+        //{
+        //    var loginVM = new LoginViewModel()
+        //    {
+        //        Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync()
+        //    };
+        //    if (remoteError != null)
+        //    {
+        //        ModelState.AddModelError("", $"Error from google login provider : {remoteError}");
+        //        return View("Login", loginVM);
+        //    }
+        //    var info = await _signInManager.GetExternalLoginInfoAsync();
+        //    if (info == null)
+        //    {
+        //        ModelState.AddModelError("", $"Error from google login provider : {remoteError}");
+        //        return View("Login", loginVM);
+        //    }
+        //    //var user = await _userManager.FindByEmailAsync(info.Principal?.FindFirst(ClaimTypes.Email)?.Value);
+        //    //await _signInManager.SignInAsync(user, isPersistent: false);
+        //    //return RedirectToAction("Index", "Home");
+        //    return RedirectToAction("Login", loginVM);
+        //}
+
+        public async Task<IActionResult> GoogleLoginCallBack(string remoteError, string returnUrl = "")
+        {
+            var loginVM = new LoginViewModel
+            {
+                Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync()
+            };
+
+            if (remoteError != null)
+            {
+                ModelState.AddModelError("", $"Error from Google login provider: {remoteError}");
+                return View("Login", loginVM);
+            }
+
+            var info = await _signInManager.GetExternalLoginInfoAsync();
+            if (info == null)
+            {
+                ModelState.AddModelError("", "Error loading external login information.");
+                return View("Login", loginVM);
+            }
+
+            var email = info.Principal?.FindFirst(ClaimTypes.Email)?.Value;
+            var user = await _userManager.FindByEmailAsync(email);
+
+            if (user == null)
+            {
+                ModelState.AddModelError("", "No user associated with this Google account.");
+                return View("Login", loginVM);
+            }
+
+            if (!user.EmailConfirmed)
+            {
+                await GenerateAndSendEmailToken(user, "ConfirmEmail", "ConfirmEmail");
+                ModelState.AddModelError("", "Please confirm your email before logging in.");
+                return View("Login", loginVM);
+            }
+
+            await _signInManager.SignInAsync(user, isPersistent: false);
+
+            var roles = await _userManager.GetRolesAsync(user);
+            if (roles.Contains("Admin"))
+            {
+                return RedirectToAction("ManageProviders", "Admin");
+            }
+            else if (roles.Contains("Provider"))
+            {
+                var provider = await _context.Providers.FirstOrDefaultAsync(p => p.UserId == user.Id);
+                if (provider != null)
+                {
+                    return RedirectToAction("ProviderDashboard", "Provider", new { id = provider.Id });
+                }
+            }
+
+            return RedirectToAction("Index", "Home");
+        }
+
+
     }
 }
