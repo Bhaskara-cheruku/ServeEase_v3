@@ -6,8 +6,6 @@ using ServeEase_v3.Data;
 using ServeEase_v3.Models;
 using ServeEase_v3.Repositories.Interfaces;
 using ServeEase_v3.Repositories;
-using Microsoft.AspNetCore.Authentication.Cookies;
-
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,7 +42,6 @@ builder.Services.AddIdentity<User, IdentityRole>(options =>
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
-
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 var app = builder.Build();
@@ -72,7 +69,7 @@ app.UseAuthorization();
 app.MapRazorPages();
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Home}/{action=Route}/{id?}");
 app.MapRazorPages();
 
 app.Run();

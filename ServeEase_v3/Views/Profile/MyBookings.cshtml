@@ -180,7 +180,8 @@ else
 
 <div class="container min-vh-100">
     <h1 class="text-center mb-4">My Bookings</h1>
-
+    <p class="text-success"> @TempData["SuccessMessage"]</p>
+    <p class=" text-danger">@TempData["ErrorMessage"]</p>
     <div style="margin-left:800px;">
  <form method="get" asp-action="MyBookings" class="mb-4"style="max-width:150px;">
             <label for="statusFilter" class="form-label"> <strong>Filter by Status</strong></label>

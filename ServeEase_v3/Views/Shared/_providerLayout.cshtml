@@ -31,9 +31,7 @@
 
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between ">
                     <ul class="navbar-nav flex-grow-1 d-flex align-items-center ">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark">Bookings</a>
-                        </li>
+                        
                         <li>
                             <a href="@Url.Action("ManageServices", "Provider", new { providerId = provider.Id })"
                                class="nav-link text-dark">
@@ -62,10 +60,6 @@
                         
                     </ul>
 
-                    <div class="d-flex align-items-center" style="  margin-left:5%;>
-                        <i class="fas fa-user text-white"> </i>
-                        <i class="fas fa-shopping-cart text-dark h4 me-3"></i>
-                    </div>
                     <partial name="_ProviderLoginPartial" />
                 </div>
             </div>

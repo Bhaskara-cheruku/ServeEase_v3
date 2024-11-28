@@ -15,6 +15,7 @@ namespace ServeEase_v3.Services
 
         public void SubmitReview(int bookingId, int serviceId, string reviewText, int rating)
         {
+            
             if (rating < 1 || rating > 5)
             {
                 throw new ArgumentException("Rating must be between 1 and 5.");

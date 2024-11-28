@@ -1,0 +1,84 @@
+﻿@model User
+
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editProfileModalLabel">Edit Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                   
+                    <div class="text-center mb-3">
+                        @if (Model.Photo != null && Model.Photo.Length > 0)
+                        {
+                            var imageBase64 = Convert.ToBase64String(Model.Photo);
+                            var imageSrc = "data:image/jpeg;base64," + imageBase64;
+                            <img src="@imageSrc" alt="Profile picture" class="rounded-circle" height="100" width="100" />
+                        }
+                        else
+                        {
+                            <img src="https://via.placeholder.com/100" alt="Profile placeholder" class="rounded-circle" height="100" width="100" />
+                        }
+                        <div class="mt-2">
+                         
+                            <label for="Photo" style="display: block; margin-top: 10px;">Upload</label>
+                            <input type="file" asp-for="Photo" id="Photo" class="form-control" style="margin: 0 auto; max-width: 300px;">
+
+                        </div>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label asp-for="UserName" class="form-label">Name</label>
+                        <input asp-for="UserName" class="form-control" />
+                    </div>
+                    <div class="form-group mb-3">
+                        <label asp-for="Gender" class="form-label">Gender</label>
+                        <select asp-for="Gender" class="form-control">
+                            <option selected>@Model.Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label asp-for="PhoneNumber" class="form-label">Phone</label>
+                        <input asp-for="PhoneNumber" class="form-control" />
+                    </div>
+                    <div class="form-group mb-3">
+                        <label asp-for="State" class="form-label">State</label>
+                        <input asp-for="State" class="form-control" />
+                    </div>
+                    <div class="form-group mb-3">
+                        <label asp-for="Street" class="form-label">Street</label>
+                        <input asp-for="Street" class="form-control" />
+                    </div>
+                    <div class="form-group mb-3">
+                        <label asp-for="City" class="form-label">City</label>
+                        <input asp-for="City" class="form-control" />
+                    </div>
+                    <div class="form-group mb-3">
+                        <label asp-for="Email" class="form-label">Email</label>
+                        <input asp-for="Email" class="form-control" />
+                    </div>
+                    <div class="form-group mb-3">
+                        <label asp-for="Country" class="form-label">Country</label>
+                        <input asp-for="Country" class="form-control" />
+                    </div>
+                    <div class="form-group mb-3">
+                        <label asp-for="PostalCode" class="form-label">PostalCode</label>
+                        <input asp-for="PostalCode" class="form-control" />
+                    </div>
+                    <div class="form-group mb-3">
+                        <label asp-for="Language" class="form-label">Language</label>
+                        <input asp-for="Language" class="form-control" />
+                    </div>
+                    <div class="text-center mt-3">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

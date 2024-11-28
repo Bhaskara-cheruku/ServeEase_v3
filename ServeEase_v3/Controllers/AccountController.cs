@@ -113,7 +113,10 @@ namespace ServeEase_v3.Controllers
                     {
                         await GenerateAndSendEmailToken(user, "ConfirmEmail", "ConfirmEmail");
                         ModelState.AddModelError(string.Empty, "Please confirm your email before logging in.");
-                        return RedirectToAction("Login");
+
+                        model.Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
+                        
+                        return View(model);
                     }
 
                     var result = await _signInManager.PasswordSignInAsync(user, model.Password, false, lockoutOnFailure: false);
@@ -144,6 +147,7 @@ namespace ServeEase_v3.Controllers
                         if(model.Password != user.PasswordHash)
                         {
                             ModelState.AddModelError(string.Empty, "Invalid Password");
+                            model.Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
                         }
                         else
                         {
@@ -154,6 +158,7 @@ namespace ServeEase_v3.Controllers
                 else
                 {
                     ModelState.AddModelError(string.Empty, "User doesn't Exist");
+                    model.Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
                     return View();
                 }
             }

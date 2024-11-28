@@ -143,7 +143,7 @@ namespace ServeEase_v3.Controllers
             var model = new ProviderDashboardViewModel
             {
                 ProviderId = provider.Id,
-                UserId=provider.UserId,
+                UserId=user.Id,
                 BusinessName = provider.BusinessName,
                 Username = user.UserName,
                 Email = user.Email,
@@ -271,12 +271,11 @@ namespace ServeEase_v3.Controllers
             var service = await _context.Services
                 .Include(s => s.Provider)
                 .FirstOrDefaultAsync(s => s.Id == id);
-
+            var reviews =  await _context.reviews.Where(r => r.ServiceId == id).ToListAsync();
             if (service == null)
             {
                 return NotFound();
             }
-
             var ServicePrice = (decimal)service.OriginalPrice;
             var model = new ServiceViewModel
             {
@@ -285,13 +284,12 @@ namespace ServeEase_v3.Controllers
                 Category = service.Category,
                 Description = service.Description,
                 Price = ServicePrice,
-                SelectedBrands = service.Brands, // Assuming Brands is a list of IDs or names
-                
+                SelectedBrands = service.Brands,
+                Reviews = reviews,
             };
             var brands = await _context.Brands
                                .Where(b => model.SelectedBrands.Contains(b.Id))
                                .ToListAsync();
-            Console.WriteLine($"Number of Brands found: {brands.Count}");
             ViewBag.Provider = service.Provider?.BusinessName;
             ViewBag.Brands = brands;
             return View(model);

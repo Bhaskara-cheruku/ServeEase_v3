@@ -36,9 +36,28 @@
                                 <p>@Brand.Name</p><br />
                         }
                     }
+                        
+
                     </div>
                 </div>
+                <div style="Marigin-left : 20px;">
+                    @if (Model.Reviews != null && ((IEnumerable<Review>)Model.Reviews).Any())
+                    {
+                        <p><strong>Reviews:</strong></p>
+                        @foreach (var review in (IEnumerable<Review>)Model.Reviews)
+                        {
+                            <p>@review.Rating</p>
+                            <br />
+                        }
+                    }
+                    else
+                    {
+                        <p>No reviews available.</p>
+                    }
+                </div>
             </div>
+            
         </div>
+        
     </div>
 </div>

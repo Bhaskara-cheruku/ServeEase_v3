@@ -11,12 +11,22 @@ namespace ServeEase_v3.Controllers
     [Route("Admin")]
     public class AdminController : Controller
     {
+        private readonly UserProfileService _profileService;
         private readonly ApplicationDbContext _context;
         private readonly EmailSender _emailSender;
-        public AdminController(ApplicationDbContext context, EmailSender email)
+
+        public AdminController(ApplicationDbContext context, EmailSender email, UserProfileService profileService)
         {
             _context = context;
             _emailSender = email;
+            _profileService = profileService;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var user = await _profileService.GetUserAsync(User);
+
+            return View(user);
         }
 
         [HttpGet("ManageProviders")]

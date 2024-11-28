@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Hosting;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
 using ServeEase_v3.Data;
 using System;
 using System.Linq;
@@ -26,7 +27,7 @@ namespace ServeEase_v3.Services
                     {
                         var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-                        var pastDates = dbContext.Availabilities.Where(a => a.AvailableDate < DateTime.Now.Date);
+                        var pastDates = await dbContext.Availabilities.Where(a => a.AvailableDate < DateTime.Now.Date).ToListAsync();
                         if (pastDates.Any())
                         {
                             dbContext.Availabilities.RemoveRange(pastDates);

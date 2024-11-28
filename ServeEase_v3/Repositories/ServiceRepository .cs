@@ -24,13 +24,14 @@ namespace ServeEase_v3.Repositories
 
             if (!string.IsNullOrEmpty(category))
             {
-                services = services.Where(s => s.Category == category);
+                services = services.Where(s => s.ServiceName.Contains(category) || s.Description.Contains(category) || s.Category.Contains(category));
             }
 
             if (!string.IsNullOrEmpty(query))
             {
-                services = services.Where(s => s.ServiceName.Contains(query) || s.Description.Contains(query));
+                services = services.Where(s => s.ServiceName.Contains(query) || s.Description.Contains(query) || s.Category.Contains(query));
             }
+
 
             return await services.ToListAsync();
         }
@@ -113,6 +114,12 @@ namespace ServeEase_v3.Repositories
         }
         public void AddReview(Review review)
         {
+            var existingReview = _context.reviews.FirstOrDefault(r => r.BookingId == review.BookingId);
+            if (existingReview != null)
+            {
+                throw new Exception("You have already submitted a review for this booking.");
+            }
+
             _context.reviews.Add(review);
             _context.SaveChanges();
         }

@@ -2,12 +2,12 @@
     ViewData["Title"] = "Service Booking";
     var services = new List<(string IconUrl, string Name)>
     {
-        ("https://www.shutterstock.com/image-vector/vector-logo-badge-emblem-symbol-600nw-1665694018.jpg", "Bike Repair"),
+        ("https://www.shutterstock.com/image-vector/vector-logo-badge-emblem-symbol-600nw-1665694018.jpg", "Bike"),
         ("https://c8.alamy.com/comp/MK54B4/plumbing-maintenance-vector-line-icon-sign-illustration-on-background-editable-strokes-MK54B4.jpg","Plumbing"),
-        ("https://storage.googleapis.com/a1aa/image/enhcsSM3c3RZECVubECbzwqWkP1WVS1SwhqOhfoDBI1V0cxTA.jpg", "AC Repair"),
+        ("https://storage.googleapis.com/a1aa/image/enhcsSM3c3RZECVubECbzwqWkP1WVS1SwhqOhfoDBI1V0cxTA.jpg", "AC"),
         ("https://storage.googleapis.com/a1aa/image/bamUFaKj7eUFRaMFBBk5UULUWdz2O07pJPSWGoitLM1Nau4JA.jpg", "Cleaning"),
         ("https://storage.googleapis.com/a1aa/image/Rh32EqTHaIJSKp2ZpW7zcfOv9koFpefrqvvce8ifHZEBkmLeE.jpg", "Drilling"),
-        ("https://storage.googleapis.com/a1aa/image/IPVuOZ6AGlJhLpZ48eNe0GIBdgqzgCEuJv1PmWgile5uo5inA.jpg", "Electrician"),
+        ("https://storage.googleapis.com/a1aa/image/IPVuOZ6AGlJhLpZ48eNe0GIBdgqzgCEuJv1PmWgile5uo5inA.jpg", "Electricity"),
         ("https://storage.googleapis.com/a1aa/image/SvKO6mOTNKLAFZUrXGtG1fKJiROvJYiplimTxjARZzRNau4JA.jpg", "Painting"),
         ("https://storage.googleapis.com/a1aa/image/q0vBpP6qBjbHF5JeazE6Qkm02ie8EtkR5m32NJjHn6pU0cxTA.jpg", "Carpentry")
     };
@@ -73,7 +73,7 @@
                     @foreach (var service in services)
                     {
                         <div class="col text-center service-icon" >
-                            <a asp-controller="Profile" asp-action="SearchServices" asp-route-query="@service.Name" style="text-decoration:none; color:black">
+                            <a asp-controller="Profile" asp-action="SearchServices" asp-route-query="@service.Name" asp-route-category="@service.Name" style="text-decoration:none; color:black">
                                 <img src="@service.IconUrl" alt="@service.Name icon" class="img-fluid" />
                                 <p >@service.Name</p>
                             </a>

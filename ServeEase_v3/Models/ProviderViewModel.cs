@@ -18,6 +18,7 @@
         public IFormFile Image { get; set; }
         public List<BrandViewModel>? Brands { get; set; }
         public List<int>? SelectedBrands { get; set; } = new List<int>();
+        public IEnumerable<Review>? Reviews { get; set; }
 
     }
 }

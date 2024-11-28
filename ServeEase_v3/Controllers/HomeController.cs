@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ServeEase_v3.Data;
@@ -11,11 +13,13 @@ namespace ServeEase_v3.Controllers
     {
         private readonly ILogger<HomeController> _logger;
         private readonly ApplicationDbContext _context;
+        private readonly UserManager<User> _userManager;
 
-        public HomeController(ILogger<HomeController> logger,ApplicationDbContext context, CategoryService categoryService) : base(categoryService)
+        public HomeController(ILogger<HomeController> logger,ApplicationDbContext context, CategoryService categoryService, UserManager<User> UserManager) : base(categoryService)
         {
             _logger = logger;
             _context = context;
+            _userManager = UserManager;
         }
 
         public IActionResult Index()
@@ -23,8 +27,27 @@ namespace ServeEase_v3.Controllers
             ViewBag.Categories = _context.Services.Select(s => s.Category).Distinct().ToList();
             return View();
         }
+        public async Task <IActionResult> Route()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            var roles = User.FindAll(ClaimTypes.Role).Select(r => r.Value).ToList();
+            if (roles.Contains("Admin"))
+            {
+                return RedirectToAction("ManageProviders", "Admin");
+            }
+            else if (roles.Contains("Provider"))
+            {
+                var provider = await _context.Providers.FirstOrDefaultAsync(p => p.UserId == user.Id.ToString());
+                _logger.LogInformation($"Thread ID: {Thread.CurrentThread.ManagedThreadId} - Fetched service and reviews successfully.");
+                if (provider != null)
+                {
+                    return RedirectToAction("ProviderDashboard", "Provider", new { id = provider.Id });
+                }
 
-        public IActionResult Privacy()
+            }
+            return RedirectToAction("Index", "Home");
+        }
+            public IActionResult Privacy()
         {
             return View();
         }

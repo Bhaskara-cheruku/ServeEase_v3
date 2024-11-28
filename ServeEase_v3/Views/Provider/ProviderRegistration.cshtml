@@ -1,13 +1,20 @@
 ﻿@model ProviderViewModel
-@* @{
-    Layout = "_providerLayout";
-} *@
-<form method="post">
-    <input type="hidden" asp-for="UserId" />
-    <div>
-        <label asp-for="BusinessName"></label>
-        <input asp-for="BusinessName" />
-        <span asp-validation-for="BusinessName"></span>
+
+<div class="d-flex justify-content-center align-items-center vh-100">
+    <div class="card shadow p-4" style="width: 400px;">
+        <h3 class="text-center mb-4">Provider Registration</h3>
+        <form method="post">
+            <input type="hidden" asp-for="UserId" />
+
+            <div class="mb-3">
+                <label asp-for="BusinessName" class="form-label"><strong>Business Name</strong></label>
+                <input asp-for="BusinessName" class="form-control" placeholder="Enter your business name" />
+                <span asp-validation-for="BusinessName" class="text-danger"></span>
+            </div>
+
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary">Register</button>
+            </div>
+        </form>
     </div>
-    <button type="submit">Register</button>
-</form>
+</div>
