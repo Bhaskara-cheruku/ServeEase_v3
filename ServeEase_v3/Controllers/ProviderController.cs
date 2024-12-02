@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.EntityFrameworkCore;
 using ServeEase_v3.Data;
 using ServeEase_v3.Models;
 using System;
 using System.Globalization;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace ServeEase_v3.Controllers
 {
@@ -139,7 +141,6 @@ namespace ServeEase_v3.Controllers
             {
                 return NotFound(); 
             }
-
             var model = new ProviderDashboardViewModel
             {
                 ProviderId = provider.Id,
@@ -294,6 +295,8 @@ namespace ServeEase_v3.Controllers
             ViewBag.Brands = brands;
             return View(model);
         }
+
+
         [HttpGet]
         public IActionResult ManageAvailability(int providerId)
         {
@@ -312,49 +315,68 @@ namespace ServeEase_v3.Controllers
         [HttpPost]
         public async Task<IActionResult> ManageAvailability(ProviderAvailabilityViewModel model, string availableDates)
         {
-            if (!string.IsNullOrEmpty(availableDates))
+            if (ModelState.IsValid)
             {
-                model.AvailableDates = availableDates.Split(',')
-                    .Select(date => DateTime.ParseExact(date.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture))
-                    .ToList();
-                model.AvailableDates = availableDates.Split(',')
-                .Select(date =>
-                {
-                    DateTime parsedDate;
-                    return DateTime.TryParseExact(date.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out parsedDate)
-                    ? parsedDate
-            :       (DateTime?)null;
-                 })
-                .Where(d => d.HasValue)
-                .Select(d => d.Value)
-                .ToList();
-            }
-
-            if (model.AvailableDates != null && model.AvailableDates.Any())
-            {
-                foreach (var date in model.AvailableDates)
-                {
-                    var existingAvailability = _context.Availabilities
-                        .FirstOrDefault(a => a.ProviderId == model.ProviderId && a.AvailableDate.Date == date.Date);
-
-                    if (existingAvailability == null)
+                foreach (DateTime date in model.AvailableDates) {
+                    if (date <= DateTime.Now)
                     {
-                        var availability = new Availability
-                        {
-                            ProviderId = model.ProviderId,
-                            AvailableDate = date,
-                            MaxBookings = model.MaxBookings
-                        };
-                        _context.Availabilities.Add(availability);
-                    }
-                    else
-                    {
-                        existingAvailability.MaxBookings = model.MaxBookings; 
+                        ModelState.AddModelError(string.Empty, "Date should be in future");
+                        return View(model);
                     }
                 }
 
-                await _context.SaveChangesAsync();
-                return RedirectToAction("ManageAvailability", new { providerId = model.ProviderId });
+                if (!string.IsNullOrEmpty(availableDates))
+                {
+                    model.AvailableDates = availableDates.Split(',')
+                        .Select(date => DateTime.ParseExact(date.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture))
+                        .ToList();
+                    model.AvailableDates = availableDates.Split(',')
+                    .Select(date =>
+                    {
+                        DateTime parsedDate;
+                        return DateTime.TryParseExact(date.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out parsedDate)
+                        ? parsedDate
+                : (DateTime?)null;
+                    })
+                    .Where(d => d.HasValue)
+                    .Select(d => d.Value)
+                    .ToList();
+                }
+
+                if (model.AvailableDates != null && model.AvailableDates.Any())
+                {
+                    foreach (var date in model.AvailableDates)
+                    {
+                        var existingAvailability = _context.Availabilities
+                            .FirstOrDefault(a => a.ProviderId == model.ProviderId && a.AvailableDate.Date == date.Date);
+
+                        if (existingAvailability == null)
+                        {
+                            var availability = new Availability
+                            {
+                                ProviderId = model.ProviderId,
+                                AvailableDate = date,
+                                MaxBookings = model.MaxBookings
+                            };
+                            _context.Availabilities.Add(availability);
+                        }
+                        else
+                        {
+                            existingAvailability.MaxBookings = model.MaxBookings;
+                        }
+                    }
+
+                    await _context.SaveChangesAsync();
+                    return RedirectToAction("ManageAvailability", new { providerId = model.ProviderId });
+                }
+                else
+                {
+
+                    ModelState.AddModelError(string.Empty, "Please select the future date and please make ensure that Max Bookings per Day should greater that 1");
+
+                    return RedirectToAction("ManageAvailability", new { providerId = model.ProviderId });
+                }
+
             }
 
             ModelState.AddModelError("", "Please select at least one available date.");
@@ -363,6 +385,7 @@ namespace ServeEase_v3.Controllers
                 .ToList();
             return View(model);
         }
+
         [HttpPost]
         public async Task<IActionResult> DeleteAvailability(int id)
         {

@@ -8,16 +8,47 @@
 <div>
     <h4>Select Available Dates</h4>
     <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
         <input type="hidden" asp-for="ProviderId" />
 
-        <label for="available-dates">Available Dates:</label>
-        <input type="text" id="available-dates" name="AvailableDates" class="form-control" readonly />
+        <div class="form-group">
+            <label for="available-dates">Available Dates:</label>
+            <input type="text" id="available-dates" name="AvailableDates" class="form-control" readonly />
+            <span asp-validation-for="AvailableDates" class="text-danger"></span>
+        </div>
 
-        <label asp-for="MaxBookings">Max Bookings Per Day:</label>
-        <input asp-for="MaxBookings" class="form-control" type="number" min="1" />
+        <div class="form-group">
+            <label asp-for="MaxBookings">Max Bookings Per Day:</label>
+            <input asp-for="MaxBookings" class="form-control" type="number" min="1" />
+            <span asp-validation-for="MaxBookings" class="text-danger"></span>
+        </div>
 
         <button type="submit" class="btn btn-primary mt-2">Add Availability</button>
     </form>
+
+
+   @*  <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <input type="hidden" asp-for="ProviderId" />
+
+        <div class="form-group">
+            <label for="available-dates">Available Dates:</label>
+            <input type="text" id="available-dates" name="AvailableDates" class="form-control" readonly />
+            <span asp-validation-for="AvailableDates" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="MaxBookings">Max Bookings Per Day:</label>
+            <input asp-for="MaxBookings" class="form-control" type="number" min="1" />
+            <span asp-validation-for="MaxBookings" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-2">Add Availability</button>
+    </form> *@
+
+
 </div>
 
 <hr />
@@ -50,6 +81,7 @@
                 }
             </tbody>
         </table>
+        <p class="text-danger">@Html.ValidationSummary()</p>
     }
     else
     {
@@ -66,6 +98,7 @@
         $(function () {
             $('#available-dates').datepicker({
                 dateFormat: 'yy-mm-dd',
+                minDate: 0, // Disables past dates
                 onSelect: function (dateText) {
                     let existingDates = $('#available-dates').val();
 
@@ -77,5 +110,5 @@
             });
         });
     </script>
-
 }
+

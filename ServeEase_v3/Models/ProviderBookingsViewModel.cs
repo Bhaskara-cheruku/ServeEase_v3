@@ -7,7 +7,6 @@
         public string CustomerName { get; set; }
         public string CustomerContact { get; set; }
         public DateTime BookingDate { get; set; }
-
         public DateTime ServiceDate { get; set; }
     }
 }

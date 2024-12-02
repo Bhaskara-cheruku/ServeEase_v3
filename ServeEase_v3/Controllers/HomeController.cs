@@ -70,5 +70,14 @@ namespace ServeEase_v3.Controllers
                 _ => View("Error1"),
             };
         }
+
+        public IActionResult AboutUs()
+        {
+            return View();
+        }
+        public IActionResult TermsAndConditions()
+        {
+            return View();
+        }
     }
 }

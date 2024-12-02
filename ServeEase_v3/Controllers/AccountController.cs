@@ -2,7 +2,6 @@
 using System.Security.Claims;
 using System.Web;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ServeEase_v3.Data;
@@ -55,7 +54,7 @@ namespace ServeEase_v3.Controllers
                 };
                 if (model.Photo != null)
                 {
-                    using (var memoryStream = new MemoryStream())
+                    using (MemoryStream memoryStream = new MemoryStream())
                     {
                         await model.Photo.CopyToAsync(memoryStream);
                         user.Photo = memoryStream.ToArray();
@@ -103,10 +102,9 @@ namespace ServeEase_v3.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
-
             if (ModelState.IsValid)
             {
-                var user = await _userManager.FindByEmailAsync(model.Email);
+                User user = await _userManager.FindByEmailAsync(model.Email);
                 if (user != null)
                 {
                     if (!user.EmailConfirmed)
@@ -118,9 +116,7 @@ namespace ServeEase_v3.Controllers
                         
                         return View(model);
                     }
-
                     var result = await _signInManager.PasswordSignInAsync(user, model.Password, false, lockoutOnFailure: false);
-                    
                     if (result.Succeeded)
                     {
                         var roles = await _userManager.GetRolesAsync(user);

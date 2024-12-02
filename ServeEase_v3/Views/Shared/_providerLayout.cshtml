@@ -65,7 +65,7 @@
             </div>
         </nav>
     </header>
-    <div class=" main-content container">
+    <div class=" main-content container min-vh-100">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
@@ -84,10 +84,10 @@
                     <h5 class="fw-bold">Company</h5>
                     <ul class="list-unstyled">
                         <li>
-                            <a asp-controller="Footer" asp-action="AboutUs" class="text-dark text-decoration-none">About Us</a>
+                            <a asp-controller="Home" asp-action="AboutUs" class="text-dark text-decoration-none">About Us</a>
                         </li>
                         <li>
-                            <a asp-controller="Footer" asp-action="TermsAndConditions" class="text-dark text-decoration-none">Terms & Conditions</a>
+                            <a asp-controller="Home" asp-action="TermsAndConditions" class="text-dark text-decoration-none">Terms & Conditions</a>
                         </li>
                     </ul>
                 </div>

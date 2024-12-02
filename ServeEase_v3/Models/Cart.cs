@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Diagnostics.HealthChecks;
+﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace ServeEase_v3.Models
 {
@@ -7,6 +8,7 @@ namespace ServeEase_v3.Models
         public int Id { get; set; } // Primary Key
         public string UserId { get; set; } // Foreign Key (Identity User)
         public int ServiceId { get; set; } // Foreign Key (Service)
+        [Range(1, int.MaxValue, ErrorMessage = "Quantity must be at least 1.")]
         public int Quantity { get; set; } // Quantity of the service in the cart
         public DateTime AddedDate { get; set; } // When the item was added
 

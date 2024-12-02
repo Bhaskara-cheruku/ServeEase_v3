@@ -182,7 +182,6 @@ namespace ServeEase_v3.Controllers
                 Providers = await providersQuery.ToListAsync()
             };
 
-           
             ViewData["SearchTerm"] = searchTerm;
 
             return View("ViewUsersAndProviders", model);
