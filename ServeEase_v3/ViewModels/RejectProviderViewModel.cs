@@ -1,4 +1,4 @@
-﻿namespace ServeEase_v3.Models
+﻿namespace ServeEase_v3.ViewModels
 {
     public class RejectProviderViewModel
     {

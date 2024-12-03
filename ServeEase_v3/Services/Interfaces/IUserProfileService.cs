@@ -1,8 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
-using ServeEase_v3.Models;
-using System.Security.Claims;
-
-namespace ServeEase_v3.Services.Interfaces
+﻿namespace ServeEase_v3.Services.Interfaces
 {
     public interface IUserProfileService
     {

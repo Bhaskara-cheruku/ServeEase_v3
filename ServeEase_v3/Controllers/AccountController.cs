@@ -1,20 +1,10 @@
-﻿using System.Data;
-using System.Security.Claims;
-using System.Web;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using ServeEase_v3.Data;
-using ServeEase_v3.Models;
-using ServeEase_v3.Services;
-namespace ServeEase_v3.Controllers
+﻿namespace ServeEase_v3.Controllers
 {
     public class AccountController : Controller
     {
         private readonly UserManager<User> _userManager;
         private readonly SignInManager<User> _signInManager;
         private readonly EmailSender _emailSender;
-
         private readonly ApplicationDbContext _context;
         public AccountController(UserManager<User> userManager, SignInManager<User> signInManager, EmailSender emailsender,ApplicationDbContext context)
         {
@@ -25,7 +15,6 @@ namespace ServeEase_v3.Controllers
             _emailSender = emailsender;
             _context = context;
         }
-
         [HttpGet]
         public IActionResult Register()
         {
@@ -102,63 +91,51 @@ namespace ServeEase_v3.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                User user = await _userManager.FindByEmailAsync(model.Email);
-                if (user != null)
-                {
-                    if (!user.EmailConfirmed)
-                    {
-                        await GenerateAndSendEmailToken(user, "ConfirmEmail", "ConfirmEmail");
-                        ModelState.AddModelError(string.Empty, "Please confirm your email before logging in.");
+                model.Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
+                return View(model);
+            }
 
-                        model.Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
-                        
-                        return View(model);
-                    }
-                    var result = await _signInManager.PasswordSignInAsync(user, model.Password, false, lockoutOnFailure: false);
-                    if (result.Succeeded)
-                    {
-                        var roles = await _userManager.GetRolesAsync(user);
-                        if (roles.Contains("Admin"))
-                        {
-                            return RedirectToAction("ManageProviders", "Admin");
-                        }
-                        else if (roles.Contains("Provider"))
-                        {
-                            var provider = await _context.Providers
-                                                  .FirstOrDefaultAsync(p => p.UserId == user.Id);
-                            if (provider != null)
-                            {
-                                
-                                return RedirectToAction("ProviderDashboard", "Provider", new { id = provider.Id });
-                            }
-                            
-                        }
-                        return RedirectToAction("Index", "Home");
-                    }
-                   
-                    else
-                    {
-                        if(model.Password != user.PasswordHash)
-                        {
-                            ModelState.AddModelError(string.Empty, "Invalid Password");
-                            model.Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
-                        }
-                        else
-                        {
-                            ModelState.AddModelError(string.Empty, "Invalid Email");
-                        }
-                    }
-                }
-                else
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            if (user == null)
+            {
+                ModelState.AddModelError(string.Empty, "User doesn't exist.");
+                model.Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
+                return View(model);
+            }
+
+            if (!user.EmailConfirmed)
+            {
+                await GenerateAndSendEmailToken(user, "ConfirmEmail", "ConfirmEmail");
+                ModelState.AddModelError(string.Empty, "Please confirm your email before logging in.");
+                model.Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
+                return View(model);
+            }
+            var result = await _signInManager.PasswordSignInAsync(user, model.Password, false, lockoutOnFailure: false);
+            if (!result.Succeeded)
+            {
+                ModelState.AddModelError(string.Empty, "Invalid login attempt. Please check your credentials.");
+                model.Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
+                return View(model);
+            }
+
+            var roles = await _userManager.GetRolesAsync(user);
+            if (roles.Contains("Admin"))
+            {
+                return RedirectToAction("ManageProviders", "Admin");
+            }
+
+            if (roles.Contains("Provider"))
+            {
+                var provider = await _context.Providers.FirstOrDefaultAsync(p => p.UserId == user.Id);
+                if (provider != null)
                 {
-                    ModelState.AddModelError(string.Empty, "User doesn't Exist");
-                    model.Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
-                    return View();
+                    return RedirectToAction("ProviderDashboard", "Provider", new { id = provider.Id });
                 }
             }
-            return View(model);
+
+            return RedirectToAction("Index", "Home");
         }
 
         [HttpPost]
@@ -261,8 +238,12 @@ namespace ServeEase_v3.Controllers
             var result = await _userManager.ResetPasswordAsync(user, model.Token, model.Password);
             if (result.Succeeded)
             {
+                LoginViewModel vm = new LoginViewModel
+                    {
+                    Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync()
+                };
                 TempData["Message"] = "Password reset successful.";
-                return View("Login");
+                return View("Login",vm);
             }
 
             foreach (var error in result.Errors)
@@ -321,8 +302,6 @@ namespace ServeEase_v3.Controllers
             await _emailSender.SendEmailAsync(user.Email, subject, message);
         }
 
-
-
         [HttpGet]
         public IActionResult GoogleLogin(String provider, String returnUrl = "")
         {
@@ -331,30 +310,6 @@ namespace ServeEase_v3.Controllers
             properties.Items["prompt"] = "select_account";
             return new ChallengeResult(provider, properties);
         }
-
-        //public async Task<IActionResult> GoogleLoginCallBack(string remoteError, String returnUrl = "")
-        //{
-        //    var loginVM = new LoginViewModel()
-        //    {
-        //        Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync()
-        //    };
-        //    if (remoteError != null)
-        //    {
-        //        ModelState.AddModelError("", $"Error from google login provider : {remoteError}");
-        //        return View("Login", loginVM);
-        //    }
-        //    var info = await _signInManager.GetExternalLoginInfoAsync();
-        //    if (info == null)
-        //    {
-        //        ModelState.AddModelError("", $"Error from google login provider : {remoteError}");
-        //        return View("Login", loginVM);
-        //    }
-        //    //var user = await _userManager.FindByEmailAsync(info.Principal?.FindFirst(ClaimTypes.Email)?.Value);
-        //    //await _signInManager.SignInAsync(user, isPersistent: false);
-        //    //return RedirectToAction("Index", "Home");
-        //    return RedirectToAction("Login", loginVM);
-        //}
-
         public async Task<IActionResult> GoogleLoginCallBack(string remoteError, string returnUrl = "")
         {
             var loginVM = new LoginViewModel
@@ -409,7 +364,5 @@ namespace ServeEase_v3.Controllers
 
             return RedirectToAction("Index", "Home");
         }
-
-
     }
 }

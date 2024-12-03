@@ -1,11 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Hosting;
-using ServeEase_v3.Data;
-using System;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-
+﻿
 namespace ServeEase_v3.Services
 {
     public class DeletePastAvailabilityDatesService : BackgroundService

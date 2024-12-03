@@ -1,9 +1,4 @@
-﻿using ServeEase_v3.Models;
-using Microsoft.AspNetCore.Identity;
-using System.Security.Claims;
-using ServeEase_v3.Services.Interfaces;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Mvc;
+﻿
 namespace ServeEase_v3.Services
 {
     public class UserProfileService : IUserProfileService

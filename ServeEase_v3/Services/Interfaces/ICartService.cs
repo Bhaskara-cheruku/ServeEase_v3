@@ -1,6 +1,4 @@
-﻿using ServeEase_v3.Models;
-
-namespace ServeEase_v3.Services.Interfaces
+﻿namespace ServeEase_v3.Services.Interfaces
 {
     public interface ICartService
     {

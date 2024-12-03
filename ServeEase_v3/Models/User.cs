@@ -1,7 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Identity;
-
-namespace ServeEase_v3.Models
+﻿namespace ServeEase_v3.Models
 {
     public class User : IdentityUser
     {

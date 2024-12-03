@@ -1,7 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Authentication;
-
-namespace ServeEase_v3.Models
+﻿using Microsoft.AspNetCore.Authentication;
+namespace ServeEase_v3.ViewModels
 {
     public class LoginViewModel
     {

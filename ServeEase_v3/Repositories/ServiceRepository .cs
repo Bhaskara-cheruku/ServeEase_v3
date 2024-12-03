@@ -1,7 +1,4 @@
-﻿using ServeEase_v3.Data;
-using ServeEase_v3.Models;
-using ServeEase_v3.Repositories.Interfaces;
-using Microsoft.EntityFrameworkCore;
+﻿
 namespace ServeEase_v3.Repositories
 {
     public class ServiceRepository: IServiceRepository

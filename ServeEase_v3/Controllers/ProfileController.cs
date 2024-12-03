@@ -1,12 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
-using ServeEase_v3.Data;
-using ServeEase_v3.Models;
-using ServeEase_v3.Services;
-using ServeEase_v3.Services.Interfaces;
-using System.Security.Claims;
-namespace ServeEase_v3.Controllers
+﻿namespace ServeEase_v3.Controllers
 {
     public class ProfileController : BaseController
     {

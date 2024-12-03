@@ -1,8 +1,4 @@
-﻿using ServeEase_v3.Models;
-using ServeEase_v3.Repositories.Interfaces;
-using ServeEase_v3.Services.Interfaces;
-
-namespace ServeEase_v3.Services
+﻿namespace ServeEase_v3.Services
 {
     public class CartService : ICartService
     {

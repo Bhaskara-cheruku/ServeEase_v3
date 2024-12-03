@@ -1,9 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace ServeEase_v3.Models
+﻿namespace ServeEase_v3.ViewModels
 {
     public class RegisterViewModel
-    {   
+    {
         [Required(ErrorMessage = "Username is required.")]
         [RegularExpression(@"^[a-zA-Z0-9\-@]+$", ErrorMessage = "Username can only contain letters, numbers, hyphens (-), and at symbols (@).")]
         public string Username { get; set; }
@@ -14,12 +12,12 @@ namespace ServeEase_v3.Models
 
         [Required(ErrorMessage = "Password is required.")]
         [DataType(DataType.Password)]
-        
+
         public string Password { get; set; }
         [Required(ErrorMessage = "Phone number is required.")]
         [Phone(ErrorMessage = "Invalid phone number.")]
         [MaxLength(10)]
-        public string Phone {  get; set; }
+        public string Phone { get; set; }
         [Required(ErrorMessage = "Role is required.")]
         public string Role { get; set; }
         [Required(ErrorMessage = "Street is required.")]

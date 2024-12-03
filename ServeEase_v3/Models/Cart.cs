@@ -1,7 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
-
-namespace ServeEase_v3.Models
+﻿namespace ServeEase_v3.Models
 {
     public class Cart
     {

@@ -1,5 +1,4 @@
-﻿using ServeEase_v3.Data;
-using Microsoft.EntityFrameworkCore;
+﻿
 namespace ServeEase_v3.Services
 {
     public class CategoryService

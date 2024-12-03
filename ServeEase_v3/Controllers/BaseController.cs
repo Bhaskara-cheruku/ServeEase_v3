@@ -1,7 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Filters;
-using ServeEase_v3.Services;
-
+﻿
 namespace ServeEase_v3.Controllers
 {
     public class BaseController : Controller
@@ -12,7 +9,6 @@ namespace ServeEase_v3.Controllers
         {
             _categoryService = categoryService;
         }
-
         public override void OnActionExecuting(ActionExecutingContext context)
         {
             var categories = _categoryService.GetCategoriesAsync().Result;

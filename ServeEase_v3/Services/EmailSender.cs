@@ -1,8 +1,4 @@
-﻿using System.Net.Mail;
-using System.Net;
-using Microsoft.AspNetCore.Identity.UI.Services;
-
-namespace ServeEase_v3.Services
+﻿namespace ServeEase_v3.Services
 {
     public class EmailSender :IEmailSender
     {

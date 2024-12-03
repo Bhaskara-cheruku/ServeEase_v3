@@ -1,11 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using ServeEase_v3.Data;
-using ServeEase_v3.Models;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authorization;
-using ServeEase_v3.Services;
-
-namespace ServeEase_v3.Controllers
+﻿namespace ServeEase_v3.Controllers
 {
     [Authorize(Roles = "Admin")]
     [Route("Admin")]

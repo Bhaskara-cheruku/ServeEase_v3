@@ -1,9 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using ServeEase_v3.Data;
-using ServeEase_v3.Models;
-using ServeEase_v3.Repositories.Interfaces;
-
-namespace ServeEase_v3.Repositories
+﻿namespace ServeEase_v3.Repositories
 {
     public class CartRepository : ICartRepository
     {

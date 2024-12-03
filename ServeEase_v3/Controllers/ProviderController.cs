@@ -1,13 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.EntityFrameworkCore;
-using ServeEase_v3.Data;
-using ServeEase_v3.Models;
-using System;
-using System.Globalization;
-using static System.Runtime.InteropServices.JavaScript.JSType;
-
-namespace ServeEase_v3.Controllers
+﻿namespace ServeEase_v3.Controllers
 {
     public class ProviderController : Controller
     {

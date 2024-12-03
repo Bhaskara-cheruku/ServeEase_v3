@@ -1,11 +1,4 @@
 using System.Diagnostics;
-using System.Security.Claims;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using ServeEase_v3.Data;
-using ServeEase_v3.Models;
-using ServeEase_v3.Services;
 
 namespace ServeEase_v3.Controllers
 {
