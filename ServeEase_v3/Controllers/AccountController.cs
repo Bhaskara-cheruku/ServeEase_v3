@@ -104,7 +104,6 @@
                 model.Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
                 return View(model);
             }
-
             if (!user.EmailConfirmed)
             {
                 await GenerateAndSendEmailToken(user, "ConfirmEmail", "ConfirmEmail");

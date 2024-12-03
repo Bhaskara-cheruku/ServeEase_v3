@@ -1,5 +1,8 @@
-﻿namespace ServeEase_v3.Controllers
+﻿using System.Data;
+
+namespace ServeEase_v3.Controllers
 {
+    [Authorize(Roles = "Provider")]
     public class ProviderController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -157,7 +160,7 @@
         {
             
 
-            return RedirectToAction("AddServices"); // Redirect to another action, or show a success message
+            return RedirectToAction("AddServices"); 
         }
         public IActionResult ManageServices(int ProviderId)
         {
@@ -211,7 +214,7 @@
                 Description = service.Description,
                 Price = service.Price,
                 Brands = existedBrands,
-                SelectedBrands = service.Brands // Already a list of integers
+                SelectedBrands = service.Brands 
             };
 
             return View(viewModel);

@@ -1,0 +1,9 @@
+[
+    {
+        "outputFileName": "wwwroot/css/MySite.min.css",
+        "inputFiles": [
+            "wwwroot/css/*.css"
+        ],
+        "minify": { "enabled": true }
+    }
+]

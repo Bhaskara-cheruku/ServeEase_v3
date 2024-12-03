@@ -1,0 +1,28 @@
+﻿.hero-section {
+    background-color: #f0f8fb;
+    padding: 50px 0;
+    text-align: center;
+}
+
+    .hero-section img {
+        max-width: 100%;
+        height: auto;
+    }
+
+.why-choose-us {
+    padding: 50px 0;
+    text-align: center;
+}
+
+.service-card {
+    border: 1px solid #ddd;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+    .service-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+    }

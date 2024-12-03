@@ -58,6 +58,7 @@ namespace ServeEase_v3.Controllers
             return statusCode switch
             {
                 404 => View("NotFound"),
+                401 => View("AccessDenined"),
                 403 => View("Forbidden"),
                 500 => View("InternalServerError"),
                 _ => View("Error1"),

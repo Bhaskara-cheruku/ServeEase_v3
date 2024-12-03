@@ -1,0 +1,20 @@
+﻿.Homebody {
+    font-family: 'Roboto', sans-serif;
+    background-color: #f8f9fa;
+}
+
+.service-icon img {
+    width: 50px;
+    height: 50px;
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.service-icon p {
+    margin-top: 8px;
+}
+
+a img:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+}

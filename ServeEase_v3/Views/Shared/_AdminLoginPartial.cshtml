@@ -2,22 +2,22 @@
 @inject SignInManager<User> SignInManager
 @inject UserManager<User> UserManager
 
-<head>
+@* <head>
     <style>
         .dropdown-menu {
-            display: none; /* Hidden by default */
-            position: absolute; /* Positioned relative to parent */
-            top: 100%; /* Positioned below the button */
+            display: none;
+            position: absolute;
+            top: 100%;
             left: 0;
-            z-index: 1000; /* Ensure it appears above other content */
+            z-index: 1000;
         }
 
         .dropdown:hover .dropdown-menu {
-            display: block; /* Show on hover */
+            display: block;
         }
 
     </style>
-</head>
+</head> *@
 
 <ul class="navbar-nav">
     @if (SignInManager.IsSignedIn(User))

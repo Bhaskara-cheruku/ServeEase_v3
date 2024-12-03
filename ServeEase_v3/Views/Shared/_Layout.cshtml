@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - ServeEase_v3</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link href="~/css/mysite.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="~/ServeEase_v3.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet" />
@@ -21,24 +21,14 @@
             </div>
             <div class="container-fluid d-flex justify-content-lg-start ">
                 
-               @*  <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button> *@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between ">
                     <ul class="navbar-nav flex-grow-1 d-flex align-items-center ">
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
-                        @* <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Beauty</a>
-                        </li> *@
-                        @* <input type="text"
-                               placeholder="Search Services"
-                               class="form-control rounded-pill px-4  border-light shadow-sm" style=" width:400px; margin-left:25%; "> *@
                         <li class="nav-item ms-auto d-flex align-items-center" style="margin-right:230px;">
                             <form asp-controller ="Profile" asp-action="SearchServices" method="get" class="d-flex align-items-center">
-                                <select name="category" class="form-select me-2" style="height: 40px;">
+                                <select name="category" class="form-select me-2" style="height: 40px; width:250px;">
                                     <option value="">Select Category</option>
                                     @if (ViewBag.Categories != null)
                                     {
@@ -53,7 +43,7 @@
                                     }
                                 </select>
                                 <input type="text" name="query" class="form-control me-2" placeholder="Search for services" style="height: 40px;">
-                                <button type="submit" class="btn btn-primary" style="height: 40px;">Search</button>
+                                <button type="submit" class="btn btn-primary" style="height: 40px; width:100px;">Search</button>
                             </form>
                         </li>
 
