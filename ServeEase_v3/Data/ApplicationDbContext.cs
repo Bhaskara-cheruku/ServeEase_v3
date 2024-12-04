@@ -23,22 +23,18 @@ namespace ServeEase_v3.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Service to Bookings (One-to-Many)
             modelBuilder.Entity<Booking>()
                 .HasOne(b => b.Service)
                 .WithMany(s => s.Bookings)
                 .HasForeignKey(b => b.ServiceId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
 
             // User to Bookings (One-to-Many)
             modelBuilder.Entity<Booking>()
                 .HasOne(b => b.user)
                 .WithMany(u => u.Bookings)
-                .HasForeignKey(b => b.UserId);
-
-            
-
-
+                .HasForeignKey(b => b.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
         }
 
     }

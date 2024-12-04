@@ -3,14 +3,31 @@
 @{
     ViewData["Title"] = "Register";
 }
+<style>
+    .toggle-password {
+        color: #555;
+        cursor: pointer;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        position: absolute;
+        margin:3px;
+    }
+        .toggle-password:hover {
+            color: #000;
+        }
 
+
+</style>
 <body>
     <div class="register-container">
         <div class="text-center">
             <i class="fas fa-user-circle"></i>
             <h2>Register</h2>
         </div>
-
+        <div class="text-danger text-center">
+            <p> @Html.ValidationSummary()</p>
+        </div>
         <form asp-controller="Account" asp-action="Register" method="post" enctype="multipart/form-data">
             <div>
                 <span asp-validation-summary="All"></span>
@@ -30,18 +47,22 @@
             </div>
 
             <div class="row">
-                <div class="col-md-6 form-group">
+                <div class="col-md-6 form-group position-relative">
                     <label asp-for="Password" class="required"></label>
-                    <input asp-for="Password" class="form-control" type="password" />
+                    <input  id="Password" class="form-control" name="Password" type="password" />
+                    <!-- Add the Font Awesome eye icon -->
+                   @*  <i class="toggle-password fas fa-eye position-absolute" id="togglePassword"
+                       style="right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer;"></i> *@
                     <span asp-validation-for="Password" class="text-danger"></span>
                 </div>
+
                 
             </div>
 
             <div class="row">
-                <div class="col-md-6 form-group">
+                <div class="col-md-6 form-group " >
                     <label asp-for="Role" class="required"></label>
-                    <select asp-for="Role" class="form-control">
+                    <select asp-for="Role" class="form-control" style="height: 40px;">
                         <option value="">Select Role</option>
                         <option value="USER">USER</option>
                         <option value="PROVIDER">PROVIDER</option>
@@ -50,7 +71,7 @@
                 </div>
                 <div class="col-md-6 form-group">
                     <label asp-for="Gender" class="required"></label>
-                    <select asp-for="Gender" class="form-control">
+                    <select asp-for="Gender" class="form-control" style="height: 40px;">
                         <option value="">Select Gender</option>
                         <option value="Male">Male</option>
                         <option value="Female">Female</option>
@@ -79,6 +100,7 @@
                 <div class="col-md-4 form-group">
                     <label asp-for="PostalCode" class="required"></label>
                     <input asp-for="PostalCode" class="form-control" />
+                    <span asp-validation-for="PostalCode" class="text-danger"></span>
                 </div>
                 <div class="col-md-4 form-group">
                     <label asp-for="Country" class="required"></label>
@@ -101,7 +123,7 @@
                 <label asp-for="Photo">Upload your photo</label>
                 <input type="file" asp-for="Photo" class="form-control" />
             </div>
-
+            
             <button type="submit" class="btn btn-primary">Register</button>
         </form>
 
@@ -111,5 +133,25 @@
         <script src="https://ajax.aspnetcdn.com/ajax/jquery/jquery-3.6.0.min.js"></script>
         <script src="https://ajax.aspnetcdn.com/ajax/jquery.validate/1.19.3/jquery.validate.min.js"></script>
         <script src="https://ajax.aspnetcdn.com/ajax/mvc/5.2.3/jquery.validate.unobtrusive.min.js"></script>
+
     }
 </body>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('Password');
+
+        togglePassword.addEventListener('click', function () {
+            // Toggle the type attribute
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+
+            // Toggle the icon class
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+    });
+
+
+
+</script>

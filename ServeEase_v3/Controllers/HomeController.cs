@@ -53,6 +53,7 @@ namespace ServeEase_v3.Controllers
 
         public IActionResult Handle(int statusCode)
         {
+
             _logger.LogWarning($"Error with status code {statusCode} occurred.");
 
             return statusCode switch

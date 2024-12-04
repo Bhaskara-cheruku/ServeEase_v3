@@ -14,10 +14,11 @@
         [DataType(DataType.Password)]
 
         public string Password { get; set; }
+
         [Required(ErrorMessage = "Phone number is required.")]
-        [Phone(ErrorMessage = "Invalid phone number.")]
-        [MaxLength(10)]
+        [RegularExpression(@"^\d{10}$", ErrorMessage = "Phone number must be exactly 10 digits.")]
         public string Phone { get; set; }
+
         [Required(ErrorMessage = "Role is required.")]
         public string Role { get; set; }
         [Required(ErrorMessage = "Street is required.")]
@@ -27,6 +28,7 @@
         [Required(ErrorMessage = "State is required.")]
         public string State { get; set; }
         [Required(ErrorMessage = "Postal code is required.")]
+
         [RegularExpression(@"^\d{6}$", ErrorMessage = "Invalid pincode format. It should be a 6-digit number.")]
         public string PostalCode { get; set; }
         [Required(ErrorMessage = "Country is required.")]

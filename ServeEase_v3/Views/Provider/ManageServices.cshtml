@@ -1,67 +1,8 @@
-﻿@* 
+﻿@model List<Service>
 @{
     ViewBag.Title = "Manage Services";
     Layout = "_providerLayout";
-    var Model = ViewBag.Services as List<Service>;
-}
-
-<div class="container mt-5">
-    <h2 class="text-center text-primary">Manage Your Services</h2>
-
-    <div class="text-end mb-3">
-        <a href="@Url.Action("AddService", "Provider", new { providerId = ViewBag.ProviderId })"
-           class="btn btn-success">
-            Add New Service
-        </a>
-    </div>
-
-    @if (Model != null && Model.Any())
-    {
-        <table class="table table-bordered table-striped">
-            <thead>
-                <tr>
-                    <th>Service Name</th>
-                    <th>Price</th>
-                    <th>Description</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var service in Model)
-                {
-                    <tr>
-                        <td>@service.ServiceName</td>
-                        <td>@service.Price.ToString("C")</td>
-                        <td>@service.Description</td>
-                        <td>
-                            <a href="@Url.Action("EditService", "Provider", new { id = service.Id })"
-                               class="btn btn-warning btn-sm">
-                                Edit
-                            </a>
-                            <a href="@Url.Action("DeleteService", "Provider", new { id = service.Id })"
-                               class="btn btn-danger btn-sm"
-                               onclick="return confirm('Are you sure you want to delete this service?');">
-                                Delete
-                            </a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    }
-    else
-    {
-        <div class="alert alert-info text-center">
-            @ViewBag.Message
-        </div>
-    }
-</div>
- *@
-
-@{
-    ViewBag.Title = "Manage Services";
-    Layout = "_providerLayout";
-    var Model = ViewBag.Services as List<Service>;
+    //var Model = ViewBag.Services as List<Service>;
 }
 <head>
     <style>
@@ -86,16 +27,17 @@
     </style>
 </head>
 <div class="container mt-5">
+    <p class="text-danger">@Html.ValidationSummary()</p>
     <h2 class="text-center text-primary">Manage Your Services</h2>
-
+    
     <div class="text-end mb-4">
         <a href="@Url.Action("AddServices", "Provider", new { providerId = ViewBag.ProviderId })"
            class="btn btn-success">
             Add New Service
         </a>
     </div>
-
     <div class="column" style="display:flex; flex-direction:column; align-items:center;">
+
         @if (Model != null && Model.Any())
         {
             foreach (var service in Model)

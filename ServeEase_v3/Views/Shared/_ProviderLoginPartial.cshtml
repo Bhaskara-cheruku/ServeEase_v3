@@ -5,7 +5,7 @@
 @{
     var provider = Context.Providers.FirstOrDefault(p => p.UserId == UserManager.GetUserId(User));
 }
-@* <head>
+<head>
     <style>
         .dropdown-menu {
             display: none; 
@@ -20,7 +20,7 @@
         }
 
     </style>
-</head> *@
+</head>
 
 <ul class="navbar-nav">
     @if (SignInManager.IsSignedIn(User))

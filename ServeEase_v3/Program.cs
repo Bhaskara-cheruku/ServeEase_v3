@@ -27,7 +27,9 @@ builder.Services.AddIdentity<User, IdentityRole>(options =>
 })
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
+
 builder.Services.AddControllersWithViews();
+
 builder.Services.AddRazorPages();
 var app = builder.Build();
 
@@ -40,12 +42,13 @@ else
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
-app.UseStatusCodePagesWithReExecute("/Home/Handle", "?statusCode={0}");
+
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseStatusCodePagesWithReExecute("/Home/Handle", "?statusCode={0}");
 app.MapRazorPages();
 app.MapControllerRoute(
     name: "default",

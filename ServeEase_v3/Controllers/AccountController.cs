@@ -63,7 +63,7 @@
                     }
                     await GenerateAndSendEmailToken(user, "ConfirmEmail", "ConfirmEmail");
                     TempData["Message"] = "Registration successful! Please check your email to confirm your account.";
-                    return RedirectToAction("Login");
+                    return View("ConformationMailSent");
                 }
                 foreach (var error in result.Errors)
                 {

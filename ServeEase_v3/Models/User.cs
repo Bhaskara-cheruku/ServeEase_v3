@@ -25,9 +25,9 @@
         public byte[]? Photo { get; set; }
         public bool IsBlocked { get; set; } =  false;
         public ICollection<Booking>? Bookings { get; set; }
+
         [Required(ErrorMessage = "Phone number is required.")]
-        [Phone(ErrorMessage = "Invalid phone number.")]
-        [MaxLength(10)]
+        [RegularExpression(@"^\d{10}$", ErrorMessage = "Phone number must be exactly 10 digits.")]
         public override string PhoneNumber { get; set; }
 
         [Required(ErrorMessage = "Email is required.")]

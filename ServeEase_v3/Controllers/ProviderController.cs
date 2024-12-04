@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace ServeEase_v3.Controllers
 {
@@ -167,19 +168,30 @@ namespace ServeEase_v3.Controllers
           
             var services = _context.Services.Where(s => s.ProviderId == ProviderId).ToList();
 
-            ViewBag.Services = services;
+            //ViewBag.Services = services;
             ViewBag.ProviderId = ProviderId;
 
-            return View();
+            return View(services);
         }
         public async Task<IActionResult> DeleteService(int id)
         {
-            var service = await _context.Services.FindAsync(id);
+           var service = await _context.Services
+                                .Include(s => s.Bookings)
+                                .FirstOrDefaultAsync(s => s.Id == id);
             if (service == null)
             {
                 return NotFound();
             }
+            var hasConfirmedBookings = service.Bookings.Any(b => b.Status == "Confirmed");
 
+            if (hasConfirmedBookings)
+            {
+                // If there are confirmed bookings, prevent deletion and show a message
+
+                ModelState.AddModelError(string.Empty,"You cannot delete this service because you have pending bookings that need to be completed.");
+                
+                return RedirectToAction("ManageServices", new { providerId = service.ProviderId });
+            }
             _context.Services.Remove(service);
             await _context.SaveChangesAsync();
             return RedirectToAction("ManageServices", new { providerId = service.ProviderId });

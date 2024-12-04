@@ -7,21 +7,18 @@
         private readonly UserProfileService _profileService;
         private readonly ApplicationDbContext _context;
         private readonly EmailSender _emailSender;
-
         public AdminController(ApplicationDbContext context, EmailSender email, UserProfileService profileService)
         {
             _context = context;
             _emailSender = email;
             _profileService = profileService;
         }
-
         public async Task<IActionResult> Index()
         {
             var user = await _profileService.GetUserAsync(User);
 
             return View(user);
         }
-
         [HttpGet("ManageProviders")]
         public async Task<IActionResult> ManageProviders()
         {
@@ -159,7 +156,6 @@
             {
                 searchTerm = searchTerm.ToLower();
 
-                // Filter users and providers by ID, Email, or Name
                 usersQuery = usersQuery.Where(u => u.Id.ToString().Contains(searchTerm) ||
                                                    u.Email.ToLower().Contains(searchTerm) ||
                                                    u.PhoneNumber.Contains(searchTerm));
