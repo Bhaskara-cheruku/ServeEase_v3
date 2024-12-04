@@ -104,7 +104,7 @@
                     Service = cartItem.service,
                     UserId = userId,
                     BookingDate = cartItem.ServiceDate,
-                    Status = "Confirmed",
+                    Status = BookingStatus.confirmed,
                     CancellationReason = "Null"
                 };
 

@@ -110,8 +110,13 @@
 
             if(statusFilter != "ALL")
             {
-                bookings = bookings.FindAll(b => b.Status == statusFilter);
-                return View(bookings);
+               // bookings = bookings.FindAll(b => b.Status == statusFilter);
+
+                if (Enum.TryParse<BookingStatus>(statusFilter, true, out var bookingStatus))
+                {
+                    bookings = bookings.FindAll(b => b.Status == bookingStatus);
+                    return View(bookings);
+                }
             }
             await _bookingService.MarkCompletedBookingsAsync(bookings);
             return View(bookings);

@@ -218,7 +218,7 @@ else
 
                                 <div class="d-flex justify-content-end" style="margin-bottom:20px;">
                                     <!-- Review Button -->
-                                    @if (booking.Status == "Completed")
+                                    @if (booking.Status == BookingStatus.Completed)
                                     {
                                         <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#reviewModal-@booking.Id">
                                             Give Review
@@ -267,7 +267,7 @@ else
 
 
                                 <div class="d-flex justify-content-end">
-                                    @if (booking.Status != "Canceled" && (booking.BookingDate - DateTime.Now).TotalHours >= 24)
+                                    @if (booking.Status != BookingStatus.Cancelled && (booking.BookingDate - DateTime.Now).TotalHours >= 24)
                                     {
                                         <button class="btn btn-danger btn-sm me-2" data-bs-toggle="modal" data-bs-target="#cancelModal-@booking.Id">Cancel</button>
                                         <!-- Cancel Modal -->
@@ -297,7 +297,7 @@ else
                                     <button class="btn btn-danger btn-sm me-2" disabled>Cancel</button>
                                     }
 
-                                    @if (booking.Status != "Canceled" && (booking.BookingDate - DateTime.Now).TotalHours >= 24)
+                                    @if (booking.Status != BookingStatus.Cancelled && (booking.BookingDate - DateTime.Now).TotalHours >= 24)
                                     {
                                         <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#rescheduleModal-@booking.Id" onclick="loadRescheduleModal(@booking.Id)">Reschedule</button>
                                         <!-- Reschedule Modal -->

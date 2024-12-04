@@ -65,9 +65,9 @@
         {
             foreach (var booking in bookings)
             {
-                if (booking.BookingDate < DateTime.Now.Date && booking.Status != "Completed")
+                if (booking.BookingDate < DateTime.Now.Date && booking.Status != BookingStatus.Completed)
                 {
-                    booking.Status = "Completed";
+                    booking.Status = BookingStatus.Completed;
                 }
             }
             await _serviceRepository.UpdateBookingsAsync(bookings);
@@ -85,7 +85,7 @@
             booking.IsCanceled = true;
             booking.CancellationReason = cancellationReason;
             booking.CanceledAt = DateTime.Now;
-            booking.Status = "Canceled";
+            booking.Status = BookingStatus.Cancelled;
             await _serviceRepository.UpdateBookingAsync(booking);
             return true;
         }

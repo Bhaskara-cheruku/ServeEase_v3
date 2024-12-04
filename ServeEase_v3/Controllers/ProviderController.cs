@@ -182,7 +182,7 @@ namespace ServeEase_v3.Controllers
             {
                 return NotFound();
             }
-            var hasConfirmedBookings = service.Bookings.Any(b => b.Status == "Confirmed");
+            var hasConfirmedBookings = service.Bookings.Any(b => b.Status == BookingStatus.confirmed);
 
             if (hasConfirmedBookings)
             {
