@@ -7,11 +7,13 @@
         private readonly UserProfileService _profileService;
         private readonly ApplicationDbContext _context;
         private readonly EmailSender _emailSender;
-        public AdminController(ApplicationDbContext context, EmailSender email, UserProfileService profileService)
+        private readonly IAdminService _adminService;
+        public AdminController(ApplicationDbContext context, EmailSender email, UserProfileService profileService, IAdminService adminService)
         {
             _context = context;
             _emailSender = email;
             _profileService = profileService;
+            _adminService = adminService;
         }
         public async Task<IActionResult> Index()
         {
@@ -22,23 +24,24 @@
         [HttpGet("ManageProviders")]
         public async Task<IActionResult> ManageProviders()
         {
-            var pendingProviders = await _context.Providers
-                .Include(p => p.User) 
-                .Where(p => !p.IsApproved)
-                .ToListAsync();
-
+            var pendingProviders = await _adminService.GetPendingProviders();
+            if (pendingProviders == null)
+            {
+                pendingProviders = new List<Provider>();
+            }
             return View(pendingProviders);
         }
 
         [HttpPost("ApproveProvider")]
         public async Task<IActionResult> ApproveProvider(int providerId)
         {
-            var provider = await _context.Providers.FindAsync(providerId);
-            if (provider == null)
-                return NotFound();
+            //var provider = await _context.Providers.FindAsync(providerId);
+            //if (provider == null)
+            //    return NotFound();
 
-            provider.IsApproved = true;
-            await _context.SaveChangesAsync();
+            //provider.IsApproved = true;
+            //await _context.SaveChangesAsync();
+            await _adminService.ApproveProvider(providerId);
 
             return RedirectToAction("ManageProviders");
         }

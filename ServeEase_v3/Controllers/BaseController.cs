@@ -1,5 +1,4 @@
-﻿
-namespace ServeEase_v3.Controllers
+﻿namespace ServeEase_v3.Controllers
 {
     public class BaseController : Controller
     {

@@ -1,12 +1,16 @@
-﻿namespace ServeEase_v3.Services
+﻿using Microsoft.Extensions.Caching.Memory;
+using ServeEase_v3.Models;
+
+namespace ServeEase_v3.Services
 {
     public class BookingService : IBookingService
     {
         private readonly IServiceRepository _serviceRepository;
-
-        public BookingService(IServiceRepository serviceRepository)
+        private readonly IMemoryCache _cache;
+        public BookingService(IServiceRepository serviceRepository, IMemoryCache cache)
         {
             _serviceRepository = serviceRepository;
+            _cache = cache;
         }
 
         public async Task<List<string>> GetCategoriesAsync()
@@ -75,8 +79,9 @@
 
         public async Task<bool> CancelBookingAsync(int bookingId, string cancellationReason)
         {
+            
             var booking = await _serviceRepository.GetBookingByIdAsync(bookingId);
-
+            _cache.Remove($"BookingCache_{booking.Service.ProviderId}");
             if (booking == null || booking.IsCanceled)
             {
                 return false; 

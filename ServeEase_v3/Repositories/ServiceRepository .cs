@@ -1,13 +1,17 @@
 ﻿
+using Microsoft.Extensions.Caching.Memory;
+using ServeEase_v3.Models;
+
 namespace ServeEase_v3.Repositories
 {
     public class ServiceRepository: IServiceRepository
     {
         private readonly ApplicationDbContext _context;
-
-        public ServiceRepository(ApplicationDbContext context)
+        private readonly IMemoryCache _cache;
+        public ServiceRepository(ApplicationDbContext context,IMemoryCache cache)
         {
             _context = context;
+            _cache = cache;
         }
 
         public async Task<List<string>> GetDistinctCategoriesAsync()
@@ -86,6 +90,7 @@ namespace ServeEase_v3.Repositories
 
         public async Task UpdateBookingsAsync(List<Booking> bookings)
         {
+            _cache.Remove($"BookingCache_{bookings[0].Service.ProviderId}");
             _context.Bookings.UpdateRange(bookings); // Update all modified bookings
             await _context.SaveChangesAsync();
         }
@@ -93,7 +98,6 @@ namespace ServeEase_v3.Repositories
         public async Task<Booking> GetBookingByIdAsync(int bookingId)
         {
             List<Booking> bookings = UserBookings;
-
             Booking booking = null;
             foreach(var b in bookings)
             {
@@ -106,6 +110,7 @@ namespace ServeEase_v3.Repositories
         }
         public async Task UpdateBookingAsync(Booking booking)
         {
+            _cache.Remove($"BookingCache_{booking.Service.ProviderId}");
             _context.Bookings.Update(booking);
             await _context.SaveChangesAsync();
         }

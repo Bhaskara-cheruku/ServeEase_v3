@@ -1,6 +1,19 @@
 ﻿@{
-    ViewData["Title"] = "Email Confirmed";
+    ViewData["Title"] = "Email Confirmation";
+    bool isConfirmed = ViewData["EmailConfirmed"] != null && (bool)ViewData["EmailConfirmed"];
 }
 
-<h2>Your email has been successfully confirmed!</h2>
-<p>You can now log in to your account.</p>
+@if (isConfirmed)
+{
+    <h2>Your email has been successfully confirmed!</h2>
+    <p>You can now log in to your account.</p>
+}
+else
+{
+    <h2>Email confirmation failed.</h2>
+    <p>The link may have expired or is invalid.</p>
+    <form asp-controller="Account" asp-action="ResendConfirmationEmail" method="post">
+        <input type="hidden" name="userId" value="@ViewData["UserId"]" />
+        <button type="submit" class="btn btn-primary">Resend Confirmation Email</button>
+    </form>
+}

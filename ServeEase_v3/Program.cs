@@ -1,3 +1,5 @@
+using ServeEase_v3.Models;
+
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -13,6 +15,12 @@ builder.Services.AddRazorPages();
 builder.Services.AddScoped<CategoryService>();
 builder.Services.AddHostedService<DeletePastAvailabilityDatesService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
+builder.Services.AddScoped<IProviderRepository, ProviderRepository>();
+builder.Services.AddScoped<IProviderService, ProviderService>();
+builder.Services.AddScoped<IAdminRepository, AdminRepository>();
+builder.Services.AddScoped<IAdminService, AdminService>();
+builder.Services.AddMemoryCache();
+
 builder.Services.AddAuthentication()
 .AddGoogle(options =>
 {

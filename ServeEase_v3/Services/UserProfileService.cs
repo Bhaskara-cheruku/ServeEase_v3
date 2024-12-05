@@ -1,13 +1,17 @@
 ﻿
+using Microsoft.Extensions.Caching.Memory;
+
 namespace ServeEase_v3.Services
 {
     public class UserProfileService : IUserProfileService
     {
         private readonly UserManager<User> _userManager;
+        private readonly IMemoryCache _cache;
 
-        public UserProfileService(UserManager<User> userManager)
+        public UserProfileService(UserManager<User> userManager,IMemoryCache cache)
         {
             _userManager = userManager;
+            _cache = cache;
         }
 
         public async Task<User> GetUserAsync(ClaimsPrincipal principal)
@@ -17,7 +21,19 @@ namespace ServeEase_v3.Services
 
         public async Task<User> GetUserByIdAsync(string userId)
         {
-            return await _userManager.FindByIdAsync(userId);
+            if (!_cache.TryGetValue($"User_{userId}", out User cachedUser))
+            {
+               
+                cachedUser = await _userManager.FindByIdAsync(userId);
+
+                if (cachedUser != null)
+                {
+                    
+                    _cache.Set($"User_{userId}", cachedUser, TimeSpan.FromMinutes(30));
+                }
+            }
+
+            return cachedUser;
         }
 
         public async Task<IdentityResult> UpdateUserAsync(User user, User updatedUser)

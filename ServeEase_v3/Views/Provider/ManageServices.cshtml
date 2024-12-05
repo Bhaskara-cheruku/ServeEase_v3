@@ -1,4 +1,4 @@
-﻿@model List<Service>
+﻿@model ICollection<Service>
 @{
     ViewBag.Title = "Manage Services";
     Layout = "_providerLayout";
@@ -63,10 +63,15 @@
                             </div>
                             <div>
                                 <div style="display:flex; flex-direction:row; margin-left:225px; margin-bottom:4px;">
-                                    <a href="@Url.Action("EditService", "Provider", new { id = service.Id })"
+                                    <a href="@Url.Action("UpdateService", "Provider", new { ProviderId = service.ProviderId, ServiceId = service.Id })"
                                        class="btn  btn-sm me-2" style="width:90px; background-color:#9ad15c;">
                                         Edit
                                     </a>
+                                    @* <form asp-action="UpdateService" method="post" style="display:inline;">
+                                        <input type="hidden" name="id" value="@service.Id" />
+                                        <button type="submit" class="btn btn-sm me-2" style="width:90px; background-color:#9ad15c;">Edit</button>
+                                    </form> *@
+
                                     <a href="@Url.Action("DeleteService", "Provider", new { id = service.Id })"
                                        class="btn btn-danger btn-sm " style="width:90px;"
                                        onclick="return confirm('Are you sure you want to delete this service?');">
@@ -74,7 +79,7 @@
                                     </a>
                                 </div>
                                 <div class="card-footer text-end">
-                                    <a href="@Url.Action("ViewDetails", "Provider", new { id = service.Id })"
+                                    <a href="@Url.Action("ViewDetails", "Provider", new {providerId = service.ProviderId , serviceId = service.Id })"
                                        class="btn btn-primary btn-sm">
                                         View Details
                                     </a>

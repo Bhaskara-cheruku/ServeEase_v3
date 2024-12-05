@@ -43,6 +43,20 @@
                 };
                 if (model.Photo != null)
                 {
+                    string[] allowedExtensions = new string[] { ".jpg", ".jpeg", ".png" };
+                    string extension = Path.GetExtension(model.Photo.FileName).ToLower();
+                    if (!allowedExtensions.Contains(extension))
+                    {
+                        ModelState.AddModelError("Photo", "Only JPG, JPEG, and PNG files are allowed.");
+                        return View(model);
+                    }
+                    string[] allowedContentTypes = new string[] { "image/jpeg", "image/png" };
+                    if (!allowedContentTypes.Contains(model.Photo.ContentType))
+                    {
+                        ModelState.AddModelError("Photo", "Invalid file type. Only JPG, JPEG, and PNG files are allowed.");
+                        return View(model);
+                    }
+
                     using (MemoryStream memoryStream = new MemoryStream())
                     {
                         await model.Photo.CopyToAsync(memoryStream);
@@ -54,11 +68,11 @@
 
                 if (result.Succeeded)
                 {
-                   
                     await _userManager.AddToRoleAsync(user, model.Role);
-                    await _signInManager.SignInAsync(user, isPersistent: false);
+                    //await _signInManager.SignInAsync(user, isPersistent: false);
                     if (model.Role == "PROVIDER")
                     {
+                        await _signInManager.SignInAsync(user, isPersistent: false);
                         return RedirectToAction("ProviderRegistration", "Provider", new { userId = user.Id });
                     }
                     await GenerateAndSendEmailToken(user, "ConfirmEmail", "ConfirmEmail");
@@ -163,12 +177,14 @@
             var result = await _userManager.ConfirmEmailAsync(user, token);
             if (result.Succeeded)
             {
-                return View("EmailConfirmed"); 
+                ViewData["EmailConfirmed"] = true;
             }
             else
             {
-                return RedirectToAction("Index", "Home");
+                ViewData["EmailConfirmed"] = false;
+                ViewData["UserId"] = userId;
             }
+            return View("EmailConfirmed");
         }
 
         [HttpGet]
@@ -363,5 +379,26 @@
 
             return RedirectToAction("Index", "Home");
         }
+
+        [HttpPost]
+        public async Task<IActionResult> ResendConfirmationEmail(string userId)
+        {
+            if (string.IsNullOrEmpty(userId))
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+            var user = await _userManager.FindByIdAsync(userId);
+              if (user == null || await _userManager.IsEmailConfirmedAsync(user))
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+            await GenerateAndSendEmailToken(user, "ConfirmEmail", "ConfirmEmail");
+
+            TempData["Message"] = "A new confirmation link has been sent to your email.";
+            return RedirectToAction("Index", "Home");
+        }
+
     }
 }

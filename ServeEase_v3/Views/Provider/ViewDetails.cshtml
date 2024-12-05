@@ -24,16 +24,16 @@
                         </div>
                     </div>
                     <div class="m-5">
-                    <h5>Provider: @ViewBag.Provider</h5>
+                   
                     <p><strong>Category:</strong> @Model.Category</p>
                     <p><strong>Description:</strong> @Model.Description</p>
                     <p><strong>Price:</strong> $@Model.Price</p>
                     @if (Model.SelectedBrands != null && Model.SelectedBrands.Any())
                     {
                             <p><strong>Brands:</strong></p>
-                        @foreach(var Brand in ViewBag.brands)
+                        @foreach(var Brand in Model.Brands)
                             {
-                                <p>@Brand.Name</p><br />
+                                <p>@Brand.BrandName</p>
                         }
                     }
                         

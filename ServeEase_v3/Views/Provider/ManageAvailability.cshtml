@@ -74,6 +74,7 @@
                         <td>
                             <form method="post" asp-action="DeleteAvailability">
                                 <input type="hidden" name="id" value="@availability.Id" />
+                                <input type="hidden" name="providerId" value="@availability.ProviderId"/>
                                 <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                             </form>
                         </td>
