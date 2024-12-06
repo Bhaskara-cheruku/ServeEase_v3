@@ -1,0 +1,48 @@
+﻿@model List<Booking>
+
+@{
+    Layout = "_AdminLayout";
+}
+<br />
+@{
+    ViewData["Title"] = "User Bookings";
+}
+
+<h2>User Bookings</h2>
+
+@if (ViewData["Message"] != null)
+{
+    <div class="alert alert-info">
+        @ViewData["Message"]
+    </div>
+}
+
+@if (Model != null && Model.Any())
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Booking ID</th>
+                <th>Provider</th>
+                <th>Service Name</th>
+                <th>Booking Date</th>
+                <th>Price</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var booking in Model)
+            {
+                <tr>
+                    <td>@booking.Id</td>
+                    <td>@booking.Service.Provider.BusinessName</td> 
+                    <td>@booking.Service.ServiceName</td>
+                    <td>@booking.BookingDate.ToString("d")</td> 
+                    <td>₹@booking.Service.Price</td>
+                    <td>@booking.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+

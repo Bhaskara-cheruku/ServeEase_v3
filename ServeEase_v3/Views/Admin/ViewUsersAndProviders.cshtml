@@ -94,8 +94,7 @@
                 <td>@user.Id</td>
                 <td>@user.Email</td>
                 <td>@user.PhoneNumber</td>
-                <td>@user.IsBlocked</td>
-                <td>
+                <td style="display:flex; flex-direction:row">
                     <form asp-action="ToggleUserBlockStatus" asp-controller="Admin" method="post">
                         <input type="hidden" name="Id" value="@user.Id" />
                         <button type="button" class="btn btn-@(user.IsBlocked ? "danger" : "success")" data-bs-toggle="modal" data-bs-target="#BlockUserModel-@user.Id">
@@ -103,7 +102,10 @@
                         </button>
                         @Html.Partial("_BlockUserPartialView", new { userID = @user.Id }) <!-- Ensure casing matches the partial view's expectations -->
                     </form>
-
+                    <br />
+                    <a asp-action="UserBookings" asp-controller="Admin" asp-route-userId="@user.Id" class="btn btn-info ml-2">
+                        View Bookings
+                    </a>
                 </td>
             </tr>
         }
@@ -128,15 +130,15 @@
                 <td>@provider.BusinessName</td>
                 <td>@provider.User.Email</td>
                 <td>@provider.IsApproved</td>
-             @*    <td>@provider.User.IsBlocked</td>
                 <td>
-                    <form asp-action="ToggleProviderBlockStatus" method="post">
+                    <form asp-action="ToggleProviderBlockStatus" asp-controller="Admin" method="post">
                         <input type="hidden" name="providerId" value="@provider.Id" />
-                        <button type="submit" class="btn btn-@(provider.IsBlocked ? "danger" : "success")">
-                            @(provider.IsBlocked ? "Unblock" : "Block")
+                        <button type="button" class="btn btn-@(provider.User.IsBlocked ? "danger" : "success")" data-bs-toggle="modal" data-bs-target="#BlockUserModel-@provider.User.Id">
+                            @(provider.User.IsBlocked ? "Unblock" : "Block")
                         </button>
+                        @Html.Partial("_BlockUserPartialView", new { userID = provider.User.Id })
                     </form>
-                </td> *@
+                </td>
             </tr>
         }
     </tbody>

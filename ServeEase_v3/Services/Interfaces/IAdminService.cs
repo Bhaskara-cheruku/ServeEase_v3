@@ -4,5 +4,13 @@
     {
         Task<List<Provider>> GetPendingProviders();
         Task ApproveProvider(int ProviderId);
+        Task RejectProviderAsync(RejectProviderViewModel model);
+        Task<AdminDashboardViewModel> GetDashboardDataAsync();
+        Task<List<ServiceAdminViewModel>> GetServicesAsync();
+        Task<bool> UpdatePriceAsync(int serviceId, string actionType, decimal adjustmentValue);
+        Task<AdminDashboardViewModel> GetFilteredUsersAndProvidersAsync(string searchTerm);
+        Task<bool> ToggleUserBlockStatusAsync(string userId, string reason);
+        Task<bool> ToggleProviderBlockStatusAsync(int providerId, string adminEmail);
+        Task<List<Booking>> GetUserBookingsAsync(string userId);
     }
 }

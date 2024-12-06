@@ -2,7 +2,7 @@
 @inject SignInManager<User> SignInManager
 @inject UserManager<User> UserManager
 
-@* <head>
+<head>
     <style>
         .dropdown-menu {
             display: none;
@@ -17,7 +17,7 @@
         }
 
     </style>
-</head> *@
+</head>
 
 <ul class="navbar-nav">
     @if (SignInManager.IsSignedIn(User))

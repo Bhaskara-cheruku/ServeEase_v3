@@ -212,6 +212,17 @@ namespace ServeEase_v3.Repositories
             return bookings;
         }
 
+        //public bool BookSlot(int slotId, double estimatedDurationInMinutes)
+        //{
+        //    var slot = _context.Slots.FirstOrDefault(s => s.SlotId == slotId);
 
+        //    if (slot == null || slot.IsBooked)
+        //        return false;
+
+        //    // Block the selected slot and any overlapping slots
+        //    BlockSlots(slot.Availability.Slots, slot.StartTime, estimatedDurationInMinutes);
+        //    _context.SaveChanges();
+        //    return true;
+        //}
     }
 }

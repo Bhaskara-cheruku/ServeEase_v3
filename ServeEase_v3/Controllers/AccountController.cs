@@ -138,7 +138,6 @@
             {
                 return RedirectToAction("ManageProviders", "Admin");
             }
-
             if (roles.Contains("Provider"))
             {
                 var provider = await _context.Providers.FirstOrDefaultAsync(p => p.UserId == user.Id);

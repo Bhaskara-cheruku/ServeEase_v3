@@ -1,4 +1,5 @@
-﻿using ServeEase_v3.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using ServeEase_v3.Models;
 
 namespace ServeEase_v3.Services
 {
@@ -14,16 +15,21 @@ namespace ServeEase_v3.Services
 
         public async Task<int> RegisterProviderAsync(ProviderViewModel model)
         {
+            // Create a new provider instance and map the values from the model
             var provider = new Provider
             {
                 UserId = model.UserId,
                 BusinessName = model.BusinessName,
+                StartWorkingHour = model.StartWorkingHour,   // New field
+                EndWorkingHour = model.EndWorkingHour,
                 IsApproved = false
             };
-
+            // Add the provider to the repository (database)
             await _providerRepository.AddProviderAsync(provider);
+            // Return the provider's Id after saving
             return provider.Id;
         }
+
         public async Task<ServiceViewModel> GetServiceViewModelAsync(int providerId)
         {
             var brands = await _providerRepository.GetAllBrandsAsync();
@@ -39,15 +45,18 @@ namespace ServeEase_v3.Services
         {
             byte[] imageBytes = null;
 
+            // Check if an image was uploaded
             if (model.Image != null)
             {
                 using (var memoryStream = new MemoryStream())
                 {
+                    // Copy the uploaded image to the memory stream
                     await model.Image.CopyToAsync(memoryStream);
-                    imageBytes = memoryStream.ToArray();
+                    imageBytes = memoryStream.ToArray();  // Convert image to byte array
                 }
             }
 
+            // Create a new service object and map properties from the view model
             var service = new Service
             {
                 ServiceName = model.ServiceName,
@@ -55,13 +64,28 @@ namespace ServeEase_v3.Services
                 Category = model.Category,
                 Description = model.Description,
                 ProviderId = model.ProviderId,
-                OriginalPrice = model.Price,
+                OriginalPrice = model.OriginalPrice ?? model.Price, // Use original price if provided, else use price
                 Image = imageBytes,
-                Brands = model.SelectedBrands
+                EstimatedDurationInHours = model.EstimatedDurationInHours,
+                ServiceRadius = model.ServiceRadius,
+                ExperienceDetails = model.ExperienceDetails
             };
 
+            // Handle brands (assuming a many-to-many relationship)
+            // Loop through selected brand IDs and associate them with the service
+            //foreach (var brandId in model.SelectedBrands)
+            //{
+            //    var brand = await _brandRepository.GetBrandByIdAsync(brandId); // Retrieve brand from the repository
+            //    if (brand != null)
+            //    {
+            //        service.Brands.Add(brand);  // Add the brand to the service's Brands collection
+            //    }
+            //}
+
+            // Save the service to the database
             await _providerRepository.AddServiceAsync(service);
         }
+
 
         public async Task<byte[]> GetServiceImageAsync(string serviceName)
         {
@@ -274,5 +298,51 @@ namespace ServeEase_v3.Services
         {
             return _providerRepository.GetBookingHistory(providerId);
         }
+
+
+
+
+
+
+
+
+        public List<Slot> GenerateSlots(TimeSpan start, TimeSpan end, int durationInMinutes, DateTime date)
+        {
+            var slots = new List<Slot>();
+            var currentStart = date.Date.Add(start);
+            var currentEnd = currentStart.AddMinutes(durationInMinutes);
+
+            while (currentEnd.TimeOfDay <= end)
+            {
+                slots.Add(new Slot
+                {
+                    StartTime = currentStart,
+                    EndTime = currentEnd,
+                    IsBooked = false
+                });
+
+                currentStart = currentEnd;
+                currentEnd = currentStart.AddMinutes(durationInMinutes);
+            }
+
+            return slots;
+        }
+
+
+
+        public void BlockSlots(List<Slot> slots, DateTime selectedSlotStartTime, double estimatedDurationInMinutes)
+        {
+            var estimatedEndTime = selectedSlotStartTime.AddMinutes(estimatedDurationInMinutes);
+
+            foreach (var slot in slots)
+            {
+                if (slot.StartTime < estimatedEndTime && slot.EndTime > selectedSlotStartTime)
+                {
+                    slot.IsBooked = true;
+                }
+            }
+        }
+        
+
     }
 }

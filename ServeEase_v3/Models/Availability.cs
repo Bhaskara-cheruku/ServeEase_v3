@@ -16,5 +16,6 @@
         [Required(ErrorMessage = "Maximum bookings are required.")]
         [Range(1, int.MaxValue, ErrorMessage = "Maximum bookings must be at least 1.")]
         public int MaxBookings { get; set; }
+        public List<Slot> Slots { get; set; } = new List<Slot>();
     }
 }

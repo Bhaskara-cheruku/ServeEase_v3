@@ -238,9 +238,14 @@ namespace ServeEase_v3.Data.Migrations
                     b.Property<int?>("ProviderId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ServiceId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ProviderId");
+
+                    b.HasIndex("ServiceId");
 
                     b.ToTable("Brands");
                 });
@@ -288,8 +293,14 @@ namespace ServeEase_v3.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<TimeSpan>("EndWorkingHour")
+                        .HasColumnType("time");
+
                     b.Property<bool>("IsApproved")
                         .HasColumnType("bit");
+
+                    b.Property<TimeSpan>("StartWorkingHour")
+                        .HasColumnType("time");
 
                     b.Property<string>("UserId")
                         .IsRequired()
@@ -350,6 +361,13 @@ namespace ServeEase_v3.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal>("EstimatedDurationInHours")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ExperienceDetails")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<byte[]>("Image")
                         .HasColumnType("varbinary(max)");
 
@@ -367,11 +385,42 @@ namespace ServeEase_v3.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ServiceRadius")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ProviderId");
 
                     b.ToTable("Services");
+                });
+
+            modelBuilder.Entity("ServeEase_v3.Models.Slot", b =>
+                {
+                    b.Property<int>("SlotId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SlotId"));
+
+                    b.Property<int>("AvailabilityId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("EndTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsBooked")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("StartTime")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("SlotId");
+
+                    b.HasIndex("AvailabilityId");
+
+                    b.ToTable("Slot");
                 });
 
             modelBuilder.Entity("ServeEase_v3.Models.User", b =>
@@ -532,7 +581,7 @@ namespace ServeEase_v3.Data.Migrations
             modelBuilder.Entity("ServeEase_v3.Models.Availability", b =>
                 {
                     b.HasOne("ServeEase_v3.Models.Provider", "Provider")
-                        .WithMany()
+                        .WithMany("Availabilities")
                         .HasForeignKey("ProviderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -564,6 +613,10 @@ namespace ServeEase_v3.Data.Migrations
                     b.HasOne("ServeEase_v3.Models.Provider", null)
                         .WithMany("Brands")
                         .HasForeignKey("ProviderId");
+
+                    b.HasOne("ServeEase_v3.Models.Service", null)
+                        .WithMany("Brand")
+                        .HasForeignKey("ServiceId");
                 });
 
             modelBuilder.Entity("ServeEase_v3.Models.Cart", b =>
@@ -599,8 +652,26 @@ namespace ServeEase_v3.Data.Migrations
                     b.Navigation("Provider");
                 });
 
+            modelBuilder.Entity("ServeEase_v3.Models.Slot", b =>
+                {
+                    b.HasOne("ServeEase_v3.Models.Availability", "Availability")
+                        .WithMany("Slots")
+                        .HasForeignKey("AvailabilityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Availability");
+                });
+
+            modelBuilder.Entity("ServeEase_v3.Models.Availability", b =>
+                {
+                    b.Navigation("Slots");
+                });
+
             modelBuilder.Entity("ServeEase_v3.Models.Provider", b =>
                 {
+                    b.Navigation("Availabilities");
+
                     b.Navigation("Brands");
 
                     b.Navigation("Services");
@@ -609,6 +680,8 @@ namespace ServeEase_v3.Data.Migrations
             modelBuilder.Entity("ServeEase_v3.Models.Service", b =>
                 {
                     b.Navigation("Bookings");
+
+                    b.Navigation("Brand");
                 });
 
             modelBuilder.Entity("ServeEase_v3.Models.User", b =>
