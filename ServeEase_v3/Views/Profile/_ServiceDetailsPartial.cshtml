@@ -14,12 +14,9 @@
             <p><strong>Price:</strong> @Model.service.Price.ToString("C")</p>
             <p><strong>Category:</strong> @Model.service.Category</p>
             <p><strong>Description:</strong> @Model.service.Description</p>
-            <form action="@Url.Action("AddToCart", "Profile", new { serviceId = Model.service.Id })" method="post" class="text-center">
+            @* <form action="@Url.Action("AddToCart", "Profile", new { serviceId = Model.service.Id })" method="post" class="text-center">
                 <input type="number" name="quantity" value="1" min="1" class="form-control mb-2" style="width: 80px; display: inline;">
-               @*  <div class="form-group">
-                    <label for="bookingDate">Select Booking Date</label>
-                    <input type="date" id="bookingDate" name="bookingDate" value=@ViewBag.BookingDate class="form-control" />
-                </div> *@
+               
                 <div class="form-group  ">
                     <label for="AvailableDate">Select a Date:</label>
                     <select asp-for="BookingDate" class="form-control">
@@ -31,7 +28,86 @@
                     </select>
                 </div>
                 <button type="submit" class="btn btn-success">Add to Cart</button>
+            </form> *@
+
+            @* <form action="@Url.Action("AddToCart", "Profile", new { serviceId = Model.service.Id })" method="post" class="text-center">
+                <input type="number" name="quantity" value="1" min="1" class="form-control mb-2" style="width: 80px; display: inline;">
+
+                <div class="form-group">
+                    <label for="AvailableDate">Select a Date:</label>
+                    <select id="AvailableDate" name="BookingDate" class="form-control" onchange="loadAvailableSlots()">
+                        <option value="">-- Select a Date --</option>
+                        @foreach (var date in Model.AvailableDates)
+                        {
+                            <option value="@date.ToString("yyyy-MM-dd")">@date.ToString("dddd, MMM dd yyyy")</option>
+                        }
+                    </select>
+                </div>
+
+                <div id="slotContainer" class="form-group">
+                    <!-- Slots will be loaded here -->
+                </div>
+
+                <button type="submit" class="btn btn-success">Add to Cart</button>
+            </form> *@
+
+            @* <form action="@Url.Action("AddToCart", "Profile", new { serviceId = Model.service.Id })" method="post" class="text-center">
+                <input type="number" name="quantity" value="1" min="1" class="form-control mb-2" style="width: 80px; display: inline;">
+
+                <div class="form-group">
+                    <label for="AvailableDate">Select a Date:</label>
+                    <select id="AvailableDate" name="BookingDate" class="form-control" onchange="loadAvailableSlots()">
+                        <option value="">-- Select a Date --</option>
+                        @foreach (var date in Model.AvailableDates)
+                        {
+                            <option value="@date.ToString("yyyy-MM-dd")">@date.ToString("dddd, MMM dd yyyy")</option>
+                        }
+                    </select>
+                </div>
+
+                <div id="slotContainer" class="form-group">
+                    <!-- Slots will be loaded here -->
+                </div>
+
+                <div class="form-group">
+                    <label for="slot">Select a Slot:</label>
+                    <select id="slot" name="slotId" class="form-control">
+                        <option value="">Please select a date to load slots</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-success">Add to Cart</button>
+            </form> *@
+            <form action="@Url.Action("AddToCart", "Profile", new { serviceId = Model.service.Id })" method="post" class="text-center">
+                <input type="number" name="quantity" value="1" min="1" class="form-control mb-2" style="width: 80px; display: inline;">
+
+                <div class="form-group">
+                    <label for="AvailableDate">Select a Date:</label>
+                    <select id="AvailableDate" name="BookingDate" class="form-control" onchange="loadAvailableSlots()">
+                        <option value="">-- Select a Date --</option>
+                        @foreach (var date in Model.AvailableDates)
+                        {
+                            <option value="@date.ToString("yyyy-MM-dd")">@date.ToString("dddd, MMM dd yyyy")</option>
+                        }
+                    </select>
+                </div>
+
+               @*  <div id="slotContainer" class="form-group">
+                    <!-- Slots will be loaded here -->
+                </div> *@
+
+                <div class="form-group">
+                    <select id="slotContainer" name="slotId" class="form-control">
+                        <option value="">Please select a date to load slots</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-success">Add to Cart</button>
             </form>
+
+
+
+
             
 
         </div>
@@ -45,3 +121,52 @@
         }
     </div>
 </div>
+<script>
+    // function loadAvailableSlots() {
+    //     var providerId = @Model.service.ProviderId; // Assuming the service model has a ProviderId
+    //     console.log(providerId);
+    //     var date = document.getElementById("AvailableDate").value;
+    //     var serviceDuration = "01:00"; // Example duration, adjust as needed
+    //     console.log(date);
+
+    //     if (date) {
+    //         $.get('@Url.Action("ViewAvailableSlots", "Profile")',
+    //             { providerId: providerId, date: date, serviceDuration: serviceDuration },
+    //             function (data) {
+    //                 $('#slotContainer').html(data);
+    //             })
+    //             .fail(function () {
+    //                 $('#slotContainer').html('<p class="text-danger">Failed to load slots.</p>');
+    //             });
+    //     } else {
+    //         $('#slotContainer').html('');
+    //     }
+    // }
+
+
+
+
+    function loadAvailableSlots() {
+        var providerId = @Model.service.ProviderId; // Assuming the service model has a ProviderId
+        var date = document.getElementById("AvailableDate").value;
+        var serviceDuration = @Model.service.EstimatedDurationInHours ?? 1; // Example duration, adjust as needed
+
+        if (date) {
+            $.get('@Url.Action("ViewAvailableSlots", "Profile")',
+                { providerId: providerId, date: date, serviceDuration: serviceDuration },
+                function (data) {
+                    $('#slotContainer').html(data);
+                })
+                .fail(function () {
+                    $('#slotContainer').html('<p class="text-danger">Failed to load slots.</p>');
+                });
+        } else {
+            $('#slotContainer').html('');
+        }
+    }
+
+
+
+
+</script>
+

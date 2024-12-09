@@ -1,4 +1,6 @@
-﻿namespace ServeEase_v3.Repositories.Interfaces
+﻿using ServeEase_v3.Models;
+
+namespace ServeEase_v3.Repositories.Interfaces
 {
     public interface IProviderRepository
     {
@@ -22,5 +24,12 @@
         Task DeleteAvailabilityAsync(int id);
         List<ProviderBookingsViewModel> GetTodayBookings(int providerId);
         List<ProviderBookingsViewModel> GetBookingHistory(int providerId);
+        Task<List<Slot>> GetSlotsByProviderIdAsync(int providerId, DateTime date);
+        Task AddSlotsAsync(List<Slot> slots);
+        Task UpdateSlotsAsync(List<Slot> slot);
+        Task UpdateSlotAsync(Slot slot);
+        Task SaveAsync();
+        Task<Slot> GetSlotByIdAsync(int slotId);
+        Task<List<Slot>> GetSlotByAvailability(int availabilityId);
     }
 }

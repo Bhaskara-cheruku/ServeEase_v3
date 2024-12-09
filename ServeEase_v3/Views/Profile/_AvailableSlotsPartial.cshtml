@@ -1,0 +1,56 @@
+﻿@* @model List<TimeSpan>
+
+<div class="form-group">
+    <label for="slot">Select a Slot:</label>
+    <select id="slot" name="slot" class="form-control">
+        @if (Model.Any())
+        {
+            @foreach (var slot in Model)
+            {
+                <option value="@slot">@slot</option>
+            }
+        }
+        else
+        {
+            <option value="">No slots available</option>
+        }
+    </select>
+</div>
+ *@
+
+@* 
+ @model List<ServeEase_v3.Models.Slot>
+
+<div class="form-group">    
+    <label for="slot">Select a Slot:</label>
+    <select id="slot" name="slot" class="form-control">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var slot in Model)
+            {
+                <option value="@slot.StartTime">@slot.StartTime - @slot.EndTime</option>
+            }
+        }
+        else
+        {
+            <option value="">No slots available</option>
+        }
+    </select>
+</div> *@
+
+@model List<ServeEase_v3.Models.Slot>
+
+<select id="slot" name="slotId" class="form-control">
+    @if (Model != null && Model.Any())
+    {
+        @foreach (var slot in Model)
+        {
+            <option value="@slot.Id">@slot.StartTime - @slot.EndTime</option>
+        }
+    }
+    else
+    {
+        <option value="">No slots available</option>
+    }
+</select>
+

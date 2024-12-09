@@ -284,6 +284,56 @@ namespace ServeEase_v3.Services
 
         }
 
+
+
+
+       
+
+        // Helper method to generate 1-hour slots
+        //private List<Slot> GenerateHourlySlots(TimeSpan startWorkingHour, TimeSpan endWorkingHour)
+        //{
+        //    var slots = new List<Slot>();
+        //    var currentTime = startWorkingHour;
+
+        //    while (currentTime.Add(TimeSpan.FromHours(1)) <= endWorkingHour)
+        //    {
+        //        slots.Add(new Slot
+        //        {
+        //            StartTime = currentTime,
+        //            EndTime = currentTime.Add(TimeSpan.FromHours(1))
+        //        });
+        //        currentTime = currentTime.Add(TimeSpan.FromHours(1));
+        //    }
+
+        //    return slots;
+        //}
+
+        //// Helper method to block overlapping slots
+        //private void BlockOverlappingSlots(List<Slot> slots, TimeSpan serviceDuration, Availability availability)
+        //{
+        //    foreach (var slot in slots)
+        //    {
+        //        foreach (var existingSlot in availability.Slots)
+        //        {
+        //            if (existingSlot.IsBooked && IsOverlap(slot, existingSlot, serviceDuration))
+        //            {
+        //                slot.IsBooked = true;
+        //            }
+        //        }
+        //    }
+        //}
+
+        //// Helper method to check if slots overlap
+        //private bool IsOverlap(Slot newSlot, Slot existingSlot, TimeSpan serviceDuration)
+        //{
+        //    var buffer = serviceDuration - TimeSpan.FromHours(1);
+        //    return newSlot.StartTime < existingSlot.EndTime.Add(buffer) &&
+        //           newSlot.EndTime > existingSlot.StartTime.Subtract(buffer);
+        //}
+
+
+
+
         public async Task DeleteAvailabilityAsync(int id)
         {
             await _providerRepository.DeleteAvailabilityAsync(id);
@@ -306,43 +356,160 @@ namespace ServeEase_v3.Services
 
 
 
-        public List<Slot> GenerateSlots(TimeSpan start, TimeSpan end, int durationInMinutes, DateTime date)
+        //public List<Slot> GenerateSlots(TimeSpan start, TimeSpan end, int durationInMinutes, DateTime date)
+        //{
+        //    var slots = new List<Slot>();
+        //    var currentStart = date.Date.Add(start);
+        //    var currentEnd = currentStart.AddMinutes(durationInMinutes);
+
+        //    while (currentEnd.TimeOfDay <= end)
+        //    {
+        //        slots.Add(new Slot
+        //        {
+        //            StartTime = currentStart.TimeOfDay,  // Convert DateTime to TimeSpan
+        //            EndTime = currentEnd.TimeOfDay,      // Convert DateTime to TimeSpan
+        //            IsBooked = false
+        //        });
+
+        //        currentStart = currentEnd;
+        //        currentEnd = currentStart.AddMinutes(durationInMinutes);
+        //    }
+
+        //    return slots;
+        //}
+
+
+
+
+        ////public void BlockSlots(List<Slot> slots, DateTime selectedSlotStartTime, double estimatedDurationInMinutes)
+        ////{
+        ////    var estimatedEndTime = selectedSlotStartTime.AddMinutes(estimatedDurationInMinutes);
+
+        ////    foreach (var slot in slots)
+        ////    {
+        ////        if (slot.StartTime < estimatedEndTime && slot.EndTime > selectedSlotStartTime)
+        ////        {
+        ////            slot.IsBooked = true;
+        ////        }
+        ////    }
+        ////}
+        //public void BlockSlots(List<Slot> slots, DateTime selectedSlotStartTime, double estimatedDurationInMinutes)
+        //{
+        //    var estimatedEndTime = selectedSlotStartTime.AddMinutes(estimatedDurationInMinutes);
+
+        //    foreach (var slot in slots)
+        //    {
+        //        // Combine the date of selectedSlotStartTime with slot.StartTime and slot.EndTime
+        //        var slotStartDateTime = selectedSlotStartTime.Date + slot.StartTime;
+        //        var slotEndDateTime = selectedSlotStartTime.Date + slot.EndTime;
+
+        //        if (slotStartDateTime < estimatedEndTime && slotEndDateTime > selectedSlotStartTime)
+        //        {
+        //            slot.IsBooked = true;
+        //        }
+        //    }
+        //}
+
+        public async Task<List<Slot>> GetAvailableSlotsAsync(int providerId, DateTime date, TimeSpan serviceDuration)
         {
-            var slots = new List<Slot>();
-            var currentStart = date.Date.Add(start);
-            var currentEnd = currentStart.AddMinutes(durationInMinutes);
+            var provider = await _providerRepository.GetProviderWithServicesAsync(providerId);
+            if (provider == null)
+                throw new Exception("Provider not found.");
 
-            while (currentEnd.TimeOfDay <= end)
-            {
-                slots.Add(new Slot
-                {
-                    StartTime = currentStart,
-                    EndTime = currentEnd,
-                    IsBooked = false
-                });
+            var availability = await _providerRepository.GetAvailabilityAsync(providerId, date);
+            if (availability == null)
+                throw new Exception("No availability found for the selected date.");
 
-                currentStart = currentEnd;
-                currentEnd = currentStart.AddMinutes(durationInMinutes);
-            }
+            // Generate 1-hour slots based on provider's working hours
+            List<Slot> slots = await GenerateHourlySlotsAsync(provider.StartWorkingHour, provider.EndWorkingHour,availability,serviceDuration);
+
+            // Block overlapping slots based on existing bookings
+            await BlockOverlappingSlotsAsync(slots, serviceDuration, providerId, date);
 
             return slots;
         }
-
-
-
-        public void BlockSlots(List<Slot> slots, DateTime selectedSlotStartTime, double estimatedDurationInMinutes)
+        public async Task<List<Slot>> GenerateHourlySlotsAsync(TimeSpan startWorkingHour, TimeSpan endWorkingHour, Availability availability, TimeSpan ServiceDuration)
         {
-            var estimatedEndTime = selectedSlotStartTime.AddMinutes(estimatedDurationInMinutes);
+            var slots = new List<Slot>();
+            var currentTime = startWorkingHour;
+
+            List<Slot> existedslots =await _providerRepository.GetSlotByAvailability(availability.Id);
+            Provider provider = await _providerRepository.GetProviderWithServicesAsync(availability.ProviderId);
+
+            if (existedslots.Count != 0)
+            {
+                while (currentTime + ServiceDuration <= endWorkingHour)
+                {
+                    var slot = new Slot
+                    {
+                        Availability = availability,
+                        AvailabilityId = availability.Id,
+                        StartTime = currentTime,
+                        EndTime = currentTime+ ServiceDuration,
+                        IsBooked = false 
+                    };
+
+                    slots.Add(slot);
+                    currentTime = currentTime + ServiceDuration;
+                }
+
+                // Save the generated slots to the database
+                await _providerRepository.AddSlotsAsync(slots);
+                await _providerRepository.SaveAsync(); // Persist the changes
+
+                return slots;
+            }
+            else
+            {
+                return existedslots;
+            }
+        }
+
+
+        // Block overlapping slots based on existing booked slots
+        public async Task BlockOverlappingSlotsAsync(List<Slot> slots, TimeSpan serviceDuration, int providerId, DateTime date)
+        {
+            var existingSlots = await _providerRepository.GetSlotsByProviderIdAsync(providerId, date);
 
             foreach (var slot in slots)
             {
-                if (slot.StartTime < estimatedEndTime && slot.EndTime > selectedSlotStartTime)
+                foreach (var existingSlot in existingSlots)
                 {
-                    slot.IsBooked = true;
+                    if (existingSlot.IsBooked && IsOverlap(slot, existingSlot, serviceDuration))
+                    {
+                        slot.IsBooked = true;
+                    }
                 }
             }
+
+            // Save the updated status of slots only once
+            await _providerRepository.UpdateSlotsAsync(slots);
+            await _providerRepository.SaveAsync();
         }
-        
+
+
+        // Helper method to check if two slots overlap
+        private bool IsOverlap(Slot newSlot, Slot existingSlot, TimeSpan serviceDuration)
+        {
+            var buffer = serviceDuration - TimeSpan.FromHours(1);
+            return newSlot.StartTime < existingSlot.EndTime.Add(buffer) &&
+                   newSlot.EndTime > existingSlot.StartTime.Subtract(buffer);
+        }
+
+        // Book a slot (mark it as booked)
+        public async Task<Slot> BookSlotAsync(int slotId)
+        {
+            var slot = await _providerRepository.GetSlotByIdAsync(slotId);
+
+            if (slot != null && !slot.IsBooked)
+            {
+                slot.IsBooked = true;
+                await _providerRepository.UpdateSlotAsync(slot); // Save the changes
+            }
+
+            return slot;
+        }
+
 
     }
 }

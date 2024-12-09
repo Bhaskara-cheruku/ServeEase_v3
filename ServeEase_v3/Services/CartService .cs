@@ -12,7 +12,7 @@
 
         }
 
-        public async Task<bool> AddToCartAsync(int serviceId, int quantity, DateTime bookingDate, string userId)
+        public async Task<bool> AddToCartAsync(int serviceId, int quantity, DateTime bookingDate, string userId, int SlotId)
         {
             if (string.IsNullOrEmpty(userId))
                 return false; // User not logged in
@@ -25,29 +25,19 @@
             if (!isAvailable)
                 return false; // Service not available on the selected date
 
-            // Check if the item already exists in the cart
-            //var existingCartItem = await _cartRepository.GetCartItemAsync(serviceId, userId);
-
-            //if (existingCartItem != null)
-            //{
-            //    // Update the quantity if the item already exists
-            //    existingCartItem.Quantity += quantity;
-            //    await _cartRepository.UpdateCartItemAsync(existingCartItem);
-            //}
-            //else
-            //{
-                // Add a new item to the cart
+            
                 var newCartItem = new Cart
                 {
                     ServiceId = serviceId,
                     UserId = userId,
                     Quantity = quantity,
                     AddedDate = DateTime.UtcNow,
-                    ServiceDate = bookingDate
+                    ServiceDate = bookingDate,
+                    SlotId=SlotId
                 };
 
                 await _cartRepository.AddCartItemAsync(newCartItem);
-            //}
+            
 
             return true; // Successfully added to cart
         }
@@ -66,21 +56,21 @@
         {
             await _cartRepository.ClearCartAsync(userId);
         }
-        public async Task<List<CartItemViewModel>> GetCartItemsForCheckoutAsync(string userId)
-        {
-            var cartItems = await _cartRepository.GetCartItemsByUserIdAsync(userId);
+        //public async Task<List<CartItemViewModel>> GetCartItemsForCheckoutAsync(string userId)
+        //{
+        //    var cartItems = await _cartRepository.GetCartItemsByUserIdAsync(userId);
 
-            // Map Cart to CartItemViewModel
-            return cartItems.Select(c => new CartItemViewModel
-            {
-                ServiceId = c.ServiceId,
-                CartId = c.Id,
-                ServiceName = c.service.ServiceName,
-                Price = c.service.Price,
-                Quantity = c.Quantity,
-                ServiceDate = c.ServiceDate
-            }).ToList();
-        }
+        //    // Map Cart to CartItemViewModel
+        //    return cartItems.Select(c => new CartItemViewModel
+        //    {
+        //        ServiceId = c.ServiceId,
+        //        CartId = c.Id,
+        //        ServiceName = c.service.ServiceName,
+        //        Price = c.service.Price,
+        //        Quantity = c.Quantity,
+        //        ServiceDate = c.ServiceDate
+        //    }).ToList();
+        //}
 
         public async Task<bool> ProcessPaymentAsync(string userId)
         {
@@ -105,7 +95,8 @@
                     UserId = userId,
                     BookingDate = cartItem.ServiceDate,
                     Status = BookingStatus.confirmed,
-                    CancellationReason = "Null"
+                    CancellationReason = "Null",
+                    SlotId = cartItem.SlotId  
                 };
 
                 await _cartRepository.AddBookingAsync(booking);

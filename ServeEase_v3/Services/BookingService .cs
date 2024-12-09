@@ -7,10 +7,12 @@ namespace ServeEase_v3.Services
     {
         private readonly IServiceRepository _serviceRepository;
         private readonly IMemoryCache _cache;
-        public BookingService(IServiceRepository serviceRepository, IMemoryCache cache)
+        private readonly IProviderRepository _providerRepository;
+        public BookingService(IServiceRepository serviceRepository, IMemoryCache cache, IProviderRepository providerRepository)
         {
             _serviceRepository = serviceRepository;
             _cache = cache;
+            _providerRepository = providerRepository;
         }
 
         public async Task<List<string>> GetCategoriesAsync()
@@ -81,6 +83,7 @@ namespace ServeEase_v3.Services
         {
             
             var booking = await _serviceRepository.GetBookingByIdAsync(bookingId);
+            var slot = await _providerRepository.GetSlotByIdAsync(booking.SlotId);
             _cache.Remove($"BookingCache_{booking.Service.ProviderId}");
             if (booking == null || booking.IsCanceled)
             {
@@ -91,6 +94,8 @@ namespace ServeEase_v3.Services
             booking.CancellationReason = cancellationReason;
             booking.CanceledAt = DateTime.Now;
             booking.Status = BookingStatus.Cancelled;
+            slot.IsBooked = false;
+            await _providerRepository.UpdateSlotAsync(slot);
             await _serviceRepository.UpdateBookingAsync(booking);
             return true;
         }

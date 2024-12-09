@@ -2,11 +2,13 @@
 {
     public class Slot
     {
-        public int SlotId { get; set; }
-        public DateTime StartTime { get; set; }
-        public DateTime EndTime { get; set; }
+        public int Id { get; set; }
+        public TimeSpan StartTime { get; set; }
+        public TimeSpan EndTime { get; set; }
         public bool IsBooked { get; set; } = false;
         public int AvailabilityId { get; set; }
         public Availability Availability { get; set; }
     }
+
+
 }

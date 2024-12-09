@@ -27,7 +27,8 @@
                         ServiceId = service.Id,
                         ServiceName = service.ServiceName,
                         Price = service.Price,
-                        Quantity = cart.Quantity
+                        Quantity = cart.Quantity,
+                        SlotId =cart.SlotId
                     })
                 .ToListAsync();
 

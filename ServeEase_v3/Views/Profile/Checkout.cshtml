@@ -1,4 +1,4 @@
-﻿@model List<CartItemViewModel>
+﻿@* @model List<CartItemViewModel>
 
 <h3>Checkout</h3>
 <table class="table">
@@ -25,6 +25,64 @@
 
 <h5>Total Amount: @Model.Sum(item => item.Price * item.Quantity)</h5>
 
-<form method="post" asp-action="ProcessPayment" asp-controller="Profile">
+<form method="post" asp-action="ProcessPayment" asp-controller="Profile" asp-route-CartItems="@Json.Serialize(Model)">
     <button type="submit" class="btn btn-success">Proceed to Payment</button>
 </form>
+ *@
+
+
+@model List<CartItemViewModel>
+
+<h3>Checkout</h3>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Service Name</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Total Price</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.ServiceName</td>
+                <td>@item.Price</td>
+                <td>@item.Quantity</td>
+                <td>@(item.Price * item.Quantity)</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h5>Total Amount: @Model.Sum(item => item.Price * item.Quantity)</h5>
+
+<button type="button" class="btn btn-success" onclick="processPayment()">Proceed to Payment</button>
+
+<div id="paymentResult"></div>
+
+<script>
+    function processPayment() {
+        var cartItems = @Html.Raw(Json.Serialize(Model));
+
+        fetch('@Url.Action("ProcessPayment", "Profile")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': '@Html.AntiForgeryToken()' // If CSRF protection is enabled
+            },
+            body: JSON.stringify(cartItems)
+        })
+        .then(response => {
+            if (response.ok) {
+                window.location.href = '@Url.Action("PaymentConfirmation", "Profile")';
+            } else {
+                document.getElementById('paymentResult').innerHTML = '<p class="text-danger">Payment failed. Please try again.</p>';
+            }
+        })
+        .catch(() => {
+            document.getElementById('paymentResult').innerHTML = '<p class="text-danger">An error occurred.</p>';
+        });
+    }
+</script>

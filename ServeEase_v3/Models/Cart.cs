@@ -12,5 +12,7 @@
         public Service service { get; set; }
         public DateTime ServiceDate { get; set; }
 
+        public int SlotId { get; set; }
+
     }
 }

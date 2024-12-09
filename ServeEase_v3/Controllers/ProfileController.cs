@@ -7,13 +7,15 @@
         private readonly IBookingService _bookingService;
         private readonly ICartService _cartService;
         private readonly IReviewService _reviewService;
-        public ProfileController(IBookingService bookingService, IReviewService reviewService, ICartService cartService, UserProfileService profileService, ApplicationDbContext context, CategoryService categoryService): base(categoryService)
+        private readonly IProviderService _providerService;
+        public ProfileController(IBookingService bookingService, IReviewService reviewService, ICartService cartService, UserProfileService profileService, ApplicationDbContext context, CategoryService categoryService, IProviderService providerService) : base(categoryService)
         {
             _profileService = profileService;
             _context = context;
             _bookingService = bookingService;
             _cartService = cartService;
             _reviewService = reviewService;
+            _providerService = providerService;
         }
         public async Task<IActionResult> Index()
         {
@@ -122,12 +124,12 @@
             return View(bookings);
         }
         [HttpPost]
-        public async Task<IActionResult> AddToCart(int serviceId, int quantity, DateTime bookingDate)
+        public async Task<IActionResult> AddToCart(int serviceId, int quantity, DateTime bookingDate, int slotId)
         {
             
             var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 
-            var success = await _cartService.AddToCartAsync(serviceId, quantity, bookingDate, userId);
+            var success = await _cartService.AddToCartAsync(serviceId, quantity, bookingDate, userId,slotId);
 
             if (!success)
             {
@@ -174,7 +176,7 @@
                 return RedirectToAction("Login", "Account");
             }
 
-            var cartItems = await _cartService.GetCartItemsForCheckoutAsync(userId);
+            var cartItems = await _cartService.GetCartItemsAsync(userId);
 
             if (cartItems == null || !cartItems.Any())
             {
@@ -185,10 +187,11 @@
         }
 
         [HttpPost]
-        public async Task<IActionResult> ProcessPayment()
+        public async Task<IActionResult> ProcessPayment([FromBody]List<CartItemViewModel> CartItems)
         {
            
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
 
             if (string.IsNullOrEmpty(userId))
             {
@@ -201,15 +204,23 @@
             {
                 return RedirectToAction("Cart");
             }
+            foreach (var cartItem in CartItems) 
+            {
+                await BookSlot(cartItem.SlotId);
+            }
 
             return View("PaymentConfirmation");
         }
+        public IActionResult PaymentConfirmation()
+        {
+            return View();
+        }
+
 
         [HttpPost]
         public async Task<IActionResult> CancelBooking(int bookingId, string cancellationReason)
         {
             
-
             var result = await _bookingService.CancelBookingAsync(bookingId, cancellationReason);
 
             if (!result)
@@ -294,6 +305,71 @@
             return Ok();
         }
 
+        //[HttpGet]
+        //public async Task<IActionResult> ViewAvailableSlots(int providerId, DateTime date, string serviceDuration)
+        //{
+        //    if (!TimeSpan.TryParse(serviceDuration, out TimeSpan parsedServiceDuration))
+        //    {
+        //        return BadRequest("Invalid service duration.");
+        //    }
 
+        //    try
+        //    {
+        //        var slots = await _providerService.GetAvailableSlotsAsync(providerId, date, parsedServiceDuration);
+        //        return PartialView("_AvailableSlotsPartial", slots);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return BadRequest(ex.Message);
+        //    }
+        //}
+
+
+
+        //[HttpGet]
+        //public IActionResult GetAvailableSlots(DateTime date)
+        //{
+        //    // Replace with actual logic to get slots from the database
+        //    var slots = _context.ServiceSlots
+        //                        .Where(s => s.Date == date && s.IsAvailable)
+        //                        .Select(s => s.Time)
+        //                        .ToList();
+
+        //    return Json(slots);
+        //}
+
+
+        [HttpGet]
+        public async Task<IActionResult> ViewAvailableSlots(int providerId, DateTime date, string serviceDuration)
+        {
+            if (!TimeSpan.TryParse(serviceDuration, out TimeSpan parsedServiceDuration))
+            {
+                return BadRequest("Invalid service duration.");
+            }
+
+            try
+            {
+                var slots = await _providerService.GetAvailableSlotsAsync(providerId, date, parsedServiceDuration);
+                return PartialView("_AvailableSlotsPartial", slots);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        // Action method to book a slot
+        [HttpPost]
+        public async Task<IActionResult> BookSlot(int slotId)
+        {
+            var slot = await _providerService.BookSlotAsync(slotId);
+
+            if (slot != null)
+            {
+                return RedirectToAction("BookingConfirmation");
+            }
+
+            return RedirectToAction("Error");
+        }
     }
 }

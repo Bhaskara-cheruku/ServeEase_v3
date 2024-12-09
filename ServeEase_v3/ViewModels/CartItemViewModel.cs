@@ -9,5 +9,6 @@
         public int Quantity { get; set; }
         public decimal TotalPrice => Price * Quantity;
         public DateTime ServiceDate { get; set; }
+        public int SlotId {  get; set; }
     }
 }

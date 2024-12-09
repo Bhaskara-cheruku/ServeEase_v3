@@ -23,8 +23,6 @@
     //    public IEnumerable<Review>? Reviews { get; set; }
     //}
 
-
-
     public class ServiceViewModel
     {
         public int ServiceId { get; set; }

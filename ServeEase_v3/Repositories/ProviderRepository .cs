@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Caching.Memory;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using ServeEase_v3.Models;
 
 namespace ServeEase_v3.Repositories
 {
@@ -224,5 +226,45 @@ namespace ServeEase_v3.Repositories
         //    _context.SaveChanges();
         //    return true;
         //}
+        public async Task<List<Slot>> GetSlotsByProviderIdAsync(int providerId, DateTime date)
+        {
+            // Fetch slots for the specific provider and date
+            return await _context.ServiceSlots.
+                Include(s => s.Availability)
+                .Where(s => s.Availability.ProviderId == providerId && s.StartTime == date.TimeOfDay)
+                .ToListAsync();
+        }
+
+        public async Task AddSlotsAsync(List<Slot> slots)
+        {
+            await _context.ServiceSlots.AddRangeAsync(slots);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task UpdateSlotsAsync(List<Slot> slot)
+        {
+            _context.ServiceSlots.UpdateRange(slot);
+            await _context.SaveChangesAsync();
+        }
+        public async Task UpdateSlotAsync(Slot slot)
+        {
+            _context.ServiceSlots.Update(slot);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<Slot> GetSlotByIdAsync(int slotId)
+        {
+            return await _context.ServiceSlots.FirstOrDefaultAsync(s => s.Id == slotId);
+        }
+
+        public async Task SaveAsync()
+        {
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<List<Slot>> GetSlotByAvailability(int availabilityId)
+        {
+            return await _context.ServiceSlots.Where(s => s.AvailabilityId == availabilityId && !s.IsBooked).ToListAsync();
+        }
     }
 }

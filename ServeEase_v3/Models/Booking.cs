@@ -4,6 +4,7 @@
     {
         public int Id { get; set; }
         public int ServiceId { get; set; }
+        public int SlotId {  get; set; }
         public Service Service { get; set; }
         public DateTime BookingDate { get; set; }
         public string UserId { get; set; } // Assuming UserId is a string

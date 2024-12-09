@@ -203,6 +203,9 @@ namespace ServeEase_v3.Data.Migrations
                     b.Property<int>("ServiceId")
                         .HasColumnType("int");
 
+                    b.Property<int>("SlotId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -268,6 +271,9 @@ namespace ServeEase_v3.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SlotId")
                         .HasColumnType("int");
 
                     b.Property<string>("UserId")
@@ -398,29 +404,29 @@ namespace ServeEase_v3.Data.Migrations
 
             modelBuilder.Entity("ServeEase_v3.Models.Slot", b =>
                 {
-                    b.Property<int>("SlotId")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SlotId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("AvailabilityId")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("EndTime")
-                        .HasColumnType("datetime2");
+                    b.Property<TimeSpan>("EndTime")
+                        .HasColumnType("time");
 
                     b.Property<bool>("IsBooked")
                         .HasColumnType("bit");
 
-                    b.Property<DateTime>("StartTime")
-                        .HasColumnType("datetime2");
+                    b.Property<TimeSpan>("StartTime")
+                        .HasColumnType("time");
 
-                    b.HasKey("SlotId");
+                    b.HasKey("Id");
 
                     b.HasIndex("AvailabilityId");
 
-                    b.ToTable("Slot");
+                    b.ToTable("ServiceSlots");
                 });
 
             modelBuilder.Entity("ServeEase_v3.Models.User", b =>
