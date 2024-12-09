@@ -13,5 +13,6 @@
         public bool IsCanceled { get; set; } = false;
         public string CancellationReason { get; set; }
         public DateTime? CanceledAt { get; set; }
+        public UserAddress BookingAddress { get; set; }
     }
 }

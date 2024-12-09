@@ -1,4 +1,4 @@
-﻿@model RescheduleViewModel
+﻿@* @model RescheduleViewModel
 
 <div class="modal-header">
     <h5 class="modal-title">Reschedule Booking: @Model.ServiceName</h5>
@@ -20,6 +20,48 @@
                 }
             </select>
         </div>
+        
+        <button type="submit" class="btn btn-warning mt-2">Confirm Reschedule</button>
+    </form>
+</div>
+
+ *@
+
+
+@model RescheduleViewModel
+
+<div class="modal-header">
+    <h5 class="modal-title">Reschedule Booking: @Model.ServiceName</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+<div class="modal-body">
+    <form asp-action="RescheduleBooking" method="post">
+        <input type="hidden" name="BookingId" value="@Model.BookingId" />
+        <input type="hidden" name="ServiceName" value="@Model.ServiceName" />
+
+        <div class="form-group">
+            <label for="newDate">Select New Date</label>
+            <select name="SelectedDate" class="form-control" required>
+                @foreach (var availableDate in Model.AvailableDates)
+                {
+                    <option value="@availableDate.ToString("yyyy-MM-dd")">
+                        @availableDate.ToString("yyyy-MM-dd")
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="form-group mt-3">
+            <label for="newSlot">Select New Slot</label>
+            <select name="SelectedSlotId" class="form-control" required>
+                @foreach (var slot in Model.AvailableSlots)
+                {
+                    <option value="@slot.Id">@slot.StartTime - @slot.EndTime</option>
+                }
+            </select>
+        </div>
+
         <button type="submit" class="btn btn-warning mt-2">Confirm Reschedule</button>
     </form>
 </div>

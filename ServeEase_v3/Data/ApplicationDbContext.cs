@@ -20,6 +20,9 @@ namespace ServeEase_v3.Data
         public DbSet<Cart> Carts { get; set; }
         public DbSet<Review> reviews { get; set; }
         public DbSet<Slot> ServiceSlots {  get; set; }
+
+        public DbSet<UserAddress> UserAddresses {  get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -36,6 +39,12 @@ namespace ServeEase_v3.Data
                 .WithMany(u => u.Bookings)
                 .HasForeignKey(b => b.UserId)
             .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Booking>()
+            .HasOne(b => b.BookingAddress)
+            .WithMany()
+            .HasForeignKey("BookingAddressId")
+            .OnDelete(DeleteBehavior.NoAction);
         }
 
     }

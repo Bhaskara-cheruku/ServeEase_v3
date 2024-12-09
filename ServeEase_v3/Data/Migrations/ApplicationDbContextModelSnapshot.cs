@@ -187,6 +187,9 @@ namespace ServeEase_v3.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("BookingAddressId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("BookingDate")
                         .HasColumnType("datetime2");
 
@@ -214,6 +217,8 @@ namespace ServeEase_v3.Data.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BookingAddressId");
 
                     b.HasIndex("ServiceId");
 
@@ -533,6 +538,48 @@ namespace ServeEase_v3.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("ServeEase_v3.Models.UserAddress", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AddressLine1")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AddressLine2")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PostalCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserAddresses");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -597,6 +644,12 @@ namespace ServeEase_v3.Data.Migrations
 
             modelBuilder.Entity("ServeEase_v3.Models.Booking", b =>
                 {
+                    b.HasOne("ServeEase_v3.Models.UserAddress", "BookingAddress")
+                        .WithMany()
+                        .HasForeignKey("BookingAddressId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
                     b.HasOne("ServeEase_v3.Models.Service", "Service")
                         .WithMany("Bookings")
                         .HasForeignKey("ServiceId")
@@ -608,6 +661,8 @@ namespace ServeEase_v3.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("BookingAddress");
 
                     b.Navigation("Service");
 
@@ -669,6 +724,17 @@ namespace ServeEase_v3.Data.Migrations
                     b.Navigation("Availability");
                 });
 
+            modelBuilder.Entity("ServeEase_v3.Models.UserAddress", b =>
+                {
+                    b.HasOne("ServeEase_v3.Models.User", "User")
+                        .WithMany("Addresses")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("ServeEase_v3.Models.Availability", b =>
                 {
                     b.Navigation("Slots");
@@ -692,6 +758,8 @@ namespace ServeEase_v3.Data.Migrations
 
             modelBuilder.Entity("ServeEase_v3.Models.User", b =>
                 {
+                    b.Navigation("Addresses");
+
                     b.Navigation("Bookings");
                 });
 #pragma warning restore 612, 618

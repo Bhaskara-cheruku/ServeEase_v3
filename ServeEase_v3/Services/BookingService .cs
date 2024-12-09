@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Caching.Memory;
 using ServeEase_v3.Models;
+using ServeEase_v3.Services.Interfaces;
 
 namespace ServeEase_v3.Services
 {
@@ -94,7 +95,7 @@ namespace ServeEase_v3.Services
             booking.CancellationReason = cancellationReason;
             booking.CanceledAt = DateTime.Now;
             booking.Status = BookingStatus.Cancelled;
-            slot.IsBooked = false;
+            slot.IsBooked=false;
             await _providerRepository.UpdateSlotAsync(slot);
             await _serviceRepository.UpdateBookingAsync(booking);
             return true;
@@ -111,12 +112,13 @@ namespace ServeEase_v3.Services
             }
 
             var availableDates = await _serviceRepository.GetAvailableDatesAsync(booking.Service.ProviderId);
-
+            List<Slot> availableSlots = await _serviceRepository.GetAvailableSlotsAsync(booking.ServiceId,booking.BookingDate);
             return new RescheduleViewModel
             {
                 BookingId = booking.Id,
                 ServiceName = booking.Service.ServiceName,
-                AvailableDates = availableDates
+                AvailableDates = availableDates,
+                AvailableSlots=availableSlots
             };
         }
 
@@ -127,11 +129,12 @@ namespace ServeEase_v3.Services
             if (booking != null)
             {
                 booking.BookingDate = model.SelectedDate ?? booking.BookingDate;
+                booking.SlotId = model.SelectedSlotId;
                 await _serviceRepository.UpdateBookingAsync(booking);
-                return true; // Booking successfully rescheduled
+                return true;
             }
 
-            return false; // Booking not found
+            return false; 
         }
     }
 }

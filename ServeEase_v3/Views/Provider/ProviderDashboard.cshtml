@@ -53,12 +53,10 @@
                         <div class="col-md-6 col-lg-4 mb-4">
                             <div class="card shadow-sm border-0 rounded">
                                 <div class="card-body text-center">
-                                    <img src="@Url.Action("GetServiceImage", "Provider", new { serviceName = service.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
+                                        <img src="@Url.Action("GetServiceImage", "Home", new { serviceName = service.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
                                     <h5 class="card-title text-dark font-weight-bold">@service.ServiceName</h5>
                                     <p class="card-text text-muted">Price: @service.Price.ToString("C")</p>
-                                    @* <div class="d-flex justify-content-center">
-                                        <a href="@Url.Action("ServiceDetails", "Provider", new { id = service.ServiceId })" class="btn btn-primary btn-sm">View Details</a>
-                                    </div> *@
+                                    
                                         <a href="@Url.Action("ViewDetails", "Provider", new { id = service.ServiceId})" class="btn btn-primary btn-sm">
                                             View Details
                                         </a>
@@ -68,12 +66,6 @@
                     }
                 </div>
                 </div>
-@* 
-                <div class="text-center mt-3">
-                    <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addServiceModal">
-                        Add More Services
-                    </button>
-                </div> *@
 
             </div>
         </div>

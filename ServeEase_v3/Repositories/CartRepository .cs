@@ -1,4 +1,6 @@
-﻿namespace ServeEase_v3.Repositories
+﻿using ServeEase_v3.Models;
+
+namespace ServeEase_v3.Repositories
 {
     public class CartRepository : ICartRepository
     {
@@ -15,6 +17,8 @@
         }
         public async Task<List<CartItemViewModel>> GetCartItemsAsync(string userId)
         {
+            
+
             var cartItems = await _context.Carts
                 .Where(c => c.UserId == userId)
                 .Join(
@@ -28,11 +32,18 @@
                         ServiceName = service.ServiceName,
                         Price = service.Price,
                         Quantity = cart.Quantity,
-                        SlotId =cart.SlotId
+                        SlotId =cart.SlotId,
+                       
                     })
                 .ToListAsync();
 
             return cartItems;
+        }
+        public async Task<List<UserAddress>> GetUserAddressAsync(string UserId)
+        {
+            User user = _context.Users.Include(u => u.Addresses)
+                             .FirstOrDefault(u => u.Id == UserId);
+            return user.Addresses.ToList();
         }
 
         public async Task AddCartItemAsync(Cart cartItem)

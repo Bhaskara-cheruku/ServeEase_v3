@@ -33,5 +33,6 @@
         [Required(ErrorMessage = "Email is required.")]
         [EmailAddress(ErrorMessage = "Invalid email address.")]
         public override string Email { get; set; }
+        public virtual ICollection<UserAddress> Addresses { get; set; }
     }
 }

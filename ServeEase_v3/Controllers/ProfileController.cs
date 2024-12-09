@@ -1,4 +1,7 @@
-﻿namespace ServeEase_v3.Controllers
+﻿using Microsoft.EntityFrameworkCore.Metadata.Conventions;
+using Microsoft.Extensions.Caching.Memory;
+
+namespace ServeEase_v3.Controllers
 {
     public class ProfileController : BaseController
     {
@@ -8,7 +11,8 @@
         private readonly ICartService _cartService;
         private readonly IReviewService _reviewService;
         private readonly IProviderService _providerService;
-        public ProfileController(IBookingService bookingService, IReviewService reviewService, ICartService cartService, UserProfileService profileService, ApplicationDbContext context, CategoryService categoryService, IProviderService providerService) : base(categoryService)
+        private readonly IMemoryCache _cache;
+        public ProfileController(IBookingService bookingService, IReviewService reviewService, ICartService cartService, UserProfileService profileService, ApplicationDbContext context, CategoryService categoryService, IProviderService providerService,IMemoryCache cache) : base(categoryService)
         {
             _profileService = profileService;
             _context = context;
@@ -16,6 +20,7 @@
             _cartService = cartService;
             _reviewService = reviewService;
             _providerService = providerService;
+            _cache = cache;
         }
         public async Task<IActionResult> Index()
         {
@@ -30,7 +35,7 @@
         [HttpGet("Profile/GetProfilePicture/{userId}")]
         public async Task<IActionResult> GetProfilePicture(string userId)
         {
-            var user = await _profileService.GetUserByIdAsync(userId);
+            var user = await _profileService.GetUserAsync(User);
             if (user?.Photo != null)
             {
                 return File(user.Photo, "image/jpeg");
@@ -48,49 +53,84 @@
 
             return PartialView("_EditFormPartial", user);
         }
+        //[HttpPost]
+        //public async Task<IActionResult> Edit(User model)
+        //{
+        //    ModelState.Remove("Addresses");
+        //    if (!ModelState.IsValid)
+        //    {
+        //        return Ok(ModelState);
+        //    }
+        //    User user = await _profileService.GetUserAsync(User);
+        //    if (model.Photo == null)
+        //    {
+        //        model.Photo = user.Photo;
+        //    }
+        //    if (!ModelState.IsValid)
+        //    {
+        //        return Ok(ModelState);
+        //    }
+
+        //    if (user == null)
+        //    {
+        //        return NotFound();
+        //    }
+
+        //    var result = await _profileService.UpdateUserAsync(user, model);
+        //    model =await _profileService.GetUserByIdAsync(model.Id);
+        //    if (!result)
+        //    {
+        //        return View("Index", model);
+        //    }
+
+        //    return RedirectToAction("Index");
+        //}
         [HttpPost]
         public async Task<IActionResult> Edit(User model)
         {
-            if (!ModelState.IsValid)
-            {
-                return View(model);
-            }
-            var user = await _profileService.GetUserAsync(User);
-            if (model.Photo == null)
-            {
-                model.Photo = user.Photo;
-            }
+            ModelState.Remove("Addresses");
             if (!ModelState.IsValid)
             {
                 return Ok(ModelState);
             }
 
+            User user = await _profileService.GetUserAsync(User);
+
             if (user == null)
             {
                 return NotFound();
             }
-            
+
+            if (model.Photo == null)
+            {
+                model.Photo = user.Photo;
+            }
+
             var result = await _profileService.UpdateUserAsync(user, model);
 
-            if (!result.Succeeded)
+            if (!result)
             {
-                foreach (var error in result.Errors)
-                {
-                    ModelState.AddModelError(string.Empty, error.Description);
-                }
-
+                ModelState.AddModelError(string.Empty, "Unable to update user due to concurrency issues.");
                 return View("Index", model);
             }
 
-            return Redirect("Index");
+            return RedirectToAction("Index");
         }
+
         public async Task<IActionResult> SearchServices(string category, string query)
         {
             ViewBag.Categories = await _bookingService.GetCategoriesAsync();
 
-            var services = await _bookingService.GetServicesAsync(category, query);
+            List<Service> services = await _bookingService.GetServicesAsync(category, query);
 
             return View(services);
+        }
+        public async Task<IActionResult> BookAgain(int ServiceId)
+        {
+            Service service = await _profileService.GetServiceWithProviderAsync(ServiceId);
+            List<Service> services = new List<Service> { service };
+            return View("SearchServices",services);
+
         }
         public async Task<IActionResult> LoadServiceDetailsPartial(int id)
         {
@@ -156,17 +196,100 @@
         
         public async Task<IActionResult> Cart()
             {
-                var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                var cartItems = await _cartService.GetCartItemsAsync(userId);
+            string userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            List<CartItemViewModel> cartItems = await _cartService.GetCartItemsAsync(userId);
+            List<UserAddress> address = await _cartService.GetAddressAsync(userId);
             if (userId == null)
                 {
-                    return RedirectToAction("Login", "Account"); // Redirect to login if user is not authenticated
+                    return RedirectToAction("Login", "Account"); 
                 }
+            CartViewModel model = new CartViewModel
+            {
+                CartItems = cartItems,
+                Addresses = address
 
-                return View(cartItems);
+            };
+                return View(model);
             }
+
+
+
         [HttpPost]
-        public async Task<IActionResult> Checkout()
+        public async Task<IActionResult> AddAddress(UserAddress address,string ReturnPage)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId);
+            _cache.Remove($"User_{user.Id}");
+            if (user != null)
+            {
+                address.UserId = user.Id;
+                _context.UserAddresses.Add(address);
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Address added successfully!";
+                if (ReturnPage == "Cart")
+                {
+                    
+                    return RedirectToAction("Cart"); 
+                }
+                else
+                {
+                    return RedirectToAction("Index");
+                }
+            }
+            TempData["ErrorMessage"] = "Error adding address.";
+
+            if (ReturnPage == "Cart")
+            {
+
+                return RedirectToAction("Cart");  
+            }
+            else
+            {
+                return RedirectToAction("Index");
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditAddress(int id)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var address = await _context.UserAddresses
+                .FirstOrDefaultAsync(a => a.Id == id && a.UserId == userId);
+
+            if (address == null)
+            {
+                return NotFound();
+            }
+
+            return View(address);  
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditAddress(UserAddress address)
+        {
+            var existingAddress = await _context.UserAddresses
+                .FirstOrDefaultAsync(a => a.Id == address.Id && a.UserId == User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            if (existingAddress != null)
+            {
+                existingAddress.AddressLine1 = address.AddressLine1;
+                existingAddress.AddressLine2 = address.AddressLine2;
+                existingAddress.City = address.City;
+                existingAddress.State = address.State;
+                existingAddress.PostalCode = address.PostalCode;
+                existingAddress.IsPrimary = address.IsPrimary;
+
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Address updated successfully!";
+            }
+
+            return RedirectToAction("Profile");
+        }
+
+
+        [HttpPost]
+        public async Task<IActionResult> Checkout(int AddressId)
         {
             
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -177,17 +300,22 @@
             }
 
             var cartItems = await _cartService.GetCartItemsAsync(userId);
-
+            PaymentViewModel model = new PaymentViewModel
+            {
+                cartItems = cartItems,
+                AddressId = AddressId
+            };
+           
             if (cartItems == null || !cartItems.Any())
             {
                 return RedirectToAction("Cart");
             }
-
-            return View(cartItems);
+            //ViewData["AddressId"] = AddressId;
+            return View(model);
         }
 
         [HttpPost]
-        public async Task<IActionResult> ProcessPayment([FromBody]List<CartItemViewModel> CartItems)
+        public async Task<IActionResult> ProcessPayment([FromBody]PaymentViewModel model)
         {
            
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -198,13 +326,13 @@
                 return RedirectToAction("Login", "Account");
             }
 
-            var paymentSuccessful = await _cartService.ProcessPaymentAsync(userId);
+            var paymentSuccessful = await _cartService.ProcessPaymentAsync(userId,model.AddressId);
 
             if (!paymentSuccessful)
             {
                 return RedirectToAction("Cart");
             }
-            foreach (var cartItem in CartItems) 
+            foreach (var cartItem in model.cartItems) 
             {
                 await BookSlot(cartItem.SlotId);
             }
@@ -305,47 +433,12 @@
             return Ok();
         }
 
-        //[HttpGet]
-        //public async Task<IActionResult> ViewAvailableSlots(int providerId, DateTime date, string serviceDuration)
-        //{
-        //    if (!TimeSpan.TryParse(serviceDuration, out TimeSpan parsedServiceDuration))
-        //    {
-        //        return BadRequest("Invalid service duration.");
-        //    }
-
-        //    try
-        //    {
-        //        var slots = await _providerService.GetAvailableSlotsAsync(providerId, date, parsedServiceDuration);
-        //        return PartialView("_AvailableSlotsPartial", slots);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return BadRequest(ex.Message);
-        //    }
-        //}
-
-
-
-        //[HttpGet]
-        //public IActionResult GetAvailableSlots(DateTime date)
-        //{
-        //    // Replace with actual logic to get slots from the database
-        //    var slots = _context.ServiceSlots
-        //                        .Where(s => s.Date == date && s.IsAvailable)
-        //                        .Select(s => s.Time)
-        //                        .ToList();
-
-        //    return Json(slots);
-        //}
-
-
+        
         [HttpGet]
-        public async Task<IActionResult> ViewAvailableSlots(int providerId, DateTime date, string serviceDuration)
+        public async Task<IActionResult> ViewAvailableSlots(int providerId, DateTime date, decimal serviceDuration)
         {
-            if (!TimeSpan.TryParse(serviceDuration, out TimeSpan parsedServiceDuration))
-            {
-                return BadRequest("Invalid service duration.");
-            }
+            // Convert the decimal serviceDuration to TimeSpan
+            TimeSpan parsedServiceDuration = TimeSpan.FromHours((double)serviceDuration);
 
             try
             {
@@ -357,6 +450,8 @@
                 return BadRequest(ex.Message);
             }
         }
+
+
 
         // Action method to book a slot
         [HttpPost]

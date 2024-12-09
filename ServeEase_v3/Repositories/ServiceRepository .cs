@@ -1,6 +1,8 @@
 ﻿
+
 using Microsoft.Extensions.Caching.Memory;
 using ServeEase_v3.Models;
+using ServeEase_v3.Repositories.Interfaces;
 
 namespace ServeEase_v3.Repositories
 {
@@ -8,10 +10,14 @@ namespace ServeEase_v3.Repositories
     {
         private readonly ApplicationDbContext _context;
         private readonly IMemoryCache _cache;
-        public ServiceRepository(ApplicationDbContext context,IMemoryCache cache)
+        private readonly IProviderRepository _providerRepository;
+        private readonly UserManager<User> _userManager;
+        public ServiceRepository(ApplicationDbContext context,IMemoryCache cache, IProviderRepository providerRepository, UserManager<User> userManager)
         {
             _context = context;
             _cache = cache;
+            _providerRepository = providerRepository;
+            _userManager = userManager;
         }
 
         public async Task<List<string>> GetDistinctCategoriesAsync()
@@ -125,5 +131,39 @@ namespace ServeEase_v3.Repositories
             _context.reviews.Add(review);
             _context.SaveChanges();
         }
-    }
+
+
+        public async Task<User> GetUserAsync(String UserId)
+        {
+            return await _context.Users.Include(u => u.Addresses).Where(u => u.Id == UserId).FirstOrDefaultAsync();
+}
+        public async Task<UserAddress> GetAddressAsync(int AddresId)
+        {
+            return await _context.UserAddresses.Where(u => u.Id == AddresId).FirstOrDefaultAsync();
+        }
+
+        public async Task<List<Slot>> GetAvailableSlotsAsync(int serviceId,DateTime ServiceDate)
+        {
+            Service service = await _context.Services.Where(s => s.Id == serviceId).FirstOrDefaultAsync();
+            Provider provider = await _context.Providers.Where(p => p.Id == service.ProviderId).FirstOrDefaultAsync();
+            Availability availability = await _context.Availabilities.Where(a => a.AvailableDate == ServiceDate && a.ProviderId==provider.Id).FirstOrDefaultAsync();
+            List<Slot> existedslots = await _providerRepository.GetSlotByAvailability(availability.Id);
+
+            if (existedslots.Any())
+            {
+                return existedslots;
+            }
+            else
+            {
+                return new List<Slot>();
+            }
+        }
+        public async Task UpdateUserAsync(User user)
+        {
+            var result = await _userManager.UpdateAsync(user);
+            //await _context.SaveChangesAsync();
+           
+            
+        }
+    }   
 }

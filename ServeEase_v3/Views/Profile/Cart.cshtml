@@ -1,4 +1,4 @@
-﻿@model List<CartItemViewModel>
+﻿@* @model CartViewModel
 
     @if(Model != null){
 <table class="table">
@@ -8,17 +8,17 @@
             <th>Price</th>
             <th>Quantity</th>
             <th>Total Price</th>
-            <th>Actions</th> <!-- Added a column for actions -->
+            <th>Actions</th> 
         </tr>
     </thead>
     <tbody>
-        @foreach (var item in Model)
+        @foreach (var item in Model.CartItems)
         {
             <tr>
                 <td>@item.ServiceName</td>
                 <td>@item.Price</td>
                 <td>@item.Quantity</td>
-                <td>@(item.Price * item.Quantity)</td> <!-- Total Price -->
+                <td>@(item.Price * item.Quantity)</td> 
                 <td>
                     <form method="post" asp-action="RemoveFromCart" asp-controller="Profile">
                         <input type="hidden" name="serviceId" value="@item.ServiceId" />
@@ -27,16 +27,70 @@
                 </td>
             </tr>
         }
+            <!-- Address selection form -->
+          
     </tbody>
+        
 </table>
 
-@* <div class="d-flex justify-content-between mt-4">
-    <h5>Total Amount: @Model.Sum(item => item.Price * item.Quantity)</h5>
-    <a asp-action="Checkout" asp-controller="Profile" asp-route-id="@Model" class="btn btn-primary">Checkout</a>
+    <div class="form-group">
+        <label for="addressSelect">Select Address</label>
+        <select id="addressSelect" name="addressId" class="form-control" required style="max-width:300px;">
+            <option value="">Select Address</option>
+            @foreach (var address in Model.Addresses)
+            {
+                <option value="@address.Id">@address.AddressLine1, @address.City</option>
+            }
+        </select>
+    </div>
 
-    </div> *@
+    <div class="form-group">
+        <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#addAddressModal">
+            Add New Address
+        </button>
+    </div>
+    <div class="modal fade" id="addAddressModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Address</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form method="post" asp-action="AddAddress" asp-controller="Profile" asp-route-ReturnPage="Cart">
+                        <div class="form-group">
+                            <label for="addressLine1">Address Line 1</label>
+                            <input type="text" class="form-control" id="addressLine1" name="AddressLine1" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="addressLine2">Address Line 2</label>
+                            <input type="text" class="form-control" id="addressLine2" name="AddressLine2" />
+                        </div>
+                        <div class="form-group">
+                            <label for="city">City</label>
+                            <input type="text" class="form-control" id="city" name="City" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="state">State</label>
+                            <input type="text" class="form-control" id="state" name="State" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="postalCode">Postal Code</label>
+                            <input type="text" class="form-control" id="postalCode" name="PostalCode" required />
+                        </div>
+                        <div class="form-group form-check">
+                            <input type="checkbox" class="form-check-input" id="isPrimary" name="IsPrimary" />
+                            <label class="form-check-label" for="isPrimary">Set as Primary Address</label>
+                        </div>
+                        <button type="submit" class="btn btn-success">Save Address</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <form method="post" asp-action="Checkout" asp-controller="Profile" >
-        <button type="submit" class="btn btn-primary">Checkout</button>
+        <button type="submit" class="btn btn-primary" style="max-width:150px;">Checkout</button>
     </form>
     
 
@@ -44,4 +98,112 @@
 else
 {
     <p> Your Cart is empty.....</p>
+} *@
+
+
+
+
+
+
+
+
+
+
+@if (Model != null)
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Service Name</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Total Price</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.CartItems)
+            {
+                <tr>
+                    <td>@item.ServiceName</td>
+                    <td>@item.Price</td>
+                    <td>@item.Quantity</td>
+                    <td>@(item.Price * item.Quantity)</td>
+                    <td>
+                        <form method="post" asp-action="RemoveFromCart" asp-controller="Profile">
+                            <input type="hidden" name="serviceId" value="@item.ServiceId" />
+                            <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <!-- Checkout Form Including Address Selection -->
+    <form method="post" asp-action="Checkout" asp-controller="Profile">
+        <div class="form-group">
+            <label for="addressSelect">Select Address</label>
+            <select id="addressSelect" name="addressId" class="form-control" required style="max-width:300px;">
+                <option value="">Select Address</option>
+                @foreach (var address in Model.Addresses)
+                {
+                    <option value="@address.Id">@address.AddressLine1, @address.City</option>
+                }
+            </select>
+        </div>
+
+        <div class="form-group">
+            <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#addAddressModal">
+                Add New Address
+            </button>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="max-width:150px;">Checkout</button>
+    </form>
+
+    <!-- Modal for Adding a New Address -->
+    <div class="modal fade" id="addAddressModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Address</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form method="post" asp-action="AddAddress" asp-controller="Profile" asp-route-ReturnPage="Cart">
+                        <div class="form-group">
+                            <label for="addressLine1">Address Line 1</label>
+                            <input type="text" class="form-control" id="addressLine1" name="AddressLine1" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="addressLine2">Address Line 2</label>
+                            <input type="text" class="form-control" id="addressLine2" name="AddressLine2" />
+                        </div>
+                        <div class="form-group">
+                            <label for="city">City</label>
+                            <input type="text" class="form-control" id="city" name="City" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="state">State</label>
+                            <input type="text" class="form-control" id="state" name="State" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="postalCode">Postal Code</label>
+                            <input type="text" class="form-control" id="postalCode" name="PostalCode" required />
+                        </div>
+                        <div class="form-group form-check">
+                            <input type="checkbox" class="form-check-input" id="isPrimary" name="IsPrimary" />
+                            <label class="form-check-label" for="isPrimary">Set as Primary Address</label>
+                        </div>
+                        <button type="submit" class="btn btn-success">Save Address</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <p>Your Cart is empty.....</p>
 }

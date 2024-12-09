@@ -7,6 +7,8 @@
             Task<User> GetUserAsync(ClaimsPrincipal principal);
             Task<User> GetUserByIdAsync(string userId);
             Task<IdentityResult> UpdateUserAsync(User user, User updatedUser);
+            Task<Service> GetServiceWithProviderAsync(int id);
+            Task<UserAddress> GetAddressAsync(int AddressId);
         }
     }
 }

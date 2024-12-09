@@ -11,5 +11,6 @@
         Task ClearCartAsync(string userId);
         Task<List<Cart>> GetCartItemsByUserIdAsync(string userId);
         Task AddBookingAsync(Booking booking);
+        Task<List<UserAddress>> GetUserAddressAsync(string UserId);
     }
 }

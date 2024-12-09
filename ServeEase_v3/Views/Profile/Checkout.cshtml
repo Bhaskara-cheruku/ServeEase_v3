@@ -31,8 +31,10 @@
  *@
 
 
-@model List<CartItemViewModel>
-
+@model PaymentViewModel
+@{
+    List<CartItemViewModel> cartItems = Model.cartItems;
+}
 <h3>Checkout</h3>
 <table class="table">
     <thead>
@@ -44,7 +46,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var item in Model)
+        @foreach (CartItemViewModel item in cartItems)
         {
             <tr>
                 <td>@item.ServiceName</td>
@@ -56,7 +58,7 @@
     </tbody>
 </table>
 
-<h5>Total Amount: @Model.Sum(item => item.Price * item.Quantity)</h5>
+<h5>Total Amount: @Model.cartItems.Sum(item => item.Price * item.Quantity)</h5>
 
 <button type="button" class="btn btn-success" onclick="processPayment()">Proceed to Payment</button>
 
@@ -70,7 +72,7 @@
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'RequestVerificationToken': '@Html.AntiForgeryToken()' // If CSRF protection is enabled
+                'RequestVerificationToken': '@Html.AntiForgeryToken()'
             },
             body: JSON.stringify(cartItems)
         })

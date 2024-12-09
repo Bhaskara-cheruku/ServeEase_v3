@@ -7,12 +7,13 @@ namespace ServeEase_v3.Controllers
         private readonly ILogger<HomeController> _logger;
         private readonly ApplicationDbContext _context;
         private readonly UserManager<User> _userManager;
-
-        public HomeController(ILogger<HomeController> logger,ApplicationDbContext context, CategoryService categoryService, UserManager<User> UserManager) : base(categoryService)
+        private readonly IProviderService _providerService;
+        public HomeController(ILogger<HomeController> logger,ApplicationDbContext context, CategoryService categoryService, UserManager<User> UserManager, IProviderService providerService) : base(categoryService)
         {
             _logger = logger;
             _context = context;
             _userManager = UserManager;
+            _providerService = providerService;
         }
 
         public IActionResult Index()
@@ -73,6 +74,19 @@ namespace ServeEase_v3.Controllers
         public IActionResult TermsAndConditions()
         {
             return View();
+        }
+
+        [HttpGet("GetServiceImage")]
+        public async Task<IActionResult> GetServiceImage(string serviceName)
+        {
+            Console.WriteLine("ServiceName: " + serviceName);
+            var image = await _providerService.GetServiceImageAsync(serviceName);
+            if (image != null)
+            {
+                return File(image, "image/jpeg");
+            }
+
+            return NotFound();
         }
     }
 }

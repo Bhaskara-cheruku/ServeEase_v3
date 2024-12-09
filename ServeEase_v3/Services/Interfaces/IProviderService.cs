@@ -13,7 +13,6 @@
 
         Task<ServiceViewModel> GetServiceByIdAsync(int ProviderId,int ServiceId);
 
-
         List<Availability> GetExistingAvailabilities(int providerId);
         Task ManageAvailabilityAsync(ProviderAvailabilityViewModel model, string availableDates);
         Task DeleteAvailabilityAsync(int id);

@@ -1,10 +1,16 @@
+using Microsoft.Extensions.Options;
 using ServeEase_v3.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
+
     options.UseSqlServer(connectionString),
     ServiceLifetime.Scoped);
+
+
+
+
 builder.Services.AddScoped<IServiceRepository, ServiceRepository>();
 builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<ICartRepository, CartRepository>();
@@ -20,6 +26,7 @@ builder.Services.AddScoped<IProviderService, ProviderService>();
 builder.Services.AddScoped<IAdminRepository, AdminRepository>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddMemoryCache();
+
 
 builder.Services.AddAuthentication()
 .AddGoogle(options =>

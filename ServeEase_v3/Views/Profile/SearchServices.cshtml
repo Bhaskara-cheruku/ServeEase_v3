@@ -120,7 +120,7 @@
                             <p><strong>Price:</strong> @service.Price.ToString("C")</p>
                         </div>
                             <div class="rounded float-right" style="margin-left:100px; margin-top:20px; margin-right:2px; height:fit-content; width:fit-content">
-                                <img src="@Url.Action("GetServiceImage", "Provider", new { serviceName = service.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
+                                <img src="@Url.Action("GetServiceImage", "Home", new { serviceName = service.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
                             </div>
                         </div>
                         <div class="text-center mt-4">
@@ -155,8 +155,6 @@
 </div>
 
 <!-- Modal for Service Details -->
-
-
 <script>
     function loadServiceDetails(serviceId) {
         $.get('@Url.Action("LoadServiceDetailsPartial", "Profile")', { id: serviceId }, function (data) {

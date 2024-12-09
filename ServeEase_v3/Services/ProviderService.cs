@@ -15,18 +15,17 @@ namespace ServeEase_v3.Services
 
         public async Task<int> RegisterProviderAsync(ProviderViewModel model)
         {
-            // Create a new provider instance and map the values from the model
             var provider = new Provider
             {
                 UserId = model.UserId,
                 BusinessName = model.BusinessName,
-                StartWorkingHour = model.StartWorkingHour,   // New field
+                StartWorkingHour = model.StartWorkingHour,   
                 EndWorkingHour = model.EndWorkingHour,
                 IsApproved = false
             };
-            // Add the provider to the repository (database)
+           
             await _providerRepository.AddProviderAsync(provider);
-            // Return the provider's Id after saving
+           
             return provider.Id;
         }
 
@@ -50,13 +49,12 @@ namespace ServeEase_v3.Services
             {
                 using (var memoryStream = new MemoryStream())
                 {
-                    // Copy the uploaded image to the memory stream
+                   
                     await model.Image.CopyToAsync(memoryStream);
-                    imageBytes = memoryStream.ToArray();  // Convert image to byte array
+                    imageBytes = memoryStream.ToArray(); 
                 }
             }
 
-            // Create a new service object and map properties from the view model
             var service = new Service
             {
                 ServiceName = model.ServiceName,
@@ -71,18 +69,7 @@ namespace ServeEase_v3.Services
                 ExperienceDetails = model.ExperienceDetails
             };
 
-            // Handle brands (assuming a many-to-many relationship)
-            // Loop through selected brand IDs and associate them with the service
-            //foreach (var brandId in model.SelectedBrands)
-            //{
-            //    var brand = await _brandRepository.GetBrandByIdAsync(brandId); // Retrieve brand from the repository
-            //    if (brand != null)
-            //    {
-            //        service.Brands.Add(brand);  // Add the brand to the service's Brands collection
-            //    }
-            //}
-
-            // Save the service to the database
+            
             await _providerRepository.AddServiceAsync(service);
         }
 
@@ -192,30 +179,24 @@ namespace ServeEase_v3.Services
 
         public async Task<(bool Success, string ErrorMessage)> UpdateServiceAsync(ServiceViewModel updatedService)
         {
-            // Fetch the provider from cache first
             var provider = await _providerRepository.GetProviderWithServicesAsync(updatedService.ProviderId);
             if (provider == null)
             {
                 return (false, "Provider not found.");
             }
-
-            // Find the service that needs to be updated from the cached provider's services
             var service = provider.Services.FirstOrDefault(s => s.Id == updatedService.ServiceId);
             if (service == null)
             {
                 return (false, "Service not found.");
             }
 
-            // Update service properties
             service.ServiceName = updatedService.ServiceName;
             service.Category = updatedService.Category;
             service.Description = updatedService.Description;
             service.Price = updatedService.Price;
 
-            // Update selected brands
             service.Brands = updatedService.SelectedBrands;
 
-            // Handle image upload if provided
             if (updatedService.Image != null)
             {
                 using var memoryStream = new MemoryStream();
@@ -223,13 +204,10 @@ namespace ServeEase_v3.Services
                 service.Image = memoryStream.ToArray();
             }
 
-            // Update service in the database
             await _providerRepository.UpdateServiceAsync(service);
 
-            // Invalidate cache for the provider (since services are updated)
             await _providerRepository.RemoveProviderFromCacheAsync(provider.Id);
 
-            // Optionally, refresh the cache to get the updated provider with services
             await _providerRepository.GetProviderWithServicesAsync(provider.Id);
 
             return (true, string.Empty);
@@ -285,55 +263,6 @@ namespace ServeEase_v3.Services
         }
 
 
-
-
-       
-
-        // Helper method to generate 1-hour slots
-        //private List<Slot> GenerateHourlySlots(TimeSpan startWorkingHour, TimeSpan endWorkingHour)
-        //{
-        //    var slots = new List<Slot>();
-        //    var currentTime = startWorkingHour;
-
-        //    while (currentTime.Add(TimeSpan.FromHours(1)) <= endWorkingHour)
-        //    {
-        //        slots.Add(new Slot
-        //        {
-        //            StartTime = currentTime,
-        //            EndTime = currentTime.Add(TimeSpan.FromHours(1))
-        //        });
-        //        currentTime = currentTime.Add(TimeSpan.FromHours(1));
-        //    }
-
-        //    return slots;
-        //}
-
-        //// Helper method to block overlapping slots
-        //private void BlockOverlappingSlots(List<Slot> slots, TimeSpan serviceDuration, Availability availability)
-        //{
-        //    foreach (var slot in slots)
-        //    {
-        //        foreach (var existingSlot in availability.Slots)
-        //        {
-        //            if (existingSlot.IsBooked && IsOverlap(slot, existingSlot, serviceDuration))
-        //            {
-        //                slot.IsBooked = true;
-        //            }
-        //        }
-        //    }
-        //}
-
-        //// Helper method to check if slots overlap
-        //private bool IsOverlap(Slot newSlot, Slot existingSlot, TimeSpan serviceDuration)
-        //{
-        //    var buffer = serviceDuration - TimeSpan.FromHours(1);
-        //    return newSlot.StartTime < existingSlot.EndTime.Add(buffer) &&
-        //           newSlot.EndTime > existingSlot.StartTime.Subtract(buffer);
-        //}
-
-
-
-
         public async Task DeleteAvailabilityAsync(int id)
         {
             await _providerRepository.DeleteAvailabilityAsync(id);
@@ -350,66 +279,6 @@ namespace ServeEase_v3.Services
         }
 
 
-
-
-
-
-
-
-        //public List<Slot> GenerateSlots(TimeSpan start, TimeSpan end, int durationInMinutes, DateTime date)
-        //{
-        //    var slots = new List<Slot>();
-        //    var currentStart = date.Date.Add(start);
-        //    var currentEnd = currentStart.AddMinutes(durationInMinutes);
-
-        //    while (currentEnd.TimeOfDay <= end)
-        //    {
-        //        slots.Add(new Slot
-        //        {
-        //            StartTime = currentStart.TimeOfDay,  // Convert DateTime to TimeSpan
-        //            EndTime = currentEnd.TimeOfDay,      // Convert DateTime to TimeSpan
-        //            IsBooked = false
-        //        });
-
-        //        currentStart = currentEnd;
-        //        currentEnd = currentStart.AddMinutes(durationInMinutes);
-        //    }
-
-        //    return slots;
-        //}
-
-
-
-
-        ////public void BlockSlots(List<Slot> slots, DateTime selectedSlotStartTime, double estimatedDurationInMinutes)
-        ////{
-        ////    var estimatedEndTime = selectedSlotStartTime.AddMinutes(estimatedDurationInMinutes);
-
-        ////    foreach (var slot in slots)
-        ////    {
-        ////        if (slot.StartTime < estimatedEndTime && slot.EndTime > selectedSlotStartTime)
-        ////        {
-        ////            slot.IsBooked = true;
-        ////        }
-        ////    }
-        ////}
-        //public void BlockSlots(List<Slot> slots, DateTime selectedSlotStartTime, double estimatedDurationInMinutes)
-        //{
-        //    var estimatedEndTime = selectedSlotStartTime.AddMinutes(estimatedDurationInMinutes);
-
-        //    foreach (var slot in slots)
-        //    {
-        //        // Combine the date of selectedSlotStartTime with slot.StartTime and slot.EndTime
-        //        var slotStartDateTime = selectedSlotStartTime.Date + slot.StartTime;
-        //        var slotEndDateTime = selectedSlotStartTime.Date + slot.EndTime;
-
-        //        if (slotStartDateTime < estimatedEndTime && slotEndDateTime > selectedSlotStartTime)
-        //        {
-        //            slot.IsBooked = true;
-        //        }
-        //    }
-        //}
-
         public async Task<List<Slot>> GetAvailableSlotsAsync(int providerId, DateTime date, TimeSpan serviceDuration)
         {
             var provider = await _providerRepository.GetProviderWithServicesAsync(providerId);
@@ -420,10 +289,8 @@ namespace ServeEase_v3.Services
             if (availability == null)
                 throw new Exception("No availability found for the selected date.");
 
-            // Generate 1-hour slots based on provider's working hours
             List<Slot> slots = await GenerateHourlySlotsAsync(provider.StartWorkingHour, provider.EndWorkingHour,availability,serviceDuration);
 
-            // Block overlapping slots based on existing bookings
             await BlockOverlappingSlotsAsync(slots, serviceDuration, providerId, date);
 
             return slots;
@@ -435,9 +302,13 @@ namespace ServeEase_v3.Services
 
             List<Slot> existedslots =await _providerRepository.GetSlotByAvailability(availability.Id);
             Provider provider = await _providerRepository.GetProviderWithServicesAsync(availability.ProviderId);
-
-            if (existedslots.Count != 0)
+            Console.WriteLine($"currentTime: {currentTime}");
+            Console.WriteLine($"ServiceDuration: {ServiceDuration}");
+            Console.WriteLine($"endWorkingHour: {endWorkingHour}");
+            Console.WriteLine($"currentTime + ServiceDuration: {currentTime + ServiceDuration}");
+            if (!existedslots.Any())
             {
+
                 while (currentTime + ServiceDuration <= endWorkingHour)
                 {
                     var slot = new Slot
@@ -453,9 +324,8 @@ namespace ServeEase_v3.Services
                     currentTime = currentTime + ServiceDuration;
                 }
 
-                // Save the generated slots to the database
                 await _providerRepository.AddSlotsAsync(slots);
-                await _providerRepository.SaveAsync(); // Persist the changes
+                await _providerRepository.SaveAsync();
 
                 return slots;
             }
@@ -465,8 +335,6 @@ namespace ServeEase_v3.Services
             }
         }
 
-
-        // Block overlapping slots based on existing booked slots
         public async Task BlockOverlappingSlotsAsync(List<Slot> slots, TimeSpan serviceDuration, int providerId, DateTime date)
         {
             var existingSlots = await _providerRepository.GetSlotsByProviderIdAsync(providerId, date);
@@ -482,13 +350,10 @@ namespace ServeEase_v3.Services
                 }
             }
 
-            // Save the updated status of slots only once
             await _providerRepository.UpdateSlotsAsync(slots);
             await _providerRepository.SaveAsync();
         }
 
-
-        // Helper method to check if two slots overlap
         private bool IsOverlap(Slot newSlot, Slot existingSlot, TimeSpan serviceDuration)
         {
             var buffer = serviceDuration - TimeSpan.FromHours(1);
@@ -496,7 +361,6 @@ namespace ServeEase_v3.Services
                    newSlot.EndTime > existingSlot.StartTime.Subtract(buffer);
         }
 
-        // Book a slot (mark it as booked)
         public async Task<Slot> BookSlotAsync(int slotId)
         {
             var slot = await _providerRepository.GetSlotByIdAsync(slotId);

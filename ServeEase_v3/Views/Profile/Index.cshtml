@@ -50,6 +50,78 @@
                 </div>
             </div>
 
+
+            <!-- Button to add new address -->
+            <div class="form-group">
+                <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#addAddressModal">
+                    Add New Address
+                </button>
+            </div>
+
+            <!-- Modal to Add New Address -->
+            <div class="modal fade" id="addAddressModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Add New Address</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <form method="post" asp-action="AddAddress" asp-controller="Profile" asp-route-ReturnPage="Index">
+                                <div class="form-group">
+                                    <label for="addressLine1">Address Line 1</label>
+                                    <input type="text" class="form-control" id="addressLine1" name="AddressLine1" required />
+                                </div>
+                                <div class="form-group">
+                                    <label for="addressLine2">Address Line 2</label>
+                                    <input type="text" class="form-control" id="addressLine2" name="AddressLine2" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="city">City</label>
+                                    <input type="text" class="form-control" id="city" name="City" required />
+                                </div>
+                                <div class="form-group">
+                                    <label for="state">State</label>
+                                    <input type="text" class="form-control" id="state" name="State" required />
+                                </div>
+                                <div class="form-group">
+                                    <label for="postalCode">Postal Code</label>
+                                    <input type="text" class="form-control" id="postalCode" name="PostalCode" required />
+                                </div>
+                                <div class="form-group form-check">
+                                    <input type="checkbox" class="form-check-input" id="isPrimary" name="IsPrimary" />
+                                    <label class="form-check-label" for="isPrimary">Set as Primary Address</label>
+                                </div>
+                                <button type="submit" class="btn btn-success">Save Address</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+
+            @foreach (var address in Model.Addresses)
+            {
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">@address.AddressLine1</h5>
+                        <p>@address.AddressLine2, @address.City, @address.State, @address.PostalCode</p>
+                        <p>@(address.IsPrimary ? "<strong>Primary Address</strong>" : "")</p>
+                        <div class="d-flex justify-content-end">
+                            <a href="@Url.Action("EditAddress", "Profile", new { id = address.Id })" class="btn btn-warning btn-sm me-2">Edit</a>
+                            <form method="post" asp-action="DeleteAddress" asp-route-id="@address.Id">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+
+
+
             <div class="mt-4">
                 <h2 class="h5 font-weight-semibold">My Email Address</h2>
                 <div class="d-flex align-items-center mt-3">

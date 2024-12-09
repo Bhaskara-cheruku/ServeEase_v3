@@ -4,11 +4,12 @@
     {
         private readonly ICartRepository _cartRepository;
         private readonly IBookingService _bookingService;
-      
-        public CartService(ICartRepository cartRepository, IBookingService bookingService)
+        private readonly UserProfileService _profileService;
+        public CartService(ICartRepository cartRepository, IBookingService bookingService, UserProfileService userProfileService)
         {
             _cartRepository = cartRepository;
             _bookingService = bookingService;
+            _profileService = userProfileService;
 
         }
 
@@ -46,6 +47,10 @@
         {
             return await _cartRepository.GetCartItemsAsync(userId);
         }
+        public async Task<List<UserAddress>> GetAddressAsync(string userId)
+        {
+            return await _cartRepository.GetUserAddressAsync(userId);
+        }
 
         public async Task RemoveFromCartAsync(string userId, int serviceId)
         {
@@ -72,7 +77,7 @@
         //    }).ToList();
         //}
 
-        public async Task<bool> ProcessPaymentAsync(string userId)
+        public async Task<bool> ProcessPaymentAsync(string userId, int AddressId)
         {
             if (string.IsNullOrEmpty(userId))
             {
@@ -85,7 +90,7 @@
             {
                 return false; // No items in the cart
             }
-
+            UserAddress selectedAddress = await _profileService.GetAddressAsync(AddressId);
             foreach (var cartItem in cartItems)
             {
                 var booking = new Booking
@@ -96,7 +101,8 @@
                     BookingDate = cartItem.ServiceDate,
                     Status = BookingStatus.confirmed,
                     CancellationReason = "Null",
-                    SlotId = cartItem.SlotId  
+                    SlotId = cartItem.SlotId ,
+                    BookingAddress = selectedAddress
                 };
 
                 await _cartRepository.AddBookingAsync(booking);

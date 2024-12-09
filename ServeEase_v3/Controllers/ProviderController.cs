@@ -163,16 +163,12 @@ namespace ServeEase_v3.Controllers
             return Ok(ModelState);
         }
 
-        [HttpGet("Service/GetServiceImage/{serviceName}")]
-        public async Task<IActionResult> GetServiceImage(string serviceName)
-        {
-            var image = await _providerService.GetServiceImageAsync(serviceName);
-            if (image != null)
-            {
-                return File(image, "image/jpeg");
-            }
+        //[HttpGet("Service/GetServiceImage/{serviceName}")]
 
-            return NotFound();
+        [HttpGet]
+        public IActionResult Test()
+        {
+            return Content("Test Route Hit");
         }
 
         //[Route("Provider/ProviderDashboard/{providerId}")]
