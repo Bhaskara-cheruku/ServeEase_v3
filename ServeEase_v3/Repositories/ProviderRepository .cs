@@ -33,6 +33,7 @@ namespace ServeEase_v3.Repositories
         public async Task AddServiceAsync(Service service)
         {
             _cache.Remove($"ProviderWithServices_{service.ProviderId}");
+            _cache.Remove($"Categories");
             _context.Services.Add(service);
             await _context.SaveChangesAsync();
         }
@@ -214,18 +215,7 @@ namespace ServeEase_v3.Repositories
             return bookings;
         }
 
-        //public bool BookSlot(int slotId, double estimatedDurationInMinutes)
-        //{
-        //    var slot = _context.Slots.FirstOrDefault(s => s.SlotId == slotId);
 
-        //    if (slot == null || slot.IsBooked)
-        //        return false;
-
-        //    // Block the selected slot and any overlapping slots
-        //    BlockSlots(slot.Availability.Slots, slot.StartTime, estimatedDurationInMinutes);
-        //    _context.SaveChanges();
-        //    return true;
-        //}
         public async Task<List<Slot>> GetSlotsByProviderIdAsync(int providerId, DateTime date)
         {
             // Fetch slots for the specific provider and date

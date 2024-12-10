@@ -11,5 +11,7 @@
         Task<bool> CancelBookingAsync(int bookingId, string cancellationReason);
         Task<RescheduleViewModel> GetRescheduleViewModelAsync(int bookingId);
         Task<bool> RescheduleBookingAsync(RescheduleViewModel model);
+        Task<Service> GetRebookingService(int ServiceId);
+        Task<List<Slot>> GetSlotsbyIdAsync(List<CartItemViewModel> model);
     }
 }

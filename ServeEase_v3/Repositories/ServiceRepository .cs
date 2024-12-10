@@ -27,16 +27,16 @@ namespace ServeEase_v3.Repositories
 
         public async Task<List<Service>> GetServicesAsync(string category, string query)
         {
-            var services = _context.Services.AsQueryable();
+            var services = _context.Services.Include(s=> s.Provider).AsQueryable();
 
             if (!string.IsNullOrEmpty(category))
             {
-                services = services.Where(s => s.ServiceName.Contains(category) || s.Description.Contains(category) || s.Category.Contains(category));
+                services = services.Where(s => s.ServiceName.Contains(category) || s.Description.Contains(category) || s.Category == category && s.Provider.IsApproved);
             }
 
             if (!string.IsNullOrEmpty(query))
             {
-                services = services.Where(s => s.ServiceName.Contains(query) || s.Description.Contains(query) || s.Category.Contains(query));
+                services = services.Where(s => s.ServiceName.Contains(query) || s.Description.Contains(query) || s.Category == category && s.Provider.IsApproved);
             }
 
 
@@ -137,10 +137,10 @@ namespace ServeEase_v3.Repositories
         {
             return await _context.Users.Include(u => u.Addresses).Where(u => u.Id == UserId).FirstOrDefaultAsync();
 }
-        public async Task<UserAddress> GetAddressAsync(int AddresId)
-        {
-            return await _context.UserAddresses.Where(u => u.Id == AddresId).FirstOrDefaultAsync();
-        }
+        //public async Task<UserAddress> GetAddressAsync(int AddresId)
+        //{
+        //    return await _context.UserAddresses.Where(u => u.Id == AddresId).FirstOrDefaultAsync();
+        //}
 
         public async Task<List<Slot>> GetAvailableSlotsAsync(int serviceId,DateTime ServiceDate)
         {
@@ -162,8 +162,17 @@ namespace ServeEase_v3.Repositories
         {
             var result = await _userManager.UpdateAsync(user);
             //await _context.SaveChangesAsync();
-           
-            
         }
-    }   
+        //public async Task AddUSerAddres(UserAddress address)
+        //{
+        //    _context.UserAddresses.Add(address);
+        //    await _context.SaveChangesAsync();
+        //}
+        public async Task AddUserAddressAsync(UserAddress address)
+        {
+            _context.UserAddresses.Add(address);
+            await _context.SaveChangesAsync();
+        }
+
+    }
 }

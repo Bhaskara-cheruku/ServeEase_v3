@@ -1,4 +1,5 @@
 ﻿
+using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using ServeEase_v3.Models;
@@ -43,30 +44,6 @@ namespace ServeEase_v3.Services
             return cachedUser;
         }
 
-        //public async Task<bool> UpdateUserAsync(User user, User updatedUser)
-        //{
-
-        //    //user.UserName = updatedUser.UserName;
-        //    //user.Email = updatedUser.Email;
-        //    //user.Street = updatedUser.Street;
-        //    //user.City = updatedUser.City;
-        //    //user.State = updatedUser.State;
-        //    //user.PostalCode = updatedUser.PostalCode;
-        //    //user.Country = updatedUser.Country;
-        //    //user.Gender = updatedUser.Gender;
-        //    //user.Language = updatedUser.Language;
-        //    //user.PhoneNumber = updatedUser.PhoneNumber;
-
-        //    //if (updatedUser.Photo != null)
-        //    //{
-        //    //    user.Photo = updatedUser.Photo;
-
-        //    //}
-        //    await _serviceRepository.UpdateUserAsync(updatedUser);
-        //    _cache.Remove($"User_{user.Id}");
-        //    return true;
-        //}
-
         public async Task<bool> UpdateUserAsync(User user, User updatedUser)
         {
             // Get the latest user from the database to ensure the ConcurrencyStamp is up-to-date
@@ -104,21 +81,37 @@ namespace ServeEase_v3.Services
             }
             else
             {
-                // Log errors if needed
+                
                 return false;
             }
         }
 
 
-        public async Task<Service> GetServiceWithProviderAsync(int id)
+        public async Task<UserAddress> GetAddressAsync(string UserId,int AddressId)
         {
-            return await _serviceRepository.GetServiceWithProviderAsync(id);
+            User user = await _serviceRepository.GetUserAsync(UserId);
+            UserAddress address = user.Addresses.FirstOrDefault(a => a.Id == AddressId);
+            return address;
+        }
+        
+        public async Task<bool> AddUserAddressAsync(UserAddress address, string userId)
+        {
+            User user = await GetUserByIdAsync(userId);
+
+            if (user == null)
+            {
+                return false;
+            }
+
+            address.UserId = user.Id;
+            await _serviceRepository.AddUserAddressAsync(address);
+
+            _cache.Remove($"User_{user.Id}");
+
+            return true;
         }
 
-        public async Task<UserAddress> GetAddressAsync(int AddresId)
-        {
-            return await _serviceRepository.GetAddressAsync(AddresId);
-        }
+
 
     }
 }

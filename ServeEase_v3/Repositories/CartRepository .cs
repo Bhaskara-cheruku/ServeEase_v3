@@ -33,6 +33,7 @@ namespace ServeEase_v3.Repositories
                         Price = service.Price,
                         Quantity = cart.Quantity,
                         SlotId =cart.SlotId,
+                        ServiceDate = cart.ServiceDate,
                        
                     })
                 .ToListAsync();

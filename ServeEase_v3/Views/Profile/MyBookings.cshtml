@@ -116,6 +116,12 @@
                                                         <form asp-action="CancelBooking" method="post">
                                                             <input type="hidden" name="bookingId" value="@booking.Id" />
                                                             <div class="mb-3">
+                                                                <p>
+                                                                    Refund Amount: @(
+                                                         (booking.Service.Price - (booking.Service.Price * 10 / 100)).ToString("C")
+                                                         )
+                                                                </p>
+
                                                                 <label for="cancellationReason" class="form-label">Reason for Cancellation</label>
                                                                 <textarea name="cancellationReason" class="form-control" required></textarea>
                                                             </div>

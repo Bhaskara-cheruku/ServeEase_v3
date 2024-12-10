@@ -90,7 +90,7 @@
             {
                 return false; // No items in the cart
             }
-            UserAddress selectedAddress = await _profileService.GetAddressAsync(AddressId);
+            UserAddress selectedAddress = await _profileService.GetAddressAsync(userId,AddressId);
             foreach (var cartItem in cartItems)
             {
                 var booking = new Booking

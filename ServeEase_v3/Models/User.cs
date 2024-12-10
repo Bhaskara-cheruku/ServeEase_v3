@@ -1,4 +1,6 @@
-﻿namespace ServeEase_v3.Models
+﻿using System.Text.Json;
+using System.Text.Json.Serialization;
+namespace ServeEase_v3.Models
 {
     public class User : IdentityUser
     {
@@ -33,6 +35,8 @@
         [Required(ErrorMessage = "Email is required.")]
         [EmailAddress(ErrorMessage = "Invalid email address.")]
         public override string Email { get; set; }
+
+        [JsonIgnore]
         public virtual ICollection<UserAddress> Addresses { get; set; }
     }
 }

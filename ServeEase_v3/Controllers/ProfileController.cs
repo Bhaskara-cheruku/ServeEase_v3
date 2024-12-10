@@ -1,5 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore.Metadata.Conventions;
+﻿using System.Net;
+using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Microsoft.Extensions.Caching.Memory;
+using ServeEase_v3.Models;
 
 namespace ServeEase_v3.Controllers
 {
@@ -53,38 +55,7 @@ namespace ServeEase_v3.Controllers
 
             return PartialView("_EditFormPartial", user);
         }
-        //[HttpPost]
-        //public async Task<IActionResult> Edit(User model)
-        //{
-        //    ModelState.Remove("Addresses");
-        //    if (!ModelState.IsValid)
-        //    {
-        //        return Ok(ModelState);
-        //    }
-        //    User user = await _profileService.GetUserAsync(User);
-        //    if (model.Photo == null)
-        //    {
-        //        model.Photo = user.Photo;
-        //    }
-        //    if (!ModelState.IsValid)
-        //    {
-        //        return Ok(ModelState);
-        //    }
-
-        //    if (user == null)
-        //    {
-        //        return NotFound();
-        //    }
-
-        //    var result = await _profileService.UpdateUserAsync(user, model);
-        //    model =await _profileService.GetUserByIdAsync(model.Id);
-        //    if (!result)
-        //    {
-        //        return View("Index", model);
-        //    }
-
-        //    return RedirectToAction("Index");
-        //}
+        
         [HttpPost]
         public async Task<IActionResult> Edit(User model)
         {
@@ -127,10 +98,9 @@ namespace ServeEase_v3.Controllers
         }
         public async Task<IActionResult> BookAgain(int ServiceId)
         {
-            Service service = await _profileService.GetServiceWithProviderAsync(ServiceId);
+            Service service = await _bookingService.GetRebookingService(ServiceId);
             List<Service> services = new List<Service> { service };
             return View("SearchServices",services);
-
         }
         public async Task<IActionResult> LoadServiceDetailsPartial(int id)
         {
@@ -146,14 +116,11 @@ namespace ServeEase_v3.Controllers
 
         public async Task<IActionResult> MyBookings(string statusFilter)
         {
-            
             var user = await _profileService.GetUserAsync(User);
             var bookings = await _bookingService.GetMyBookingsAsync(user.Id);
 
             if(statusFilter != "ALL")
             {
-               // bookings = bookings.FindAll(b => b.Status == statusFilter);
-
                 if (Enum.TryParse<BookingStatus>(statusFilter, true, out var bookingStatus))
                 {
                     bookings = bookings.FindAll(b => b.Status == bookingStatus);
@@ -215,47 +182,33 @@ namespace ServeEase_v3.Controllers
 
 
 
+
+
         [HttpPost]
-        public async Task<IActionResult> AddAddress(UserAddress address,string ReturnPage)
+        public async Task<IActionResult> AddAddress(UserAddress address, string ReturnPage)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId);
-            _cache.Remove($"User_{user.Id}");
-            if (user != null)
+            string userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var result = await _profileService.AddUserAddressAsync(address, userId);
+
+            if (result)
             {
-                address.UserId = user.Id;
-                _context.UserAddresses.Add(address);
-                await _context.SaveChangesAsync();
                 TempData["SuccessMessage"] = "Address added successfully!";
-                if (ReturnPage == "Cart")
-                {
-                    
-                    return RedirectToAction("Cart"); 
-                }
-                else
-                {
-                    return RedirectToAction("Index");
-                }
-            }
-            TempData["ErrorMessage"] = "Error adding address.";
-
-            if (ReturnPage == "Cart")
-            {
-
-                return RedirectToAction("Cart");  
             }
             else
             {
-                return RedirectToAction("Index");
+                TempData["ErrorMessage"] = "Error adding address.";
             }
+
+            return RedirectToAction(ReturnPage == "Cart" ? "Cart" : "Index");
         }
+
 
         [HttpGet]
         public async Task<IActionResult> EditAddress(int id)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var address = await _context.UserAddresses
-                .FirstOrDefaultAsync(a => a.Id == id && a.UserId == userId);
+            string userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            UserAddress address =await _profileService.GetAddressAsync(userId, id);
 
             if (address == null)
             {
@@ -268,9 +221,9 @@ namespace ServeEase_v3.Controllers
         [HttpPost]
         public async Task<IActionResult> EditAddress(UserAddress address)
         {
-            var existingAddress = await _context.UserAddresses
-                .FirstOrDefaultAsync(a => a.Id == address.Id && a.UserId == User.FindFirstValue(ClaimTypes.NameIdentifier));
-
+            
+            UserAddress existingAddress = await _profileService.GetAddressAsync(User.FindFirstValue(ClaimTypes.NameIdentifier), address.Id);
+            _cache.Remove($"User_{User.FindFirstValue(ClaimTypes.NameIdentifier)}");
             if (existingAddress != null)
             {
                 existingAddress.AddressLine1 = address.AddressLine1;
@@ -284,7 +237,22 @@ namespace ServeEase_v3.Controllers
                 TempData["SuccessMessage"] = "Address updated successfully!";
             }
 
-            return RedirectToAction("Profile");
+            return RedirectToAction("Index");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> DeleteAddress(int id)
+        {
+            UserAddress existingAddress = await _profileService.GetAddressAsync(User.FindFirstValue(ClaimTypes.NameIdentifier), id);
+            if (existingAddress == null)
+            {
+                return NotFound();
+            }
+            string userId = GetLoggedInUserId();
+            _cache.Remove($"User_{User.FindFirstValue(ClaimTypes.NameIdentifier)}");
+            _context.UserAddresses.Remove(existingAddress);
+            _context.SaveChanges();
+            return RedirectToAction("Index");
         }
 
 
@@ -292,25 +260,31 @@ namespace ServeEase_v3.Controllers
         public async Task<IActionResult> Checkout(int AddressId)
         {
             
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
+            string userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            User user =await _profileService.GetUserByIdAsync(userId);
             if (userId == null)
             {
                 return RedirectToAction("Login", "Account");
             }
 
-            var cartItems = await _cartService.GetCartItemsAsync(userId);
+            List<CartItemViewModel> cartItems = await _cartService.GetCartItemsAsync(userId);
+            UserAddress existingAddress = user.Addresses.FirstOrDefault(a => a.Id == AddressId);
+            List<Slot> selectedSlot = await _bookingService.GetSlotsbyIdAsync(cartItems);
+
             PaymentViewModel model = new PaymentViewModel
             {
                 cartItems = cartItems,
-                AddressId = AddressId
+                AddressId = AddressId,
+                User = user,
+                Address = existingAddress,
+                slots=selectedSlot,
+
             };
            
             if (cartItems == null || !cartItems.Any())
             {
                 return RedirectToAction("Cart");
             }
-            //ViewData["AddressId"] = AddressId;
             return View(model);
         }
 

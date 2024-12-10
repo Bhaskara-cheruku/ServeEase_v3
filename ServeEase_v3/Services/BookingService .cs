@@ -17,9 +17,16 @@ namespace ServeEase_v3.Services
         }
 
         public async Task<List<string>> GetCategoriesAsync()
+
         {
-            return await _serviceRepository.GetDistinctCategoriesAsync();
+            if (!_cache.TryGetValue($"Categories", out List<string> categories))
+            {
+                categories = await _serviceRepository.GetDistinctCategoriesAsync();
+                _cache.Set($"Categories", categories, TimeSpan.FromMinutes(30));
+            }
+            return categories;
         }
+
         private static List<Service> _allServices;
         public async Task<List<Service>> GetServicesAsync(string category, string query)
         {
@@ -57,6 +64,10 @@ namespace ServeEase_v3.Services
 
             return model;
         }
+        public async Task<Service> GetRebookingService(int id)
+        {
+            return await _serviceRepository.GetServiceWithProviderAsync(id);
+        }
 
         public async Task<bool> IsServiceAvailableAsync(int providerId, DateTime date)
         {
@@ -65,7 +76,12 @@ namespace ServeEase_v3.Services
 
         public async Task<List<Booking>> GetMyBookingsAsync(string userId)
         {
-            return await _serviceRepository.GetUserBookingsAsync(userId);
+            if (!_cache.TryGetValue($"BookingsOf_{userId}", out List<Booking> UserBookings))
+            {
+                UserBookings = await _serviceRepository.GetUserBookingsAsync(userId);
+                _cache.Set($"User_{userId}", UserBookings, TimeSpan.FromMinutes(30));
+            }
+            return UserBookings;
         }
 
         public async Task MarkCompletedBookingsAsync(List<Booking> bookings)
@@ -80,11 +96,21 @@ namespace ServeEase_v3.Services
             await _serviceRepository.UpdateBookingsAsync(bookings);
         }
 
+        public async Task<List<Slot>> GetSlotsbyIdAsync(List<CartItemViewModel> model)
+        {
+            List<Slot> slots = new List<Slot> ();
+            foreach(CartItemViewModel cartItem in model)
+            {
+                slots.Add(await _providerRepository.GetSlotByIdAsync(cartItem.SlotId));
+            }
+            return slots;
+        }
+
         public async Task<bool> CancelBookingAsync(int bookingId, string cancellationReason)
         {
             
-            var booking = await _serviceRepository.GetBookingByIdAsync(bookingId);
-            var slot = await _providerRepository.GetSlotByIdAsync(booking.SlotId);
+            Booking booking = await _serviceRepository.GetBookingByIdAsync(bookingId);
+            Slot slot = await _providerRepository.GetSlotByIdAsync(booking.SlotId);
             _cache.Remove($"BookingCache_{booking.Service.ProviderId}");
             if (booking == null || booking.IsCanceled)
             {

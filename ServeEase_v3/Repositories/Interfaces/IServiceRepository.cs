@@ -18,8 +18,9 @@ namespace ServeEase_v3.Repositories.Interfaces
 
         void AddReview(Review review);
         Task<User> GetUserAsync(string userId);
-        Task<UserAddress> GetAddressAsync(int AddresId);
+        //Task<UserAddress> GetAddressAsync(int AddresId);
         Task<List<Slot>> GetAvailableSlotsAsync(int ServiceId,DateTime ServiceDate);
         Task UpdateUserAsync(User user);
+        Task AddUserAddressAsync(UserAddress address);
     }
 }
