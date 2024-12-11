@@ -9,11 +9,13 @@ namespace ServeEase_v3.Services
         private readonly IServiceRepository _serviceRepository;
         private readonly IMemoryCache _cache;
         private readonly IProviderRepository _providerRepository;
+       
         public BookingService(IServiceRepository serviceRepository, IMemoryCache cache, IProviderRepository providerRepository)
         {
             _serviceRepository = serviceRepository;
             _cache = cache;
             _providerRepository = providerRepository;
+           
         }
 
         public async Task<List<string>> GetCategoriesAsync()
@@ -40,7 +42,7 @@ namespace ServeEase_v3.Services
         {
             List<Service> Services = _allServices;
             Service service = null;
-            foreach (var s in Services) {
+            foreach (Service s in Services) {
                    if(s.Id == id)
                 {
                     service = s;
@@ -53,13 +55,14 @@ namespace ServeEase_v3.Services
                 return null;
             }
 
-            var availableDates = await _serviceRepository.GetAvailableDatesAsync(service.ProviderId);
-
+            List<DateTime> availableDates = await _serviceRepository.GetAvailableDatesAsync(service.ProviderId);
+            List<Review> reviews = await _providerRepository.GetReviewsByServiceIdAsync(service.Id);
             var model = new BookingViewModel
             {
                 service = service,
                 AvailableDates = availableDates,
-                BookingDate = DateTime.Now
+                BookingDate = DateTime.Now,
+                reviews = reviews
             };
 
             return model;
@@ -86,6 +89,10 @@ namespace ServeEase_v3.Services
 
         public async Task MarkCompletedBookingsAsync(List<Booking> bookings)
         {
+            if (bookings == null || !bookings.Any())
+            {
+                return; 
+            }
             foreach (var booking in bookings)
             {
                 if (booking.BookingDate < DateTime.Now.Date && booking.Status != BookingStatus.Completed)
@@ -93,6 +100,7 @@ namespace ServeEase_v3.Services
                     booking.Status = BookingStatus.Completed;
                 }
             }
+
             await _serviceRepository.UpdateBookingsAsync(bookings);
         }
 

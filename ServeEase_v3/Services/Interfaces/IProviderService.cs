@@ -21,5 +21,6 @@
         List<ProviderBookingsViewModel> GetBookingHistory(int providerId);
         Task<List<Slot>> GetAvailableSlotsAsync(int providerId, DateTime date, TimeSpan serviceDuration);
         Task<Slot> BookSlotAsync(int slotId);
+        Task<Provider> GetProviderByUserId(string UserId);
     }
 }

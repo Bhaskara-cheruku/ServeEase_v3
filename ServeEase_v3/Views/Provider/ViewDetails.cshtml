@@ -1,8 +1,12 @@
 ﻿@model ServiceViewModel
 
+
 @{
+    Layout = "_providerLayout";
     ViewData["Title"] = "Service Details";
 }
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css" rel="stylesheet">
+
 
 <div class="container mt-5">
     <div class="row">
@@ -20,7 +24,7 @@
                 <div class="card-body p-5" style="display:flex;flex-direction:row">
                     <div class="bg-light" >
                         <div class="text-center mb-4">
-                            <img src="@Url.Action("GetServiceImage", new { serviceName = Model.ServiceName })" class="img-fluid  rounded " alt="@Model.ServiceName" style="height:250px; width:250px;" />
+                            <img src="@Url.Action("GetServiceImage","Home", new { serviceName = Model.ServiceName })" class="img-fluid  rounded " alt="@Model.ServiceName" style="height:250px; width:250px;" />
                         </div>
                     </div>
                     <div class="m-5">
@@ -40,7 +44,7 @@
 
                     </div>
                 </div>
-                <div style="Marigin-left : 20px;">
+                @* <div style="Marigin-left : 20px;">
                     @if (Model.Reviews != null && ((IEnumerable<Review>)Model.Reviews).Any())
                     {
                         <p><strong>Reviews:</strong></p>
@@ -54,7 +58,48 @@
                     {
                         <p>No reviews available.</p>
                     }
+                </div> *@
+
+                <div class="mt-4 m-5 w-75">
+                    <h3 class="mb-3"><strong>Customer Reviews:</strong></h3>
+                    @if (Model.Reviews != null && Model.Reviews.Any())
+                    {
+                        <div class="list-group">
+                            @foreach (var review in Model.Reviews)
+                            {
+                                <div class="list-group-item list-group-item-action mb-3 shadow-sm rounded">
+                                    <div class="d-flex w-100 justify-content-between align-items-center">
+                                        <h5 class="mb-1"><i class="bi bi-person-circle me-2"></i> @review.UserName</h5>
+                                        <small class="text-muted">@review.ReviewedOn.ToString("MMMM dd, yyyy")</small>
+                                    </div>
+                                    <div class="my-2">
+                                        <!-- Display star rating -->
+                                        <span class="text-warning">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                if (i <= @review.Rating)
+                                                {
+                                                    <i class="bi bi-star-fill"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="bi bi-star"></i>
+                                                }
+                                            }
+                                        </span>
+                                    </div>
+                                    <p class="mb-1">@review.ReviewText</p>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No reviews available.</p>
+                    }
                 </div>
+
+
             </div>
             
         </div>

@@ -5,6 +5,7 @@ using ServeEase_v3.Models;
 
 namespace ServeEase_v3.Controllers
 {
+
     public class ProfileController : BaseController
     {
         private readonly UserProfileService _profileService;
@@ -127,9 +128,14 @@ namespace ServeEase_v3.Controllers
                     return View(bookings);
                 }
             }
-            await _bookingService.MarkCompletedBookingsAsync(bookings);
+            if (bookings != null && bookings.Any())
+            {
+                await _bookingService.MarkCompletedBookingsAsync(bookings);
+            }
+
             return View(bookings);
         }
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> AddToCart(int serviceId, int quantity, DateTime bookingDate, int slotId)
         {
@@ -179,10 +185,6 @@ namespace ServeEase_v3.Controllers
             };
                 return View(model);
             }
-
-
-
-
 
         [HttpPost]
         public async Task<IActionResult> AddAddress(UserAddress address, string ReturnPage)
@@ -361,11 +363,13 @@ namespace ServeEase_v3.Controllers
             return RedirectToAction("MyBookings"); 
         }
         [HttpPost]
-        public IActionResult SubmitReview(int bookingId, int serviceId, string reviewText, int rating)
+        public async Task<IActionResult> SubmitReview(int bookingId, int serviceId, string reviewText, int rating,string UserId)
         {
+            User user = await _profileService.GetUserByIdAsync(UserId);
+           
             try
             {
-                _reviewService.SubmitReview(bookingId, serviceId, reviewText, rating);
+                _reviewService.SubmitReview(bookingId, serviceId, reviewText, rating, user.UserName);
                 TempData["SuccessMessage"] = "Your review has been submitted successfully.";
             }
             catch (Exception ex)

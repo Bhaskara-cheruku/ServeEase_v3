@@ -49,10 +49,7 @@
             <div class="row">
                 <div class="col-md-6 form-group position-relative">
                     <label asp-for="Password" class="required"></label>
-                    <input  id="Password" class="form-control" name="Password" type="password" />
-                    <!-- Add the Font Awesome eye icon -->
-                   @*  <i class="toggle-password fas fa-eye position-absolute" id="togglePassword"
-                       style="right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer;"></i> *@
+                    <input  asp-for="Password" class="form-control"  type="password" />
                     <span asp-validation-for="Password" class="text-danger"></span>
                 </div>
 

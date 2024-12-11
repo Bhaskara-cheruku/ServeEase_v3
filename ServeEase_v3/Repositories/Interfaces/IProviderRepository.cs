@@ -9,6 +9,7 @@ namespace ServeEase_v3.Repositories.Interfaces
         Task AddServiceAsync(Service service);
         Task<Service> GetServiceByNameAsync(string serviceName);
         Task<Provider> GetProviderWithServicesAsync(int providerId);
+        Task<Provider> GetProviderByUserId(string UserId);
         Task<Service> GetServiceWithBookingsAsync(int serviceId);
         bool HasConfirmedBookings(Service service);
         Task RemoveService(Service service);

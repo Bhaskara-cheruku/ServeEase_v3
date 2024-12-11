@@ -82,10 +82,10 @@ namespace ServeEase_v3.Services
 
         public async Task<ProviderDashboardViewModel> GetProviderDashboardAsync(int providerId)
         {
-            var provider = await _providerRepository.GetProviderWithServicesAsync(providerId);
+            Provider provider = await _providerRepository.GetProviderWithServicesAsync(providerId);
             if (provider == null) return null;
 
-            var user = await _userProfileService.GetUserByIdAsync(provider.UserId);
+            User user = await _userProfileService.GetUserByIdAsync(provider.UserId);
             if (user == null) return null;
 
             return new ProviderDashboardViewModel
@@ -109,17 +109,18 @@ namespace ServeEase_v3.Services
 
         public async Task<ICollection<Service>> GetServicesByProviderIdAsync(int providerId)
         {
-            var provider = await _providerRepository.GetProviderWithServicesAsync(providerId);
+            Provider provider = await _providerRepository.GetProviderWithServicesAsync(providerId);
 
             ICollection<Service> services = provider.Services;
 
             return services;
         }
 
+
         public async Task<(bool Success, string ErrorMessage, int ProviderId)> DeleteServiceAsync(int serviceId)
         {
             
-            var service = await _providerRepository.GetServiceWithBookingsAsync(serviceId);
+            Service service = await _providerRepository.GetServiceWithBookingsAsync(serviceId);
 
             if (service == null)
             {
@@ -138,17 +139,17 @@ namespace ServeEase_v3.Services
 
         public async Task<ServiceViewModel> GetServiceByIdAsync(int ProviderId,int ServiceId)
         {
-            var provider = await _providerRepository.GetProviderWithServicesAsync(ProviderId);
+            Provider provider = await _providerRepository.GetProviderWithServicesAsync(ProviderId);
             if (provider == null)
             {
                 return null;
             }
-            var existedservice = provider.Services.FirstOrDefault(s => s.Id == ServiceId);
+            Service existedservice = provider.Services.FirstOrDefault(s => s.Id == ServiceId);
             if (existedservice == null) 
             {
                 return null;
             }
-            var reviews = await _providerRepository.GetReviewsByServiceIdAsync(existedservice.Id);
+            List<Review> reviews = await _providerRepository.GetReviewsByServiceIdAsync(existedservice.Id);
             var existedBrands = await _providerRepository.GetBrandsByIdsAsync(existedservice.Brands);
             
             List<BrandViewModel> Brands = new List<BrandViewModel>();
@@ -277,7 +278,10 @@ namespace ServeEase_v3.Services
         {
             return _providerRepository.GetBookingHistory(providerId);
         }
-
+        public async Task<Provider> GetProviderByUserId(string UserId)
+        {
+            return await _providerRepository.GetProviderByUserId(UserId);
+        }
 
         public async Task<List<Slot>> GetAvailableSlotsAsync(int providerId, DateTime date, TimeSpan serviceDuration)
         {

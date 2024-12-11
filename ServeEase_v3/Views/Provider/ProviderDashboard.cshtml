@@ -24,6 +24,23 @@
                 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editProviderModal">
                     Edit Profile
                 </button>
+
+                <div class="modal fade" id="editProviderModal" tabindex="-1" aria-labelledby="editProviderModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="editProviderModalLabel">Edit Profile</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body" id="modalBodyContent">
+                                <!-- The EditDetails partial view will be loaded here -->
+                                <p class="text-center">Loading...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
             </div>
 
             <div class="row">
@@ -56,8 +73,8 @@
                                         <img src="@Url.Action("GetServiceImage", "Home", new { serviceName = service.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
                                     <h5 class="card-title text-dark font-weight-bold">@service.ServiceName</h5>
                                     <p class="card-text text-muted">Price: @service.Price.ToString("C")</p>
-                                    
-                                        <a href="@Url.Action("ViewDetails", "Provider", new { id = service.ServiceId})" class="btn btn-primary btn-sm">
+
+                                        <a href="@Url.Action("ViewDetails", "Provider", new { providerId= Model.ProviderId, serviceId = service.ServiceId})" class="btn btn-primary btn-sm">
                                             View Details
                                         </a>
                                 </div>
@@ -71,28 +88,17 @@
         </div>
     </div>
 
-    <div class="modal fade" id="editProviderModal" tabindex="-1" aria-labelledby="editProviderModalLabel" aria-hidden="true">
+@*     <div class="modal fade" id="editProviderModal" tabindex="-1" aria-labelledby="editProviderModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="editProviderModalLabel">Edit Provider Details</h5>
+                    @Url.Action("EditDetails", "Provider", new { userId = Model.UserId })
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 
             </div>
         </div>
     </div>
-@*     <div class="modal fade" id="addServiceModal" tabindex="-1" aria-labelledby="addServiceModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="addServiceModalLabel">Add a New Service</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    @await Html.PartialAsync("_AddServicePartial", new ServiceViewModel { ProviderId = Model.ProviderId })
-                </div>
-            </div>
-        </div>
-    </div> *@
+ *@
+
 </body>

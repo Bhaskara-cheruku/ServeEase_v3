@@ -1,6 +1,8 @@
 ﻿@using ServeEase_v3.Data
 @inject ApplicationDbContext _context
 @model BookingViewModel
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css" rel="stylesheet">
+
 @{
     var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 }
@@ -16,6 +18,8 @@
             <p><strong>Description:</strong> @Model.service.Description</p>
            
             <form action="@Url.Action("AddToCart", "Profile", new { serviceId = Model.service.Id })" method="post" class="text-center">
+                <br />
+                <label>Quantity </label>
                 <input type="number" name="quantity" value="1" min="1" class="form-control mb-2" style="width: 80px; display: inline;">
 
                 <div class="form-group">
@@ -53,6 +57,45 @@
             <p> @brands.Name</p>
         }
     </div>
+    <div class="mt-4 m-5 w-75">
+        <h3 class="mb-3"><strong>Customer Reviews:</strong></h3>
+        @if (Model.reviews != null && Model.reviews.Any())
+        {
+            <div class="list-group">
+                @foreach (var review in Model.reviews)
+                {
+                    <div class="list-group-item list-group-item-action mb-3 shadow-sm rounded">
+                        <div class="d-flex w-100 justify-content-between align-items-center">
+                            <h5 class="mb-1"><i class="bi bi-person-circle me-2"></i> @review.UserName</h5>
+                            <small class="text-muted">@review.ReviewedOn.ToString("MMMM dd, yyyy")</small>
+                        </div>
+                        <div class="my-2">
+                            <!-- Display star rating -->
+                            <span class="text-warning">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    if (i <= @review.Rating)
+                                    {
+                                        <i class="bi bi-star-fill"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-star"></i>
+                                    }
+                                }
+                            </span>
+                        </div>
+                        <p class="mb-1">@review.ReviewText</p>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">No reviews available.</p>
+        }
+    </div>
+
 </div>
 <script>
 

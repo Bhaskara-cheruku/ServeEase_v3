@@ -8,7 +8,6 @@ namespace ServeEase_v3.Repositories.Interfaces
         Task<List<Service>> GetServicesAsync(string category, string query);
         Task<Service> GetServiceWithProviderAsync(int id);
         Task<List<DateTime>> GetAvailableDatesAsync(int providerId);
-        Task<Service> GetServiceAsync(int serviceId);
         Task<bool> IsServiceAvailableAsync(int providerId, DateTime date);
         Task<IEnumerable<Service>> GetAllServicesAsync();
         Task<List<Booking>> GetUserBookingsAsync(string userId);

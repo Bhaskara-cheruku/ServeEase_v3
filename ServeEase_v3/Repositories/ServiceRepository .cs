@@ -27,18 +27,16 @@ namespace ServeEase_v3.Repositories
 
         public async Task<List<Service>> GetServicesAsync(string category, string query)
         {
-            var services = _context.Services.Include(s=> s.Provider).AsQueryable();
+            var services = _context.Services.Include(s=> s.Provider).Where(s => s.Provider.IsApproved).AsQueryable();
 
             if (!string.IsNullOrEmpty(category))
             {
                 services = services.Where(s => s.ServiceName.Contains(category) || s.Description.Contains(category) || s.Category == category && s.Provider.IsApproved);
             }
-
             if (!string.IsNullOrEmpty(query))
             {
                 services = services.Where(s => s.ServiceName.Contains(query) || s.Description.Contains(query) || s.Category == category && s.Provider.IsApproved);
             }
-
 
             return await services.ToListAsync();
         }
@@ -59,10 +57,10 @@ namespace ServeEase_v3.Repositories
                 .Select(a => a.AvailableDate)
                 .ToListAsync();
         }
-        public async Task<Service> GetServiceAsync(int serviceId)
-        {
-            return await _context.Services.Include(s => s.Provider).FirstOrDefaultAsync(s => s.Id == serviceId);
-        }
+        //public async Task<Service> GetServiceAsync(int serviceId)
+        //{
+        //    return await _context.Services.Include(s => s.Provider).FirstOrDefaultAsync(s => s.Id == serviceId);
+        //}
 
         public async Task<bool> IsServiceAvailableAsync(int providerId, DateTime date)
         {
@@ -96,8 +94,12 @@ namespace ServeEase_v3.Repositories
 
         public async Task UpdateBookingsAsync(List<Booking> bookings)
         {
+            if (bookings == null || !bookings.Any())
+            {
+                return;
+            }
             _cache.Remove($"BookingCache_{bookings[0].Service.ProviderId}");
-            _context.Bookings.UpdateRange(bookings); // Update all modified bookings
+            _context.Bookings.UpdateRange(bookings);
             await _context.SaveChangesAsync();
         }
 
@@ -135,7 +137,7 @@ namespace ServeEase_v3.Repositories
 
         public async Task<User> GetUserAsync(String UserId)
         {
-            return await _context.Users.Include(u => u.Addresses).Where(u => u.Id == UserId).FirstOrDefaultAsync();
+            return await _context.Users.Include(u => u.Addresses).FirstOrDefaultAsync(u => u.Id == UserId);
 }
         //public async Task<UserAddress> GetAddressAsync(int AddresId)
         //{

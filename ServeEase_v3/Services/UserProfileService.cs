@@ -53,7 +53,10 @@ namespace ServeEase_v3.Services
             {
                 return false; // Handle case where user no longer exists
             }
-
+            if (currentUser.Email != updatedUser.Email) 
+            {
+                currentUser.EmailConfirmed = false;
+            }
             // Update fields
             currentUser.UserName = updatedUser.UserName;
             currentUser.Email = updatedUser.Email;
@@ -65,7 +68,7 @@ namespace ServeEase_v3.Services
             currentUser.Gender = updatedUser.Gender;
             currentUser.Language = updatedUser.Language;
             currentUser.PhoneNumber = updatedUser.PhoneNumber;
-
+            currentUser.NormalizedEmail = updatedUser.Email.ToUpper();
             if (updatedUser.Photo != null)
             {
                 currentUser.Photo = updatedUser.Photo;

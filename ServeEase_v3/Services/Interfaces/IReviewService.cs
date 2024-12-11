@@ -2,6 +2,6 @@
 {
     public interface IReviewService
     {
-        void SubmitReview(int bookingId, int serviceId, string reviewText, int rating);
+        void SubmitReview(int bookingId, int serviceId, string reviewText, int rating,string username);
     }
 }

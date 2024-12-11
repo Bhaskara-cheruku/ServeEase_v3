@@ -32,25 +32,14 @@
             <span asp-validation-for="Price" class="text-danger"></span>
         </div>
 
-        @* <div class="form-group">
+        <div class="form-group">
             <label asp-for="Image" class="control-label">Upload Image</label>
             <input asp-for="Image" type="file" class="form-control-file" />
             <span asp-validation-for="Image" class="text-danger"></span>
         </div>
-
-        <div class="form-group">
-            <label asp-for="SelectedBrands" class="control-label">Brands</label>
-            <select asp-for="SelectedBrands"
-                    asp-items="@(Model.Brands != null ? new SelectList(Model.Brands, "BrandId", "BrandName") : new SelectList(Enumerable.Empty<SelectListItem>()))"
-                    class="form-control" multiple>
-            </select>
-
-            <span asp-validation-for="SelectedBrands" class="text-danger"></span>
-        </div> *@
-
         <input type="hidden" asp-for="ProviderId" />
 
-        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <button type="submit" class="btn btn-primary w-25">Save Changes</button>
         <a asp-action="ManageServices" asp-route-providerId="@Model.ProviderId" class="btn btn-secondary">Cancel</a>
     </form>
 </div>

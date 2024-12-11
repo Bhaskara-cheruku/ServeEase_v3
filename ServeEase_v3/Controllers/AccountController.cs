@@ -5,15 +5,15 @@
         private readonly UserManager<User> _userManager;
         private readonly SignInManager<User> _signInManager;
         private readonly EmailSender _emailSender;
-        private readonly ApplicationDbContext _context;
-        public AccountController(UserManager<User> userManager, SignInManager<User> signInManager, EmailSender emailsender,ApplicationDbContext context)
+        private readonly IProviderService _providerService;
+        //private readonly ApplicationDbContext _context;
+        public AccountController(UserManager<User> userManager, SignInManager<User> signInManager, EmailSender emailsender,IProviderService providerService)
         {
             _userManager = userManager;
             _signInManager = signInManager;
-            //_logger = logger;
-            //_userStore = userStore;
             _emailSender = emailsender;
-            _context = context;
+            _providerService=providerService;
+           
         }
         [HttpGet]
         public IActionResult Register()
@@ -63,7 +63,7 @@
                         user.Photo = memoryStream.ToArray();
                     }
                 }
-               
+
                 var result = await _userManager.CreateAsync(user, model.Password);
 
                 if (result.Succeeded)
@@ -90,6 +90,9 @@
             }
             return View(model);
         }
+
+
+
 
         [HttpGet]
         public async Task<IActionResult> Login()
@@ -128,25 +131,28 @@
             var result = await _signInManager.PasswordSignInAsync(user, model.Password, false, lockoutOnFailure: false);
             if (!result.Succeeded)
             {
+                
                 ModelState.AddModelError(string.Empty, "Invalid login attempt. Please check your credentials.");
                 model.Schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
                 return View(model);
             }
-
+            
             var roles = await _userManager.GetRolesAsync(user);
             if (roles.Contains("Admin"))
             {
+                
                 return RedirectToAction("ManageProviders", "Admin");
             }
             if (roles.Contains("Provider"))
             {
-                var provider = await _context.Providers.FirstOrDefaultAsync(p => p.UserId == user.Id);
+               
+                Provider provider = await _providerService.GetProviderByUserId(user.Id);
                 if (provider != null)
                 {
                     return RedirectToAction("ProviderDashboard", "Provider", new { id = provider.Id });
                 }
             }
-
+            
             return RedirectToAction("Index", "Home");
         }
 
@@ -369,7 +375,7 @@
             }
             else if (roles.Contains("Provider"))
             {
-                var provider = await _context.Providers.FirstOrDefaultAsync(p => p.UserId == user.Id);
+                Provider provider = await _providerService.GetProviderByUserId(user.Id);
                 if (provider != null)
                 {
                     return RedirectToAction("ProviderDashboard", "Provider", new { id = provider.Id });

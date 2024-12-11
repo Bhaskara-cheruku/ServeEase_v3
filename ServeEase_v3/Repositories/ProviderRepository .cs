@@ -77,6 +77,12 @@ namespace ServeEase_v3.Repositories
             return cachedProvider;
 
         }
+        public async Task<Provider> GetProviderByUserId(string UserId){
+
+            return await _context.Providers.FirstOrDefaultAsync(p => p.User.Id == UserId);
+        }
+
+
 
         public async Task<Service> GetServiceWithBookingsAsync(int serviceId)
         {
@@ -110,7 +116,8 @@ namespace ServeEase_v3.Repositories
 
         public async Task<List<Review>> GetReviewsByServiceIdAsync(int serviceId)
         {
-            return await _context.reviews.Where(r => r.ServiceId == serviceId).ToListAsync();
+            return await _context.reviews.
+                Where(r => r.ServiceId == serviceId).ToListAsync();
         }
 
         public async Task<List<Brand>> GetBrandsByIdsAsync(IEnumerable<int> brandIds)
@@ -160,7 +167,7 @@ namespace ServeEase_v3.Repositories
         public List<ProviderBookingsViewModel> GetTodayBookings(int providerId)
         {
             
-            var today = DateTime.Today;
+            var today = DateTime.Today.AddDays(1);
             var bookings = GetBookings(providerId)
                 .Where(b => b.Service.ProviderId == providerId && b.BookingDate.Date == today)
                 .Select(b => new ProviderBookingsViewModel

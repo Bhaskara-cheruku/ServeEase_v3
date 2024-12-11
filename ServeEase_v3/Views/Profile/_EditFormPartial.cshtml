@@ -66,7 +66,7 @@
                     </div>
                     <div class="form-group mb-3">
                         <label asp-for="Email" class="form-label">Email</label>
-                        <input asp-for="Email" class="form-control" />
+                        <input asp-for="Email" id="emailInput" class="form-control" />
                         <span asp-validation-for="Email" class="text-danger"></span>
                     </div>
                     <div class="form-group mb-3">
@@ -88,10 +88,22 @@
 
                     </div>
                     <div class="text-center mt-3">
-                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <button type="submit" class="btn btn-primary w-25">Save Changes</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 </div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const emailInput = document.getElementById("emailInput");
+        let originalEmail = emailInput.value;
+
+        emailInput.addEventListener("change", function () {
+            if (emailInput.value !== originalEmail) {
+                alert("You are trying to edit the email. Please check the email twice and provide only the correct and existing email.");
+            }
+        });
+    });
+</script>

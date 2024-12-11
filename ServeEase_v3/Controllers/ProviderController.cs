@@ -10,42 +10,15 @@ namespace ServeEase_v3.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly IProviderService _providerService;
-
-        public ProviderController(ApplicationDbContext context, IProviderService providerService)
+        private readonly UserProfileService _profileService;
+        public ProviderController(ApplicationDbContext context, IProviderService providerService,UserProfileService profileService)
         {
             _context = context;
             _providerService = providerService;
+            _profileService = profileService;
         }
 
-        //[HttpGet]
-        //public IActionResult ProviderRegistration(string userId)
-        //{
-        //    var model = new ProviderViewModel
-        //    {
-        //        UserId = userId
-        //    };
-        //    return View(model);
-        //}
-
-        //[HttpPost]
-        //public async Task<IActionResult> ProviderRegistration(ProviderViewModel model)
-        //{
-        //    if (ModelState.IsValid)
-        //    {
-        //        var provider = new Provider
-        //        {
-        //            UserId = model.UserId,
-        //            BusinessName = model.BusinessName,
-        //            IsApproved = false 
-        //        };
-
-        //        _context.Add(provider);
-        //        await _context.SaveChangesAsync();
-
-        //        return RedirectToAction("AddServices", new { providerId = provider.Id });
-        //    }
-        //    return View(model);
-        //}
+        
 
 
         [HttpGet]
@@ -69,79 +42,7 @@ namespace ServeEase_v3.Controllers
 
             return View(model);
         }
-        //[HttpGet]
-        //public IActionResult AddServices(int providerId)
-        //{
-        //    var brands = _context.Brands
-        //.Select(b => new BrandViewModel
-        //{
-        //    BrandId = b.Id,
-        //    BrandName = b.Name
-        //}).ToList();
-
-        //    var model = new ServiceViewModel
-        //    {
-
-        //        ProviderId = providerId,
-        //        Brands = brands 
-        //    };
-
-        //    return View(model);
-        //}
-
-        //[HttpPost]
-        //public async Task<IActionResult> AddServices(ServiceViewModel model)
-        //{
-
-        //    if (ModelState.IsValid)
-        //    {
-        //        if (model.Image == null)
-        //        {
-        //            ModelState.AddModelError("Image", "Please upload an image.");
-        //            return View(model); // Optionally, return the view with the model to display the error message
-        //        }
-
-        //        byte[] imageBytes = null;
-
-        //        using (var memoryStream = new MemoryStream())
-        //        {
-        //            await model.Image.CopyToAsync(memoryStream);
-        //            imageBytes = memoryStream.ToArray();
-        //        }
-
-        //        var service = new Service
-        //        {
-        //            ServiceName = model.ServiceName,
-        //            Price = model.Price,
-        //            Category=model.Category,
-        //            Description=model.Description,
-        //            ProviderId = model.ProviderId,
-        //            OriginalPrice=model.Price,
-        //            Image=imageBytes,
-        //            Brands=model.SelectedBrands
-        //        };
-        //        if (model.Image != null)
-
-        //        _context.Add(service);
-        //        await _context.SaveChangesAsync();
-
-        //        return RedirectToAction("ProviderDashboard", new { providerId = model.ProviderId });
-        //    }
-        //    return Ok(ModelState);
-        //}
-        //[HttpGet("Service/GetServiceImage/{serviceName}")]
-        //public async Task<IActionResult> GetServiceImage(string serviceName)
-        //{
-        //    var service = await _context.Services
-        //        .FirstOrDefaultAsync(s => s.ServiceName == serviceName);
-
-        //    if (service?.Image != null)
-        //    {
-        //        return File(service.Image, "image/jpeg");
-        //    }
-
-        //    return NotFound();
-        //}
+        
 
         [HttpGet]
         public async Task<IActionResult> AddServices(int providerId)
@@ -171,46 +72,6 @@ namespace ServeEase_v3.Controllers
             return Content("Test Route Hit");
         }
 
-        //[Route("Provider/ProviderDashboard/{providerId}")]
-        //public IActionResult ProviderDashboard(int providerId)
-        //{
-
-        //    var provider = _context.Providers
-        //        .Include(p => p.Services) 
-        //        .FirstOrDefault(p => p.Id == providerId);
-
-        //    if (provider == null)
-        //    {
-        //        return NotFound(); 
-        //    }
-
-        //    var user = _context.Users.FirstOrDefault(u => u.Id == provider.UserId);
-
-        //    if (user == null)
-        //    {
-        //        return NotFound(); 
-        //    }
-        //    var model = new ProviderDashboardViewModel
-        //    {
-        //        ProviderId = provider.Id,
-        //        UserId=user.Id,
-        //        BusinessName = provider.BusinessName,
-        //        Username = user.UserName,
-        //        Email = user.Email,
-        //        PhoneNumber = user.PhoneNumber,
-        //        Address = $"{user.Street}, {user.City}, {user.State}, {user.PostalCode}", 
-        //        IsApproved = provider.IsApproved,
-        //        Services = provider.Services?.Select(s => new ServiceViewModel
-        //        {
-        //            ServiceId = s.Id,
-        //            ServiceName = s.ServiceName,
-        //            Price = s.Price
-        //        }).ToList() ?? new List<ServiceViewModel>()
-        //    };
-
-        //    return View(model);
-        //}
-
         [Route("Provider/ProviderDashboard/{providerId}")]
         public async Task<IActionResult> ProviderDashboard(int providerId)
         {
@@ -226,15 +87,7 @@ namespace ServeEase_v3.Controllers
         {
             return RedirectToAction("AddServices"); 
         }
-        //public IActionResult ManageServices(int ProviderId)
-        //{
-
-        //    var services = _context.Services.Where(s => s.ProviderId == ProviderId).ToList();
-
-        //    ViewBag.ProviderId = ProviderId;
-
-        //    return View(services);
-        //}
+        
 
         public async Task<IActionResult> ManageServices(int providerId)
         {
@@ -247,35 +100,9 @@ namespace ServeEase_v3.Controllers
         }
 
 
-
-
-
-
-
-
-
         public async Task<IActionResult> DeleteService(int id)
         {
-            //var service = await _context.Services
-            //                     .Include(s => s.Bookings)
-            //                     .FirstOrDefaultAsync(s => s.Id == id);
-            // if (service == null)
-            // {
-            //     return NotFound();
-            // }
-            // var hasConfirmedBookings = service.Bookings.Any(b => b.Status == BookingStatus.confirmed);
-
-            // if (hasConfirmedBookings)
-            // {
-            //     // If there are confirmed bookings, prevent deletion and show a message
-
-            //     ModelState.AddModelError(string.Empty,"You cannot delete this service because you have pending bookings that need to be completed.");
-
-            //     return RedirectToAction("ManageServices", new { providerId = service.ProviderId });
-            // }
-            // _context.Services.Remove(service);
-            // await _context.SaveChangesAsync();
-            // return RedirectToAction("ManageServices", new { providerId = service.ProviderId });
+            
 
             var result = await _providerService.DeleteServiceAsync(id);
 
@@ -441,10 +268,6 @@ namespace ServeEase_v3.Controllers
             return View(model);
         }
 
-
-
-
-
         //[HttpGet]
         //public IActionResult ManageAvailability(int providerId)
         //{
@@ -546,9 +369,11 @@ namespace ServeEase_v3.Controllers
         //    return RedirectToAction("ManageAvailability", new { providerId = availability.ProviderId });
         //}
 
-
-
-
+        public async Task<IActionResult> EditDetails(string UserId)
+        {
+            User user =await  _profileService.GetUserByIdAsync(UserId);
+            return PartialView("_EditFormPartial", user);
+        }
 
         [HttpGet]
         public IActionResult ManageAvailability(int providerId)

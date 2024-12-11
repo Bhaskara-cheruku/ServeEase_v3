@@ -8,9 +8,6 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString),
     ServiceLifetime.Scoped);
 
-
-
-
 builder.Services.AddScoped<IServiceRepository, ServiceRepository>();
 builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<ICartRepository, CartRepository>();
@@ -38,6 +35,7 @@ builder.Services.AddAuthentication()
 builder.Services.AddIdentity<User, IdentityRole>(options =>
 {
     options.SignIn.RequireConfirmedEmail = true;
+    options.User.RequireUniqueEmail = true;
     
 })
     .AddEntityFrameworkStores<ApplicationDbContext>()

@@ -7,5 +7,6 @@
         public List<TimeSpan> AvailableSlots { get; set; }
         public DateTime? BookingDate { get; set; }
         public DateTime? SelectedDate { get; set; }
+        public List<Review>? reviews { get; set; }
     }
 }

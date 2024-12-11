@@ -27,7 +27,7 @@
             <div style="display:flex;flex-direction:column;justify-content:center;">
             @foreach (var booking in Model)
             {
-                <div class="position-relative p-4 bg-gradient">
+                    <div class="position-relative p-4 bg-gradient booking-container" style="cursor: pointer;" data-bs-toggle="modal" data-bs-target="#detailsModal-@booking.Id">
                     <div class="card shadow-sm border-0.25">
                         <div class="card-body">
                             <div class="d-flex align-items-start">
@@ -51,50 +51,10 @@
                                             Give Review
                                         </button>
 
-                                        <!-- Review Modal -->
-                                        <div class="modal fade" id="reviewModal-@booking.Id" tabindex="-1" aria-hidden="true">
-                                            <div class="modal-dialog">
-                                                <div class="modal-content">
-                                                    <div class="modal-header">
-                                                        <h5 class="modal-title">Review @booking.Service.ServiceName</h5>
-                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                    </div>
-                                                    <div class="modal-body">
-                                                        <form asp-action="SubmitReview" method="post">
-                                                            <input type="hidden" name="bookingId" value="@booking.Id" />
-                                                            <input type="hidden" name="serviceId" value="@booking.Service.Id" />
-                                                            <div class="mb-3">
-                                                                <label for="reviewText-@booking.Id" class="form-label ">Your Review</label>
-                                                                <textarea id="reviewText-@booking.Id"
-                                                                          name="reviewText"
-                                                                          class="form-control"
-                                                                          required></textarea>
-                                                            </div>
-                                                            <div class="mb-3">
-                                                                <label for="rating-@booking.Id" class="form-label">Rating (1-5)</label>
-                                                                <select id="rating-@booking.Id"
-                                                                        name="rating"
-                                                                        class="form-select"
-                                                                        required>
-                                                                    <option value="1">1</option>
-                                                                    <option value="2">2</option>
-                                                                    <option value="3">3</option>
-                                                                    <option value="4">4</option>
-                                                                    <option value="5">5</option>
-                                                                </select>
-                                                            </div>
-                                                            <button type="submit" class="btn btn-primary">Submit Review</button>
-                                                        </form>
-                                                        
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
                                         <div class="d-flex justify-content-end m-1">
                                             <a href="@Url.Action("BookAgain", "Profile", new { ServiceId=booking.ServiceId })" class="btn btn-secondary btn-sm me-2">
                                                 Rebook
                                             </a>
-                         
                                         </div>
                                     }
                                 </div>
@@ -104,33 +64,7 @@
                                     @if (booking.Status != BookingStatus.Cancelled && (booking.BookingDate - DateTime.Now).TotalHours >= 24)
                                     {
                                         <button class="btn btn-danger btn-sm me-2" data-bs-toggle="modal" data-bs-target="#cancelModal-@booking.Id">Cancel</button>
-                                        <!-- Cancel Modal -->
-                                        <div class="modal fade" id="cancelModal-@booking.Id" tabindex="-1" aria-labelledby="cancelModalLabel-@booking.Id" aria-hidden="true">
-                                            <div class="modal-dialog">
-                                                <div class="modal-content">
-                                                    <div class="modal-header">
-                                                        <h5 class="modal-title">Cancel Booking</h5>
-                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                    </div>
-                                                    <div class="modal-body">
-                                                        <form asp-action="CancelBooking" method="post">
-                                                            <input type="hidden" name="bookingId" value="@booking.Id" />
-                                                            <div class="mb-3">
-                                                                <p>
-                                                                    Refund Amount: @(
-                                                         (booking.Service.Price - (booking.Service.Price * 10 / 100)).ToString("C")
-                                                         )
-                                                                </p>
-
-                                                                <label for="cancellationReason" class="form-label">Reason for Cancellation</label>
-                                                                <textarea name="cancellationReason" class="form-control" required></textarea>
-                                                            </div>
-                                                            <button type="submit" class="btn btn-danger">Confirm Cancel</button>
-                                                        </form>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
+                                        
                                     }
                                     else
                                     {
@@ -140,14 +74,7 @@
                                     @if (booking.Status != BookingStatus.Cancelled && (booking.BookingDate - DateTime.Now).TotalHours >= 24)
                                     {
                                         <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#rescheduleModal-@booking.Id" onclick="loadRescheduleModal(@booking.Id)">Reschedule</button>
-                                        <!-- Reschedule Modal -->
-                                        <div class="modal fade" id="rescheduleModal-@booking.Id" tabindex="-1" aria-hidden="true">
-                                            <div class="modal-dialog">
-                                                <div class="modal-content" id="rescheduleModalContent-@booking.Id">
-                                                    <!-- Content will be loaded dynamically -->
-                                                </div>
-                                            </div>
-                                        </div>
+                                        
                                     }
                                     else
                                     {
@@ -157,16 +84,118 @@
                             </div>
                         </div>
                     </div>
+
                 </div>
-                
+                <!-- Cancel Modal -->
+                <div class="modal fade" id="cancelModal-@booking.Id" tabindex="-1" aria-labelledby="cancelModalLabel-@booking.Id" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Cancel Booking</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form asp-action="CancelBooking" method="post">
+                                    <input type="hidden" name="bookingId" value="@booking.Id" />
+                                    <div class="mb-3">
+                                        <p>
+                                            Refund Amount: @(
+                                    (booking.Service.Price - (booking.Service.Price * 10 / 100)).ToString("C")
+                                    )
+                                        </p>
+
+                                        <label for="cancellationReason" class="form-label">Reason for Cancellation</label>
+                                        <textarea name="cancellationReason" class="form-control" required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-danger">Confirm Cancel</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reschedule Modal -->
+                <div class="modal fade" id="rescheduleModal-@booking.Id" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content" id="rescheduleModalContent-@booking.Id">
+                            <!-- Content will be loaded dynamically -->
+                        </div>
+                    </div>
+                </div>
+                    <!-- Booking Details Modal -->
+                    <div class="modal fade" id="detailsModal-@booking.Id" tabindex="-1" aria-labelledby="detailsModalLabel-@booking.Id" aria-hidden="true">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="detailsModalLabel-@booking.Id">Booking Details</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <h6><strong>Service Name:</strong> @booking.Service.ServiceName</h6>
+                                    <p><strong>Price:</strong> ₹@booking.Service.Price</p>
+                                    <p><strong>Booking Date:</strong> @booking.BookingDate.ToString("dd-MM-yyyy")</p>
+                                    <p><strong>Service Date:</strong> @booking.BookingDate.ToString("dd-MM-yyyy")</p>
+                                    <p><strong>Status:</strong> @booking.Status</p>
+                                    <p><strong>User Name:</strong> @booking.user.UserName</p>
+                                    @* <p><strong>Address:</strong> @booking.user.Address</p> *@
+                                    <p><strong>Cancellation Policy:</strong> Cancellation and reschedule are allowed at least 24 hours before the service date.</p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <!-- Review Modal -->
+                <div class="modal fade" id="reviewModal-@booking.Id" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Review @booking.Service.ServiceName</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form asp-action="SubmitReview" method="post">
+                                    <input type="hidden" name="bookingId" value="@booking.Id" />
+                                    <input type="hidden" name="serviceId" value="@booking.Service.Id" />
+                                    <input type="hidden" name="UserId" value="@booking.UserId" />
+                                    <div class="mb-3">
+                                        <label for="reviewText-@booking.Id" class="form-label ">Your Review</label>
+                                        <textarea id="reviewText-@booking.Id"
+                                                  name="reviewText"
+                                                  class="form-control"
+                                                  required></textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="rating-@booking.Id" class="form-label">Rating (1-5)</label>
+                                        <select id="rating-@booking.Id"
+                                                name="rating"
+                                                class="form-select"
+                                                required>
+                                            <option value="1">1</option>
+                                            <option value="2">2</option>
+                                            <option value="3">3</option>
+                                            <option value="4">4</option>
+                                            <option value="5">5</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Submit Review</button>
+                                </form>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+  
             }
            </div>
+        
 
         <script>
             function loadRescheduleModal(bookingId) {
                 $.get('/Profile/GetRescheduleModal', { bookingId: bookingId }, function (response) {
                     $('#rescheduleModalContent-' + bookingId).html(response);
-                });
+                });  
             }
         </script>
 
@@ -178,4 +207,5 @@
         </div>
     }
 </div>
+
 
