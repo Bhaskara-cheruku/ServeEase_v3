@@ -40,37 +40,3 @@
     </tbody>
 </table>
 </div>
-@* <table>
-    <thead>
-        <tr>
-            <th>Service Name</th>
-            <th>Price</th>
-            <th>Provider</th>
-            <th>Business Name</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var service in Model)
-        {
-            <tr>
-                <td>@service.ServiceName</td>
-                <td>@service.Price</td>
-                <td>@service.ProviderName</td>
-                <td>@service.BusinessName</td>
-                <td>
-                    <!-- Update Form -->
-                    <form method="post" asp-controller="Admin" asp-action="UpdatePrice">
-                        <input type="hidden" name="ServiceId" value="@service.Id" />
-                        <select name="ActionType" class="form-select">
-                            <option value="addPrice">Add Price</option>
-                            <option value="addDiscount">Add Discount</option>
-                        </select>
-                        <input type="number" name="AdjustmentValue" class="form-control" placeholder="Enter amount" required />
-                        <button type="submit" class="btn btn-success btn-sm">Save</button>
-                    </form>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table> *@

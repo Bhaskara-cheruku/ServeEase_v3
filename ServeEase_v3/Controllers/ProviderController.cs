@@ -1,8 +1,4 @@
-﻿using System.Data;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
-using Microsoft.CodeAnalysis.Host.Mef;
-using ServeEase_v3.Models;
-
+﻿
 namespace ServeEase_v3.Controllers
 {
     [Authorize(Roles = "Provider")]
@@ -11,11 +7,13 @@ namespace ServeEase_v3.Controllers
         private readonly ApplicationDbContext _context;
         private readonly IProviderService _providerService;
         private readonly UserProfileService _profileService;
-        public ProviderController(ApplicationDbContext context, IProviderService providerService,UserProfileService profileService)
+        private readonly IBookingService _bookingService;
+        public ProviderController(ApplicationDbContext context, IProviderService providerService,UserProfileService profileService,IBookingService bookingservice)
         {
             _context = context;
             _providerService = providerService;
             _profileService = profileService;
+            _bookingService = bookingservice;
         }
 
         
@@ -64,7 +62,6 @@ namespace ServeEase_v3.Controllers
             return Ok(ModelState);
         }
 
-        //[HttpGet("Service/GetServiceImage/{serviceName}")]
 
         [HttpGet]
         public IActionResult Test()
@@ -108,12 +105,10 @@ namespace ServeEase_v3.Controllers
 
             if (!result.Success)
             {
-                // If deletion failed, add the error to the model state and redirect to manage services
                 ModelState.AddModelError(string.Empty, result.ErrorMessage);
-                return RedirectToAction("ManageServices", new { providerId = result.ProviderId }); // Assuming providerId is available in the context
+                return RedirectToAction("ManageServices", new { providerId = result.ProviderId }); 
             }
 
-            // If deletion succeeded, redirect to manage services
             return RedirectToAction("ManageServices", new { providerId = result.ProviderId });
 
         }
@@ -122,82 +117,7 @@ namespace ServeEase_v3.Controllers
 
 
 
-        //[HttpGet]
-        //public async Task<IActionResult> EditService(int id)
-        //{
-        //    var service = await _context.Services.FirstOrDefaultAsync(s => s.Id == id);
-        //    if (service == null)
-        //    {
-        //        return NotFound();
-        //    }
-        //    var Brands = await _context.Brands.ToListAsync();
-        //    List<BrandViewModel> existedBrands = new List<BrandViewModel>();
-        //    foreach (var brands in Brands)
-        //    {
-        //        existedBrands.Add ( new BrandViewModel
-        //        {
-        //            BrandId = brands.Id,
-        //            BrandName = brands.Name
-        //        });
-        //       }
-        //    // Map service data to ViewModel
-        //    var viewModel = new ServiceViewModel
-        //    {
-        //        ServiceId = service.Id,
-        //        ProviderId = service.ProviderId,
-        //        ServiceName = service.ServiceName,
-        //        Category = service.Category,
-        //        Description = service.Description,
-        //        Price = service.Price,
-        //        Brands = existedBrands,
-        //        SelectedBrands = service.Brands 
-        //    };
-
-        //    return View(viewModel);
-        //}
-        //[HttpPost]
-        //public async Task<IActionResult> EditService(ServiceViewModel updatedService)
-        //{
-        //    if (ModelState.IsValid)
-        //    {
-        //        var service = await _context.Services.FirstOrDefaultAsync(s => s.Id == updatedService.ServiceId);
-        //        if (service == null)
-        //        {
-        //            return NotFound();
-        //        }
-
-        //        // Update service properties
-        //        service.ServiceName = updatedService.ServiceName;
-        //        service.Category = updatedService.Category;
-        //        service.Description = updatedService.Description;
-        //        service.Price = updatedService.Price;
-
-        //        // Update selected brands
-        //        service.Brands = updatedService.SelectedBrands;
-
-        //        // Handle image upload
-        //        if (updatedService.Image != null)
-        //        {
-        //            using var memoryStream = new MemoryStream();
-        //            await updatedService.Image.CopyToAsync(memoryStream);
-        //            service.Image = memoryStream.ToArray();
-        //        }
-
-        //        _context.Services.Update(service);
-        //        await _context.SaveChangesAsync();
-
-        //        return RedirectToAction("ManageServices", new { providerId = updatedService.ProviderId });
-        //    }
-
-        //    // Reload brands for the dropdown in case of validation errors
-        //    updatedService.Brands = await _context.Brands
-        //        .Select(b => new BrandViewModel { BrandId = b.Id, BrandName = b.Name })
-        //        .ToListAsync();
-
-        //    return View(updatedService);
-        //}
-
-        // GET: Provider/UpdateService/5
+        
 
         [HttpGet]
         public async Task<IActionResult> UpdateService(int ProviderId,int ServiceId)
@@ -233,34 +153,7 @@ namespace ServeEase_v3.Controllers
 
 
         [HttpGet]
-        //public async Task<IActionResult> ViewDetails(int id)
-        //{
-        //    var service = await _context.Services
-        //        .Include(s => s.Provider)
-        //        .FirstOrDefaultAsync(s => s.Id == id);
-        //    var reviews =  await _context.reviews.Where(r => r.ServiceId == id).ToListAsync();
-        //    if (service == null)
-        //    {
-        //        return NotFound();
-        //    }
-        //    var ServicePrice = (decimal)service.OriginalPrice;
-        //    var model = new ServiceViewModel
-        //    {
-        //        ServiceId = service.Id,
-        //        ServiceName = service.ServiceName,
-        //        Category = service.Category,
-        //        Description = service.Description,
-        //        Price = ServicePrice,
-        //        SelectedBrands = service.Brands,
-        //        Reviews = reviews,
-        //    };
-        //    var brands = await _context.Brands
-        //                       .Where(b => model.SelectedBrands.Contains(b.Id))
-        //                       .ToListAsync();
-        //    ViewBag.Provider = service.Provider?.BusinessName;
-        //    ViewBag.Brands = brands;
-        //    return View(model);
-        //}
+        
 
         public async Task<IActionResult> ViewDetails(int providerId,int serviceId)
         {
@@ -268,106 +161,7 @@ namespace ServeEase_v3.Controllers
             return View(model);
         }
 
-        //[HttpGet]
-        //public IActionResult ManageAvailability(int providerId)
-        //{
-        //    var existingAvailabilities = _context.Availabilities
-        //        .Where(a => a.ProviderId == providerId)
-        //        .ToList();
-
-        //    var model = new ProviderAvailabilityViewModel
-        //    {
-        //        ProviderId = providerId,
-        //        ExistingAvailabilities = existingAvailabilities
-        //    };
-
-        //    return View(model);
-        //}
-        //[HttpPost]
-        //public async Task<IActionResult> ManageAvailability(ProviderAvailabilityViewModel model, string availableDates)
-        //{
-        //    if (ModelState.IsValid)
-        //    {
-        //        foreach (DateTime date in model.AvailableDates) {
-        //            if (date <= DateTime.Now)
-        //            {
-        //                ModelState.AddModelError(string.Empty, "Date should be in future");
-        //                return View(model);
-        //            }
-        //        }
-
-        //        if (!string.IsNullOrEmpty(availableDates))
-        //        {
-        //            model.AvailableDates = availableDates.Split(',')
-        //                .Select(date => DateTime.ParseExact(date.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture))
-        //                .ToList();
-        //            model.AvailableDates = availableDates.Split(',')
-        //            .Select(date =>
-        //            {
-        //                DateTime parsedDate;
-        //                return DateTime.TryParseExact(date.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out parsedDate)
-        //                ? parsedDate
-        //        : (DateTime?)null;
-        //            })
-        //            .Where(d => d.HasValue)
-        //            .Select(d => d.Value)
-        //            .ToList();
-        //        }
-
-        //        if (model.AvailableDates != null && model.AvailableDates.Any())
-        //        {
-        //            foreach (var date in model.AvailableDates)
-        //            {
-        //                var existingAvailability = _context.Availabilities
-        //                    .FirstOrDefault(a => a.ProviderId == model.ProviderId && a.AvailableDate.Date == date.Date);
-
-        //                if (existingAvailability == null)
-        //                {
-        //                    var availability = new Availability
-        //                    {
-        //                        ProviderId = model.ProviderId,
-        //                        AvailableDate = date,
-        //                        MaxBookings = model.MaxBookings
-        //                    };
-        //                    _context.Availabilities.Add(availability);
-        //                }
-        //                else
-        //                {
-        //                    existingAvailability.MaxBookings = model.MaxBookings;
-        //                }
-        //            }
-
-        //            await _context.SaveChangesAsync();
-        //            return RedirectToAction("ManageAvailability", new { providerId = model.ProviderId });
-        //        }
-        //        else
-        //        {
-
-        //            ModelState.AddModelError(string.Empty, "Please select the future date and please make ensure that Max Bookings per Day should greater that 1");
-
-        //            return RedirectToAction("ManageAvailability", new { providerId = model.ProviderId });
-        //        }
-
-        //    }
-
-        //    ModelState.AddModelError("", "Please select at least one available date.");
-        //    model.ExistingAvailabilities = _context.Availabilities
-        //        .Where(a => a.ProviderId == model.ProviderId)
-        //        .ToList();
-        //    return View(model);
-        //}
-
-        //[HttpPost]
-        //public async Task<IActionResult> DeleteAvailability(int id)
-        //{
-        //    var availability = _context.Availabilities.Find(id);
-        //    if (availability != null)
-        //    {
-        //        _context.Availabilities.Remove(availability);
-        //        await _context.SaveChangesAsync();
-        //    }
-        //    return RedirectToAction("ManageAvailability", new { providerId = availability.ProviderId });
-        //}
+        
 
         public async Task<IActionResult> EditDetails(string UserId)
         {
@@ -421,67 +215,14 @@ namespace ServeEase_v3.Controllers
 
 
 
-        //public async Task<IActionResult> ProviderBookings(int providerId)
-        //{
-        //    var bookings = await _context.Bookings
-        //        .Include(b => b.Service)
-        //        .Where(b => b.Service.ProviderId == providerId)
-        //        .ToListAsync();
-
-        //    return View(bookings);
-        //}
-
-
-        //[HttpGet]
-        //public IActionResult TodayBookings(int providerId)
-        //{
-        //    var today = DateTime.Today;
-
-        //    // Fetch bookings for the provider's services
-        //    var bookings = _context.Bookings
-        //        .Include(b => b.Service)
-        //        .Where(b => b.Service.ProviderId == providerId && b.BookingDate.Date == today)
-        //        .Select(b => new ProviderBookingsViewModel
-        //        {
-        //            BookingId = b.Id,
-        //            ServiceName = b.Service.ServiceName,
-        //            CustomerName = b.user.UserName,
-        //            CustomerContact = b.user.PhoneNumber,
-        //            BookingDate = b.BookingDate
-        //        }).ToList();
-
-        //    ViewBag.ProviderId = providerId;
-        //    return View(bookings);
-        //}
-        //[HttpGet]
-        //public IActionResult BookingHistory(int providerId)
-        //{
-        //    var today = DateTime.Today;
-
-        //    // Fetch past bookings for the provider's services
-        //    var bookings = _context.Bookings
-        //        .Include(b => b.Service)
-        //        .Where(b => b.Service.ProviderId == providerId && b.BookingDate.Date < today)
-        //        .Select(b => new ProviderBookingsViewModel
-        //        {
-        //            BookingId = b.Id,
-        //            ServiceName = b.Service.ServiceName,
-        //            CustomerName = b.user.UserName,
-        //            CustomerContact = b.user.PhoneNumber,
-        //            BookingDate = b.BookingDate
-
-        //        }).ToList();
-
-        //    ViewBag.ProviderId = providerId;
-        //    return View(bookings);
-        //}
 
 
         [HttpGet]
         public IActionResult TodayBookings(int providerId)
         {
             var bookings = _providerService.GetTodayBookings(providerId);
-            ViewBag.ProviderId = providerId;
+            
+            ViewData["ProviderID"] = providerId;
             return View(bookings);
         }
 
@@ -492,6 +233,58 @@ namespace ServeEase_v3.Controllers
             ViewBag.ProviderId = providerId;
             return View(bookings);
         }
+
+
+
+        [HttpPost]
+        public async Task<IActionResult> StartService(int bookingId, string customerEmail, int providerId)
+        {
+            await _bookingService.GenerateAndSendOtpAsync(bookingId, customerEmail);
+            TempData["BookingId"] = bookingId;
+            return RedirectToAction("EnterOtp", new { bookingId, actionType = "Start",providerId = providerId});
+        }
+
+        [HttpGet]
+        public IActionResult EnterOtp(int bookingId, string actionType,int providerId)
+        {
+            ViewBag.ActionType = actionType;
+            ViewData["ProviderID"] = providerId;
+            return View("EnterOtp", bookingId);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> VerifyOtp(int bookingId, string enteredOtp, string actionType,int ProviderId)
+        {
+            bool isVerified = await _bookingService.VerifyOtp(bookingId, enteredOtp);
+    
+            if (isVerified)
+            {
+                if (actionType == "Start")
+                {
+                    TempData["SuccessMessage"] = "Service started successfully!";
+                    return RedirectToAction("TodayBookings", new { providerId = ProviderId, Isstarted = true });
+                }
+                else if (actionType == "End")
+                {
+                    await _bookingService.EndService(bookingId);
+                    TempData["SuccessMessage"] = "Service completed successfully!";
+                    return RedirectToAction("TodayBookings", new { providerId = ProviderId });
+                }
+            }
+
+            TempData["ErrorMessage"] = "Invalid OTP!";
+            return RedirectToAction("EnterOtp", new { bookingId, actionType });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EndService(int bookingId, string customerEmail,int ProviderId)
+        {
+            await _bookingService.GenerateAndSendOtpAsync(bookingId, customerEmail);
+            TempData["BookingId"] = bookingId;
+            return RedirectToAction("EnterOtp", new { bookingId, actionType = "End", providerId = ProviderId });
+        }
+
+
 
     }
 }

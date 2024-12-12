@@ -1,4 +1,4 @@
-﻿@* @model List<Booking>
+﻿@model List<Booking>
 
 @{
     Layout = "_AdminLayout";
@@ -28,57 +28,7 @@
                 <th>Booking Date</th>
                 <th>Price</th>
                 <th>Status</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var booking in Model)
-            {
-                <tr>
-                    <td>@booking.Id</td>
-                    <td>@booking.Service.Provider.BusinessName</td> 
-                    <td>@booking.Service.ServiceName</td>
-                    <td>@booking.BookingDate.ToString("d")</td> 
-                    <td>₹@booking.Service.Price</td>
-                    <td>@booking.Status</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-
- *@
-
-@model List<Booking>
-
-@{
-    Layout = "_AdminLayout";
-}
-<br />
-@{
-    ViewData["Title"] = "User Bookings";
-}
-
-<h2>User Bookings</h2>
-
-@if (ViewData["Message"] != null)
-{
-    <div class="alert alert-info">
-        @ViewData["Message"]
-    </div>
-}
-
-@if (Model != null && Model.Any())
-{
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Booking ID</th>
-                <th>Provider</th>
-                <th>Service Name</th>
-                <th>Booking Date</th>
-                <th>Price</th>
-                <th>Status</th>
-                <th>Cancellation Reason</th> <!-- Added column for cancellation reason -->
+                <th>Cancellation Reason</th> 
             </tr>
         </thead>
         <tbody>
@@ -94,12 +44,12 @@
                     <td>
                         @if (booking.Status == BookingStatus.Cancelled)
                         {
-                            <span>@booking.CancellationReason</span> <!-- Display cancellation reason -->
+                            <span>@booking.CancellationReason</span> 
                             <span>(Refunded)</span>
                         }
                         else
                         {
-                            <span>-</span> <!-- If not canceled, show a dash -->
+                            <span>-</span>
                         }
                     </td>
                 </tr>

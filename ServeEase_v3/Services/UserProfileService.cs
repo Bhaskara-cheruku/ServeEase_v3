@@ -46,18 +46,18 @@ namespace ServeEase_v3.Services
 
         public async Task<bool> UpdateUserAsync(User user, User updatedUser)
         {
-            // Get the latest user from the database to ensure the ConcurrencyStamp is up-to-date
+            
             var currentUser = await _serviceRepository.GetUserAsync(user.Id);
 
             if (currentUser == null)
             {
-                return false; // Handle case where user no longer exists
+                return false; 
             }
             if (currentUser.Email != updatedUser.Email) 
             {
                 currentUser.EmailConfirmed = false;
             }
-            // Update fields
+           
             currentUser.UserName = updatedUser.UserName;
             currentUser.Email = updatedUser.Email;
             currentUser.Street = updatedUser.Street;
@@ -74,7 +74,7 @@ namespace ServeEase_v3.Services
                 currentUser.Photo = updatedUser.Photo;
             }
 
-            // Update using UserManager
+            
             var result = await _userManager.UpdateAsync(currentUser);
 
             if (result.Succeeded)

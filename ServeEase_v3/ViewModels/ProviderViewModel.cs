@@ -9,19 +9,6 @@
         public TimeSpan EndWorkingHour { get; set; }
     }
 
-    //public class ServiceViewModel
-    //{
-    //    public int ServiceId { get; set; }
-    //    public int ProviderId { get; set; }
-    //    public string ServiceName { get; set; }
-    //    public string Category { get; set; }
-    //    public string Description { get; set; }
-    //    public decimal Price { get; set; }
-    //    public IFormFile Image { get; set; }
-    //    public List<BrandViewModel>? Brands { get; set; }
-    //    public List<int>? SelectedBrands { get; set; } = new List<int>();
-    //    public IEnumerable<Review>? Reviews { get; set; }
-    //}
 
     public class ServiceViewModel
     {
@@ -43,19 +30,19 @@
 
         public string Description { get; set; }
 
-        public IFormFile Image { get; set; }  // For image upload
+        public IFormFile Image { get; set; }  
 
         [Range(0.01, 24.00, ErrorMessage = "Estimated duration must be between 0.01 and 24 hours.")]
-        public decimal EstimatedDurationInHours { get; set; } // Approx. time required for the service
+        public decimal EstimatedDurationInHours { get; set; } 
 
-        public string ServiceRadius { get; set; } // Defines the service area/radius (e.g., "5 km", "City-wide")
+        public string ServiceRadius { get; set; }
 
         public string ExperienceDetails { get; set; }
-        public List<int>? SelectedBrands { get; set; } = new List<int>();  // List of selected brand IDs
+        public List<int>? SelectedBrands { get; set; } = new List<int>();  
 
-        public List<BrandViewModel>? Brands { get; set; }  // List of brands for selection in the view
+        public List<BrandViewModel>? Brands { get; set; }  
 
-        public IEnumerable<Review>? Reviews { get; set; }  // Reviews for this service (optional)
+        public IEnumerable<Review>? Reviews { get; set; }  
 
     }
 

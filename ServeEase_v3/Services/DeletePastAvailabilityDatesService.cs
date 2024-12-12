@@ -28,12 +28,12 @@ namespace ServeEase_v3.Services
                         }
                     }
 
-                    // Wait for 24 hours before running the task again
+                   
                     await Task.Delay(TimeSpan.FromDays(1), stoppingToken);
                 }
                 catch (Exception ex)
                 {
-                    // Log the exception (use a logger if configured)
+                   
                     Console.WriteLine($"Error in AvailabilityCleanupService: {ex.Message}");
                 }
             }

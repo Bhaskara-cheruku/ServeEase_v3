@@ -44,7 +44,6 @@ namespace ServeEase_v3.Services
         {
             byte[] imageBytes = null;
 
-            // Check if an image was uploaded
             if (model.Image != null)
             {
                 using (var memoryStream = new MemoryStream())
@@ -62,7 +61,7 @@ namespace ServeEase_v3.Services
                 Category = model.Category,
                 Description = model.Description,
                 ProviderId = model.ProviderId,
-                OriginalPrice = model.OriginalPrice ?? model.Price, // Use original price if provided, else use price
+                OriginalPrice = model.OriginalPrice ?? model.Price, 
                 Image = imageBytes,
                 EstimatedDurationInHours = model.EstimatedDurationInHours,
                 ServiceRadius = model.ServiceRadius,
@@ -372,7 +371,7 @@ namespace ServeEase_v3.Services
             if (slot != null && !slot.IsBooked)
             {
                 slot.IsBooked = true;
-                await _providerRepository.UpdateSlotAsync(slot); // Save the changes
+                await _providerRepository.UpdateSlotAsync(slot);
             }
 
             return slot;

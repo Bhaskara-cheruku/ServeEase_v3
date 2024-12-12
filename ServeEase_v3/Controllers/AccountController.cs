@@ -6,7 +6,6 @@
         private readonly SignInManager<User> _signInManager;
         private readonly EmailSender _emailSender;
         private readonly IProviderService _providerService;
-        //private readonly ApplicationDbContext _context;
         public AccountController(UserManager<User> userManager, SignInManager<User> signInManager, EmailSender emailsender,IProviderService providerService)
         {
             _userManager = userManager;
@@ -69,7 +68,6 @@
                 if (result.Succeeded)
                 {
                     await _userManager.AddToRoleAsync(user, model.Role);
-                    //await _signInManager.SignInAsync(user, isPersistent: false);
                     if (model.Role == "PROVIDER")
                     {
                         await _signInManager.SignInAsync(user, isPersistent: false);

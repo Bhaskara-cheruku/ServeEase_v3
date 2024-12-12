@@ -1,97 +1,12 @@
-﻿@* @model List<ProviderBookingsViewModel>
-@{
-    Layout = "_providerLayout"; // Replace with your actual layout name
-    ViewBag.Title = "Today's Bookings";
-}
-
-<h2>Today's Bookings</h2>
-
-@if (Model.Any())
-{
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th>Booking ID</th>
-                <th>Service Name</th>
-                <th>Customer Name</th>
-                <th>Contact</th>
-                <th>Booking Date</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var booking in Model)
-            {
-                <tr>
-                    <td>@booking.BookingId</td>
-                    <td>@booking.ServiceName</td>
-                    <td>@booking.CustomerName</td>
-                    <td>@booking.CustomerContact</td>
-                    <td>@booking.BookingDate.ToString("yyyy-MM-dd HH:mm")</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-else
-{
-    <p>No bookings found for today.</p>
-}
- *@
-
-@* 
-@model List<ProviderBookingsViewModel>
-@{
-    Layout = "_providerLayout"; // Replace with your actual layout name
-    ViewBag.Title = "Today's Bookings";
-}
-
-<h2 class="text-center mt-4 mb-4">Today's Bookings</h2>
-<div cass=" min-vh-100">
-@if (Model.Any())
-{
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-        @foreach (var booking in Model)
-        {
-            <div class="col">
-                <div class="card shadow-sm h-100 ">
-                    <div class="card-body">
-                        <h5 class="card-title d-flex justify-content-between align-items-center">
-                            <span>Booking ID: <span class="fw-bold text-primary">@booking.BookingId</span></span>
-                            <div class="form-check">
-                                <input type="checkbox" class="form-check-input mark-completed" id="completed-@booking.BookingId" data-booking-id="@booking.BookingId">
-                                <label class="form-check-label" for="completed-@booking.BookingId"></label>
-                            </div>
-                        </h5>
-
-                        <p class="card-text">
-                            <strong>Service:</strong> @booking.ServiceName <br />
-                            <strong>Customer:</strong> @booking.CustomerName <br />
-                            <strong>Contact:</strong> @booking.CustomerContact <br />
-                            <strong>Date:</strong> @booking.BookingDate.ToString("yyyy-MM-dd HH:mm")
-                        </p>
-                    </div>
-                    <div class="card-footer text-black" style="background-color:#d3ebed">
-                        <small>Booking Date: @booking.BookingDate.ToString("MMMM dd, yyyy - HH:mm")</small>
-                    </div>
-                    
-                </div>
-            </div>
-        }
-    </div>
-}
-else
-{
-    <p class="alert alert-info text-center">No bookings found for today.</p>
-}
-</div> *@
-
-
-@model List<ProviderBookingsViewModel>
+﻿@model List<ServeEase_v3.ViewModels.ProviderBookingsViewModel>
 @{
     Layout = "_providerLayout";
     ViewBag.Title = "Today's Bookings";
 }
-
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success mt-3">@TempData["SuccessMessage"]</div>
+}
 <h2 class="text-center mt-4 mb-4">Today's Bookings</h2>
 <div class="container min-vh-100">
     @if (Model.Any())
@@ -102,114 +17,82 @@ else
                 <div class="col">
                     <div class="card shadow-sm h-100">
                         <div class="card-body">
-                            <h5 class="card-title d-flex justify-content-between align-items-center">
-                                <span>Booking ID: <span class="fw-bold text-primary">@booking.BookingId</span></span>
-                                <div class="form-check">
-                                    <input type="checkbox" class="form-check-input mark-completed" id="completed-@booking.BookingId" data-booking-id="@booking.BookingId">
-                                    <label class="form-check-label" for="completed-@booking.BookingId"></label>
-                                </div>
+                            <h5 class="card-title">
+                                Booking ID: <span class="fw-bold text-primary">@booking.BookingId</span>
                             </h5>
 
                             <p class="card-text">
                                 <strong>Service:</strong> @booking.ServiceName <br />
                                 <strong>Customer:</strong> @booking.CustomerName <br />
-                                <strong>Contact:</strong> @booking.CustomerContact <br />
-                                <strong>Date:</strong> @booking.BookingDate.ToString("yyyy-MM-dd HH:mm")
+                                <strong>Date:</strong> @booking.BookingDate.ToString("yyyy-MM-dd HH:mm")<br />
+                                <strong>Slot Time:</strong> @booking.StartTime - @booking.EndTime
+
                             </p>
 
-                            <!-- Start Service Button -->
-                            <button class="btn btn-success start-service-btn" data-booking-id="@booking.BookingId">Start Service</button>
-
-                            <!-- OTP Input and Verify Button (Initially Hidden) -->
-                            <div class="mt-3 otp-section" id="otp-section-@booking.BookingId" style="display: none;">
-                                <input type="text" class="form-control otp-input" placeholder="Enter OTP" id="otp-input-@booking.BookingId" />
-                                <button class="btn btn-primary mt-2 verify-otp-btn" data-booking-id="@booking.BookingId">Verify OTP</button>
+                            <!-- Unique Modal for Each Booking -->
+                            <div class="modal fade" id="ViewUserDetailsModal-@booking.BookingId" tabindex="-1" aria-labelledby="ViewUserDetailsModalLabel-@booking.BookingId" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="ViewUserDetailsModalLabel-@booking.BookingId">User Details</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body" id="userDetailsContent">
+                                            <strong>Customer:</strong> @booking.CustomerName <br />
+                                            <strong>Mobile:</strong> @booking.CustomerPhone <br />
+                                            <strong>Email:</strong> @booking.CustomerEmail<br />
+                                            <strong>Address:</strong>
+                                            <p>
+                                                @booking.CustomerAddress.AddressLine1,
+                                                @booking.CustomerAddress.AddressLine2,
+                                                @booking.CustomerAddress.City,
+                                                @booking.CustomerAddress.PostalCode
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
-                            <!-- Timer Display (Initially Hidden) -->
-                            <div class="mt-3 timer" id="timer-@booking.BookingId" style="display: none;">
-                                <strong>Service Timer:</strong> <span class="text-danger" id="timer-display-@booking.BookingId">00:00:00</span>
-                            </div>
+                            <div style="display: flex; flex-direction: row; justify-content: space-around">
+                                <div>
+                                    <!-- Start Service Form -->
+                                    <form method="post" asp-action="StartService">
+                                        <input type="hidden" name="bookingId" value="@booking.BookingId" />
+                                        <input type="hidden" name="customerEmail" value="@booking.CustomerEmail" />
+                                        <input type="hidden" name="providerId" value="@booking.ProviderId" />
+                                        <button type="submit" class="btn btn-success">Start Service</button>
+                                    </form>
 
-                            <!-- End Service Button (Initially Disabled) -->
-                            <button class="btn btn-danger mt-3 end-service-btn" data-booking-id="@booking.BookingId" disabled>End Service</button>
+                                    <!-- End Service Form -->
+                                    <form method="post" asp-action="EndService" class="mt-3">
+                                        <input type="hidden" name="bookingId" value="@booking.BookingId" />
+                                        <input type="hidden" name="customerEmail" value="@booking.CustomerEmail" />
+                                        <input type="hidden" name="providerId" value="@booking.ProviderId" />
+                                        <button type="submit" class="btn btn-danger" @(booking.IsServiceStarted ? "" : "disabled")>End Service</button>
+                                    </form>
+                                </div>
+                                <div style="margin-top: 20px;">
+                                    <!-- Updated Button with Unique Modal Target -->
+                                    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#ViewUserDetailsModal-@booking.BookingId">
+                                        View Details
+                                    </button>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="card-footer text-black" style="background-color:#d3ebed">
+                        <div class="card-footer text-black" style="background-color: #d3ebed">
                             <small>Booking Date: @booking.BookingDate.ToString("MMMM dd, yyyy - HH:mm")</small>
                         </div>
                     </div>
                 </div>
             }
+
         </div>
     }
     else
     {
         <p class="alert alert-info text-center">No bookings found for today.</p>
     }
+
 </div>
 
-@section Scripts {
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            // Track timers for each booking
-            let timers = {};
-
-            // Start Service Button Click
-            document.querySelectorAll(".start-service-btn").forEach(button => {
-                button.addEventListener("click", function () {
-                    const bookingId = button.dataset.bookingId;
-                    // Show OTP input section
-                    document.getElementById(`otp-section-${bookingId}`).style.display = "block";
-                    // Optionally: Send OTP via AJAX request
-                    alert(`OTP sent to user's email for Booking ID: ${bookingId}`);
-                });
-            });
-
-            // Verify OTP Button Click
-            document.querySelectorAll(".verify-otp-btn").forEach(button => {
-                button.addEventListener("click", function () {
-                    const bookingId = button.dataset.bookingId;
-                    const otpInput = document.getElementById(`otp-input-${bookingId}`).value;
-                    if (otpInput === "1234") { // Example OTP validation
-                        alert("OTP verified. Service started.");
-                        document.getElementById(`otp-section-${bookingId}`).style.display = "none";
-                        document.querySelector(`.end-service-btn[data-booking-id='${bookingId}']`).disabled = false;
-                        startTimer(bookingId);
-                    } else {
-                        alert("Invalid OTP. Please try again.");
-                    }
-                });
-            });
-
-            // End Service Button Click
-            document.querySelectorAll(".end-service-btn").forEach(button => {
-                button.addEventListener("click", function () {
-                    const bookingId = button.dataset.bookingId;
-                    stopTimer(bookingId);
-                    alert(`Service completed for Booking ID: ${bookingId}`);
-                    // Optionally: Send OTP again for final verification via AJAX
-                });
-            });
-
-            // Start Timer Function
-            function startTimer(bookingId) {
-                let seconds = 0;
-                document.getElementById(`timer-${bookingId}`).style.display = "block";
-                timers[bookingId] = setInterval(() => {
-                    seconds++;
-                    const hrs = String(Math.floor(seconds / 3600)).padStart(2, '0');
-                    const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
-                    const secs = String(seconds % 60).padStart(2, '0');
-                    document.getElementById(`timer-display-${bookingId}`).textContent = `${hrs}:${mins}:${secs}`;
-                }, 1000);
-            }
-
-            // Stop Timer Function
-            function stopTimer(bookingId) {
-                clearInterval(timers[bookingId]);
-                document.getElementById(`timer-${bookingId}`).style.display = "none";
-            }
-        });
-    </script>
-}

@@ -50,43 +50,26 @@ namespace ServeEase_v3.Services
         {
             return await _adminRepository.GetAllUsers();
         }
-        //public async Task<List<ServiceAdminViewModel>> GetServicesAsync()
-        //{
-
-        //        var services = await _adminRepository.GetApprovedServicesAsync();
-
-        //        List<ServiceAdminViewModel> availableServices = services.Select(s => new ServiceAdminViewModel
-        //        {
-        //            Id = s.Id,
-        //            ServiceName = s.ServiceName,
-        //            Price = s.Price,
-        //            ProviderName = s.Provider.User.UserName,
-        //            BusinessName = s.Provider.BusinessName,
-        //            OriginalPrice = s.OriginalPrice
-        //        }).ToList();
-
-        //    return availableServices;
-
-        //}
+        
         public async Task<List<ServiceAdminViewModel>> GetServicesAsync()
         {
-            // Fetch services from the repository
+            
             var services = await _adminRepository.GetApprovedServicesAsync();
 
-            // Check if the services list is null or empty
+           
             if (services == null || !services.Any())
             {
-                return new List<ServiceAdminViewModel>(); // Return an empty list if no services found
+                return new List<ServiceAdminViewModel>(); 
             }
 
-            // Map the data to the ServiceAdminViewModel
+            
             var availableServices = services.Select(s => new ServiceAdminViewModel
             {
                 Id = s.Id,
                 ServiceName = s.ServiceName,
                 Price = s.Price,
-                ProviderName = s.Provider?.User?.UserName ?? "Unknown", // Handle potential nulls in navigation properties
-                BusinessName = s.Provider?.BusinessName ?? "Unknown", // Handle potential nulls
+                ProviderName = s.Provider?.User?.UserName ?? "Unknown", 
+                BusinessName = s.Provider?.BusinessName ?? "Unknown",
                 OriginalPrice = s.OriginalPrice
             }).ToList();
 
@@ -96,7 +79,7 @@ namespace ServeEase_v3.Services
 
         public async Task<bool> UpdatePriceAsync(int serviceId, string actionType, decimal adjustmentValue)
         {
-            // Fetch the service
+          
             
             List<Service> services = await _adminRepository.GetApprovedServicesAsync();
             
@@ -113,7 +96,7 @@ namespace ServeEase_v3.Services
                 return false; 
             }
 
-            // Adjust the price based on actionType
+         
             if (actionType == "addPrice")
             {
                 service.Price += adjustmentValue;
@@ -122,11 +105,10 @@ namespace ServeEase_v3.Services
             {
                 if (service.OriginalPrice.HasValue && service.OriginalPrice > 0)
                 {
-                    service.Price -= (service.Price * adjustmentValue) / 100; // Apply discount as percentage
+                    service.Price -= (service.Price * adjustmentValue) / 100; 
                 }
             }
 
-            // Update the service
             
            bool result =  await _adminRepository.UpdateServiceAsync(service);
             if (!result)
@@ -158,7 +140,7 @@ namespace ServeEase_v3.Services
             bool isSaved = await _adminRepository.UpdateUserStatus(user);
             if (isSaved)
             {
-                // Determine the email subject and message based on the block status
+                
                 string subject = user.IsBlocked
                     ? "Your ServeEase Account Was Blocked"
                     : "Your ServeEase Account Was Unblocked";
@@ -167,7 +149,7 @@ namespace ServeEase_v3.Services
                     ? $"Dear {user.UserName},\n\nWe regret to inform you that your account has been blocked for the following reason:\n\n{reason}\n\nThank you for your understanding.\n\nRegards,\nServeEase Team"
                     : $"Dear {user.UserName},\n\nWe are pleased to inform you that your account has been unblocked. You can now access all services on ServeEase.\n\nIf you have any questions, please feel free to contact us.\n\nRegards,\nServeEase Team";
 
-                // Send the email
+                
                 await _emailSender.SendEmailAsync(user.Email, subject, message);
             }
             return isSaved;
@@ -180,7 +162,7 @@ namespace ServeEase_v3.Services
                 return false;
             }
 
-            // Toggle block status
+          
             provider.User.IsBlocked = !provider.User.IsBlocked;
             bool isSaved = await _adminRepository.UpdateProviderStatus(provider);
 

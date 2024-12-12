@@ -13,5 +13,9 @@
         Task<bool> RescheduleBookingAsync(RescheduleViewModel model);
         Task<Service> GetRebookingService(int ServiceId);
         Task<List<Slot>> GetSlotsbyIdAsync(List<CartItemViewModel> model);
+        Task<string> GenerateAndSendOtpAsync(int bookingId, string customerEmail);
+        Task<bool> VerifyOtp(int bookingId, string enteredOtp);
+        Task EndService(int bookingId);
+
     }
 }

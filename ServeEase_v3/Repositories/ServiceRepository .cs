@@ -57,10 +57,7 @@ namespace ServeEase_v3.Repositories
                 .Select(a => a.AvailableDate)
                 .ToListAsync();
         }
-        //public async Task<Service> GetServiceAsync(int serviceId)
-        //{
-        //    return await _context.Services.Include(s => s.Provider).FirstOrDefaultAsync(s => s.Id == serviceId);
-        //}
+        
 
         public async Task<bool> IsServiceAvailableAsync(int providerId, DateTime date)
         {
@@ -103,19 +100,32 @@ namespace ServeEase_v3.Repositories
             await _context.SaveChangesAsync();
         }
 
+        
+
         public async Task<Booking> GetBookingByIdAsync(int bookingId)
         {
+            
             List<Booking> bookings = UserBookings;
-            Booking booking = null;
-            foreach(var b in bookings)
+
+            if (bookings != null)
             {
-                if(b.Id == bookingId)
+                
+                Booking bookingFromUserBookings = bookings
+                    .Where(b => b != null && b.Id == bookingId)
+                    .FirstOrDefault();
+
+                if (bookingFromUserBookings != null)
                 {
-                    booking = b; break;
+                    return bookingFromUserBookings;
                 }
             }
-            return booking;
+
+           
+            return await _context.Bookings.Include(b=>b.Service).FirstOrDefaultAsync(b => b.Id == bookingId);
         }
+
+
+
         public async Task UpdateBookingAsync(Booking booking)
         {
             _cache.Remove($"BookingCache_{booking.Service.ProviderId}");
@@ -139,10 +149,7 @@ namespace ServeEase_v3.Repositories
         {
             return await _context.Users.Include(u => u.Addresses).FirstOrDefaultAsync(u => u.Id == UserId);
 }
-        //public async Task<UserAddress> GetAddressAsync(int AddresId)
-        //{
-        //    return await _context.UserAddresses.Where(u => u.Id == AddresId).FirstOrDefaultAsync();
-        //}
+        
 
         public async Task<List<Slot>> GetAvailableSlotsAsync(int serviceId,DateTime ServiceDate)
         {
@@ -163,17 +170,30 @@ namespace ServeEase_v3.Repositories
         public async Task UpdateUserAsync(User user)
         {
             var result = await _userManager.UpdateAsync(user);
-            //await _context.SaveChangesAsync();
+            
         }
-        //public async Task AddUSerAddres(UserAddress address)
-        //{
-        //    _context.UserAddresses.Add(address);
-        //    await _context.SaveChangesAsync();
-        //}
+        
         public async Task AddUserAddressAsync(UserAddress address)
         {
             _context.UserAddresses.Add(address);
             await _context.SaveChangesAsync();
+        }
+
+
+        public void StoreOtp(int bookingId, string otp)
+        {
+            _cache.Set(bookingId, otp, TimeSpan.FromMinutes(10));
+        }
+
+        public string RetrieveOtp(int bookingId)
+        {
+            _cache.TryGetValue(bookingId, out string otp);
+            return otp;
+        }
+
+        public void RemoveOtp(int bookingId)
+        {
+            _cache.Remove(bookingId);
         }
 
     }

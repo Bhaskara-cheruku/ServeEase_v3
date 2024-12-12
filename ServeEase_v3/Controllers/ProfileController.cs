@@ -415,7 +415,7 @@ namespace ServeEase_v3.Controllers
         [HttpGet]
         public async Task<IActionResult> ViewAvailableSlots(int providerId, DateTime date, decimal serviceDuration)
         {
-            // Convert the decimal serviceDuration to TimeSpan
+            
             TimeSpan parsedServiceDuration = TimeSpan.FromHours((double)serviceDuration);
 
             try
@@ -428,10 +428,7 @@ namespace ServeEase_v3.Controllers
                 return BadRequest(ex.Message);
             }
         }
-
-
-
-        // Action method to book a slot
+        
         [HttpPost]
         public async Task<IActionResult> BookSlot(int slotId)
         {

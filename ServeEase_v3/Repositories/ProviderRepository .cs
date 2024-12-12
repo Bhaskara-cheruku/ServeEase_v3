@@ -46,14 +46,7 @@ namespace ServeEase_v3.Repositories
         private static ICollection<Service> providerServices = null;
         public async Task<Provider> GetProviderWithServicesAsync(int providerId)
         {
-            //var model = await _context.Providers
-            //    .Include(p => p.Services)
-            //    .FirstOrDefaultAsync(p => p.Id == providerId);
-
-            //providerServices = model.Services;
-
-            //return model;
-
+            
             if (!_cache.TryGetValue($"ProviderWithServices_{providerId}", out Provider cachedProvider))
             {
                
@@ -167,17 +160,29 @@ namespace ServeEase_v3.Repositories
         public List<ProviderBookingsViewModel> GetTodayBookings(int providerId)
         {
             
-            var today = DateTime.Today.AddDays(1);
-            var bookings = GetBookings(providerId)
-                .Where(b => b.Service.ProviderId == providerId && b.BookingDate.Date == today)
-                .Select(b => new ProviderBookingsViewModel
-                {
-                    BookingId = b.Id,
-                    ServiceName = b.Service.ServiceName,
-                    CustomerName = b.user.UserName,
-                    CustomerContact = b.user.PhoneNumber,
-                    BookingDate = b.BookingDate
-                }).ToList();
+            var today = DateTime.Today;
+            var bookings = (from b in GetBookings(providerId)
+                            join s in _context.ServiceSlots on b.SlotId equals s.Id
+                            where b.Service.ProviderId == providerId
+                                  && b.BookingDate.Date == today
+                                  && b.Status == BookingStatus.confirmed
+                            orderby s.StartTime
+                            select new ProviderBookingsViewModel
+                            {
+                                BookingId = b.Id,
+                                ServiceName = b.Service.ServiceName,
+                                CustomerName = b.user.UserName,
+                                CustomerContact = b.user.PhoneNumber,
+                                BookingDate = b.BookingDate,
+                                CustomerEmail = b.user.Email,
+                                CustomerPhone = b.user.PhoneNumber,
+                                CustomerAddress = b.BookingAddress,
+                                ProviderId = b.Service.ProviderId,
+                                IsServiceStarted = b.IsServiceStarted,
+                                StartTime = s.StartTime,
+                                EndTime = s.EndTime
+                            }).ToList();
+
 
             return bookings;
         }
@@ -189,14 +194,15 @@ namespace ServeEase_v3.Repositories
                 bookings = _context.Bookings
                     .Include(b => b.Service)
                     .Include(b => b.user)
+                    .Include(b=>b.BookingAddress)
                     .Where(b => b.Service.ProviderId ==  ProviderID)
                     .ToList();
 
-                // Set cache with a timeout or sliding expiration
+                
                 var cacheOptions = new MemoryCacheEntryOptions
                 {
-                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30), // Cache timeout
-                    SlidingExpiration = TimeSpan.FromMinutes(10) // Refresh if accessed
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30), 
+                    SlidingExpiration = TimeSpan.FromMinutes(10)
                 };
 
                 _cache.Set($"BookingCache_{ProviderID}", bookings, cacheOptions);

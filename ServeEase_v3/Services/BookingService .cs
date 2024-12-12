@@ -9,13 +9,16 @@ namespace ServeEase_v3.Services
         private readonly IServiceRepository _serviceRepository;
         private readonly IMemoryCache _cache;
         private readonly IProviderRepository _providerRepository;
-       
-        public BookingService(IServiceRepository serviceRepository, IMemoryCache cache, IProviderRepository providerRepository)
+        private static readonly Random _random = new Random();
+        private readonly EmailSender _emailSender;
+
+        public BookingService(IServiceRepository serviceRepository, IMemoryCache cache, IProviderRepository providerRepository,EmailSender emailSender)
         {
             _serviceRepository = serviceRepository;
             _cache = cache;
             _providerRepository = providerRepository;
-           
+            _emailSender = emailSender;
+
         }
 
         public async Task<List<string>> GetCategoriesAsync()
@@ -32,9 +35,9 @@ namespace ServeEase_v3.Services
         private static List<Service> _allServices;
         public async Task<List<Service>> GetServicesAsync(string category, string query)
         {
-                // Load all services only once
-                _allServices = await _serviceRepository.GetServicesAsync(category, query);
-            
+            // Load all services only once
+            _allServices = await _serviceRepository.GetServicesAsync(category, query);
+
             return _allServices;
         }
 
@@ -42,8 +45,9 @@ namespace ServeEase_v3.Services
         {
             List<Service> Services = _allServices;
             Service service = null;
-            foreach (Service s in Services) {
-                   if(s.Id == id)
+            foreach (Service s in Services)
+            {
+                if (s.Id == id)
                 {
                     service = s;
                     break;
@@ -91,7 +95,7 @@ namespace ServeEase_v3.Services
         {
             if (bookings == null || !bookings.Any())
             {
-                return; 
+                return;
             }
             foreach (var booking in bookings)
             {
@@ -106,8 +110,8 @@ namespace ServeEase_v3.Services
 
         public async Task<List<Slot>> GetSlotsbyIdAsync(List<CartItemViewModel> model)
         {
-            List<Slot> slots = new List<Slot> ();
-            foreach(CartItemViewModel cartItem in model)
+            List<Slot> slots = new List<Slot>();
+            foreach (CartItemViewModel cartItem in model)
             {
                 slots.Add(await _providerRepository.GetSlotByIdAsync(cartItem.SlotId));
             }
@@ -116,20 +120,20 @@ namespace ServeEase_v3.Services
 
         public async Task<bool> CancelBookingAsync(int bookingId, string cancellationReason)
         {
-            
+
             Booking booking = await _serviceRepository.GetBookingByIdAsync(bookingId);
             Slot slot = await _providerRepository.GetSlotByIdAsync(booking.SlotId);
             _cache.Remove($"BookingCache_{booking.Service.ProviderId}");
             if (booking == null || booking.IsCanceled)
             {
-                return false; 
+                return false;
             }
 
             booking.IsCanceled = true;
             booking.CancellationReason = cancellationReason;
             booking.CanceledAt = DateTime.Now;
             booking.Status = BookingStatus.Cancelled;
-            slot.IsBooked=false;
+            slot.IsBooked = false;
             await _providerRepository.UpdateSlotAsync(slot);
             await _serviceRepository.UpdateBookingAsync(booking);
             return true;
@@ -146,13 +150,13 @@ namespace ServeEase_v3.Services
             }
 
             var availableDates = await _serviceRepository.GetAvailableDatesAsync(booking.Service.ProviderId);
-            List<Slot> availableSlots = await _serviceRepository.GetAvailableSlotsAsync(booking.ServiceId,booking.BookingDate);
+            List<Slot> availableSlots = await _serviceRepository.GetAvailableSlotsAsync(booking.ServiceId, booking.BookingDate);
             return new RescheduleViewModel
             {
                 BookingId = booking.Id,
                 ServiceName = booking.Service.ServiceName,
                 AvailableDates = availableDates,
-                AvailableSlots=availableSlots
+                AvailableSlots = availableSlots
             };
         }
 
@@ -168,7 +172,50 @@ namespace ServeEase_v3.Services
                 return true;
             }
 
-            return false; 
+            return false;
         }
+
+
+        public async Task<string> GenerateAndSendOtpAsync(int bookingId, string customerEmail)
+        {
+            string otp = _random.Next(100000, 999999).ToString();
+            _serviceRepository.StoreOtp(bookingId, otp);
+
+            await SendOtpEmail(customerEmail, otp);
+
+            return otp;
+        }
+
+        public async Task<bool> VerifyOtp(int bookingId, string enteredOtp)
+        {
+            string storedOtp = _serviceRepository.RetrieveOtp(bookingId);
+
+            if (storedOtp != null && storedOtp == enteredOtp)
+            {
+                _serviceRepository.RemoveOtp(bookingId);
+                Booking booking = await _serviceRepository.GetBookingByIdAsync(bookingId);
+                booking.IsServiceStarted = true;
+                await _providerRepository.SaveAsync();
+                _cache.Remove($"BookingCache_{booking.Service.ProviderId}");
+                return true;
+            }
+
+            return false;
+        }
+        public async Task EndService(int bookingId)
+        {
+            Booking booking = await _serviceRepository.GetBookingByIdAsync(bookingId);
+            booking.Status = BookingStatus.Completed;
+            _cache.Remove($"BookingCache_{booking.Service.ProviderId}");
+            await _providerRepository.SaveAsync();
+        }
+        private async Task SendOtpEmail(string email, string otp)
+        {
+            string subject = "Your OTP for Service Verification";
+            string message = $"Your OTP is: {otp}";
+
+            await _emailSender.SendEmailAsync(email, subject, message);
+        }
+
     }
 }

@@ -16,15 +16,15 @@
         public async Task<bool> AddToCartAsync(int serviceId, int quantity, DateTime bookingDate, string userId, int SlotId)
         {
             if (string.IsNullOrEmpty(userId))
-                return false; // User not logged in
+                return false;
 
             var service = await _cartRepository.GetServiceAsync(serviceId);
             if (service == null)
-                return false; // Service not found
+                return false; 
 
             var isAvailable = await _bookingService.IsServiceAvailableAsync(service.ProviderId, bookingDate);
             if (!isAvailable)
-                return false; // Service not available on the selected date
+                return false; 
 
             
                 var newCartItem = new Cart
@@ -40,7 +40,7 @@
                 await _cartRepository.AddCartItemAsync(newCartItem);
             
 
-            return true; // Successfully added to cart
+            return true; 
         }
 
         public async Task<List<CartItemViewModel>> GetCartItemsAsync(string userId)
@@ -61,34 +61,20 @@
         {
             await _cartRepository.ClearCartAsync(userId);
         }
-        //public async Task<List<CartItemViewModel>> GetCartItemsForCheckoutAsync(string userId)
-        //{
-        //    var cartItems = await _cartRepository.GetCartItemsByUserIdAsync(userId);
-
-        //    // Map Cart to CartItemViewModel
-        //    return cartItems.Select(c => new CartItemViewModel
-        //    {
-        //        ServiceId = c.ServiceId,
-        //        CartId = c.Id,
-        //        ServiceName = c.service.ServiceName,
-        //        Price = c.service.Price,
-        //        Quantity = c.Quantity,
-        //        ServiceDate = c.ServiceDate
-        //    }).ToList();
-        //}
+        
 
         public async Task<bool> ProcessPaymentAsync(string userId, int AddressId)
         {
             if (string.IsNullOrEmpty(userId))
             {
-                return false; // User is not logged in
+                return false; 
             }
 
             var cartItems = await _cartRepository.GetCartItemsByUserIdAsync(userId);
 
             if (cartItems == null || !cartItems.Any())
             {
-                return false; // No items in the cart
+                return false; 
             }
             UserAddress selectedAddress = await _profileService.GetAddressAsync(userId,AddressId);
             foreach (var cartItem in cartItems)

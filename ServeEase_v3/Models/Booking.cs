@@ -14,5 +14,6 @@
         public string CancellationReason { get; set; }
         public DateTime? CanceledAt { get; set; }
         public UserAddress BookingAddress { get; set; }
+        public bool IsServiceStarted { get; set; }
     }
 }

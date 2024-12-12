@@ -1,0 +1,27 @@
+﻿@model int
+@{
+    Layout = "_providerLayout";
+    ViewBag.Title = "Enter OTP";
+    var actionType = ViewBag.ActionType as string;
+}
+
+<h2 class="text-center mt-4 mb-4">Enter OTP to @actionType Service</h2>
+
+<div class="container">
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <form method="post" asp-action="VerifyOtp">
+        <input type="hidden" name="bookingId" value="@Model" />
+        <input type="hidden" name="actionType" value="@actionType" />
+        <input type="hidden" name="providerId" value="@ViewData["ProviderID"]"
+        <div class="mb-3">
+            <label for="enteredOtp" class="form-label">OTP</label>
+            <input type="text" class="form-control" id="enteredOtp" name="enteredOtp" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Verify OTP</button>
+    </form>
+</div>

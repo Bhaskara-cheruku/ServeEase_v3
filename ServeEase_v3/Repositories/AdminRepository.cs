@@ -79,16 +79,7 @@ namespace ServeEase_v3.Repositories
                 } 
             }
         }
-        //public async Task RejectProvider(int providerId, string reason)
-        //{
-
-        //    // Optionally, you could remove or update the provider's status
-        //    // _context.Providers.Remove(provider);
-        //    // or
-        //    // provider.IsRejected = true; // Assuming you have a flag for rejection
-
-        //    await _context.SaveChangesAsync();
-        //}
+       
         public async Task<List<Service>> GetApprovedServicesAsync()
         {
             if (!_cache.TryGetValue("ApprovedServices", out List<Service> cachedServices))

@@ -21,5 +21,9 @@ namespace ServeEase_v3.Repositories.Interfaces
         Task<List<Slot>> GetAvailableSlotsAsync(int ServiceId,DateTime ServiceDate);
         Task UpdateUserAsync(User user);
         Task AddUserAddressAsync(UserAddress address);
+
+        void StoreOtp(int bookingId, string otp);
+        string RetrieveOtp(int bookingId);
+        void RemoveOtp(int bookingId);
     }
 }
