@@ -5,12 +5,13 @@
         Task<Cart> GetCartItemAsync(int serviceId, string userId);
         Task AddCartItemAsync(Cart cartItem);
         Task UpdateCartItemAsync(Cart cartItem);
-        Task<Service> GetServiceAsync(int serviceId);
         Task<List<CartItemViewModel>> GetCartItemsAsync(string userId);
         Task RemoveFromCartAsync(string userId, int serviceId);
         Task ClearCartAsync(string userId);
         Task<List<Cart>> GetCartItemsByUserIdAsync(string userId);
-        Task AddBookingAsync(Booking booking);
-        Task<List<UserAddress>> GetUserAddressAsync(string UserId);
+
+        //Task<Service> GetServiceAsync(int serviceId);
+        //Task AddBookingAsync(Booking booking);
+        //Task<List<UserAddress>> GetUserAddressAsync(string UserId);
     }
 }

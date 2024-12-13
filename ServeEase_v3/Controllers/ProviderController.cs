@@ -8,16 +8,15 @@ namespace ServeEase_v3.Controllers
         private readonly IProviderService _providerService;
         private readonly UserProfileService _profileService;
         private readonly IBookingService _bookingService;
-        public ProviderController(ApplicationDbContext context, IProviderService providerService,UserProfileService profileService,IBookingService bookingservice)
+        private readonly IServiceManagementService _serviceManagementService;
+        public ProviderController(ApplicationDbContext context, IProviderService providerService,UserProfileService profileService,IBookingService bookingservice,IServiceManagementService serviceManagementService)
         {
             _context = context;
             _providerService = providerService;
             _profileService = profileService;
             _bookingService = bookingservice;
+            _serviceManagementService = serviceManagementService;
         }
-
-        
-
 
         [HttpGet]
         public IActionResult ProviderRegistration(string userId)
@@ -45,7 +44,7 @@ namespace ServeEase_v3.Controllers
         [HttpGet]
         public async Task<IActionResult> AddServices(int providerId)
         {
-            var model = await _providerService.GetServiceViewModelAsync(providerId);
+            var model = await _serviceManagementService.GetServiceViewModelAsync(providerId);
             return View(model);
         }
 
@@ -55,7 +54,7 @@ namespace ServeEase_v3.Controllers
             if (ModelState.IsValid)
             {
                 
-                await _providerService.AddServiceAsync(model);
+                await _serviceManagementService.AddServiceAsync(model);
                 return RedirectToAction("ProviderDashboard", new { providerId = model.ProviderId });
             }
 
@@ -89,7 +88,7 @@ namespace ServeEase_v3.Controllers
         public async Task<IActionResult> ManageServices(int providerId)
         {
             
-            var services = await _providerService.GetServicesByProviderIdAsync(providerId);
+            var services = await _serviceManagementService.GetServicesByProviderIdAsync(providerId);
 
             ViewBag.ProviderId = providerId;
 
@@ -101,20 +100,17 @@ namespace ServeEase_v3.Controllers
         {
             
 
-            var result = await _providerService.DeleteServiceAsync(id);
+            var result = await _serviceManagementService.DeleteServiceAsync(id);
 
             if (!result.Success)
             {
                 ModelState.AddModelError(string.Empty, result.ErrorMessage);
                 return RedirectToAction("ManageServices", new { providerId = result.ProviderId }); 
             }
-
+            ModelState.AddModelError(string.Empty, "Deleted Successfully");
             return RedirectToAction("ManageServices", new { providerId = result.ProviderId });
 
         }
-
-
-
 
 
         
@@ -123,7 +119,7 @@ namespace ServeEase_v3.Controllers
         public async Task<IActionResult> UpdateService(int ProviderId,int ServiceId)
         {
 
-            var service = await _providerService.GetServiceByIdAsync(ProviderId, ServiceId);
+            var service = await _serviceManagementService.GetServiceByIdAsync(ProviderId, ServiceId);
 
             return View("EditService",service); 
         }
@@ -137,7 +133,7 @@ namespace ServeEase_v3.Controllers
                 return BadRequest("Service data is required.");
             }
 
-            var (success, errorMessage) = await _providerService.UpdateServiceAsync(updatedService);
+            var (success, errorMessage) = await _serviceManagementService.UpdateServiceAsync(updatedService);
 
             if (success)
             {
@@ -157,7 +153,7 @@ namespace ServeEase_v3.Controllers
 
         public async Task<IActionResult> ViewDetails(int providerId,int serviceId)
         {
-            ServiceViewModel model = await _providerService.GetServiceByIdAsync(providerId, serviceId);
+            ServiceViewModel model = await _serviceManagementService.GetServiceByIdAsync(providerId, serviceId);
             return View(model);
         }
 

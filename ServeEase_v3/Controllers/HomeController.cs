@@ -8,12 +8,16 @@ namespace ServeEase_v3.Controllers
         private readonly ApplicationDbContext _context;
         private readonly UserManager<User> _userManager;
         private readonly IProviderService _providerService;
-        public HomeController(ILogger<HomeController> logger,ApplicationDbContext context, CategoryService categoryService, UserManager<User> UserManager, IProviderService providerService) : base(categoryService)
+        private readonly UserProfileService _profileService;
+        private readonly IServiceManagementService _serviceManagementService;
+        public HomeController(ILogger<HomeController> logger,ApplicationDbContext context, CategoryService categoryService, UserManager<User> UserManager, IProviderService providerService,UserProfileService userProfileService, IServiceManagementService serviceManagementService) : base(categoryService, userProfileService)
         {
             _logger = logger;
             _context = context;
             _userManager = UserManager;
             _providerService = providerService;
+            _profileService = userProfileService;
+            _serviceManagementService= serviceManagementService;
         }
 
         public IActionResult Index()
@@ -80,12 +84,22 @@ namespace ServeEase_v3.Controllers
         public async Task<IActionResult> GetServiceImage(string serviceName)
         {
             Console.WriteLine("ServiceName: " + serviceName);
-            var image = await _providerService.GetServiceImageAsync(serviceName);
+            var image = await _serviceManagementService.GetServiceImageAsync(serviceName);
             if (image != null)
             {
                 return File(image, "image/jpeg");
             }
 
+            return NotFound();
+        }
+        [HttpGet("UserProfile/GetProfilePicture/{userId}")]
+        public async Task<IActionResult> GetProfilePicture(string userId)
+        {
+            var user = await _profileService.GetUserAsync(User);
+            if (user?.Photo != null)
+            {
+                return File(user.Photo, "image/jpeg");
+            }
             return NotFound();
         }
     }

@@ -1,0 +1,179 @@
+﻿@model User
+
+
+<body class="bg-light">
+
+    <div class="container mt-5">
+        <div class="text-center mb-4">
+            <h2 class="display-4 text-primary font-weight-bold">Welcome, @Model.UserName!</h2>
+            <p class="lead text-muted">We're glad to have you here. Here's a quick look at your profile.</p>
+        </div>
+
+        <div class="card shadow p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="d-flex align-items-center">
+                    <img src="@Url.Action("GetProfilePicture", "UserProfile", new { userId = Model.Id })" alt="Profile picture of @Model.UserName"
+                         class="rounded-circle" height="80" width="80" />
+                    <div class="ml-3">
+                        <h1 class="h4 font-weight-bold mb-0">@Model.UserName</h1>
+                        <p class="text-muted">@Model.Email</p>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editProfileModal" style="max-width:100px;">
+                    Edit
+                </button>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-dark">Full Name</label>
+                    <input class="form-control bg-light" readonly type="text" value="@Model.UserName" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-dark">Mobile</label>
+                    <input class="form-control bg-light" readonly type="text" value="@Model.PhoneNumber" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-dark">Language</label>
+                    <input class="form-control bg-light" readonly type="text" value="@Model.Language" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-dark">Gender</label>
+                    <input class="form-control bg-light" readonly type="text" value="@Model.Gender" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-dark">Country</label>
+                    <input class="form-control bg-light" readonly type="text" value="@Model.Country" />
+                </div>
+                <div class="col-12 mb-3">
+                    <label class="form-label text-dark">Address</label>
+                    <input class="form-control bg-light" readonly type="text" value="@Model.Street, @Model.City, @Model.State, @Model.PostalCode" />
+                </div>
+            </div>
+            <div class="mt-4">
+                <h2 class="h5 font-weight-semibold">My Email Address</h2>
+                <div class="d-flex align-items-center mt-3">
+                    <div class="bg-primary p-2 rounded-circle">
+                        <i class="fas fa-envelope text-white"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-dark mb-0">@Model.Email</p>
+                    </div>
+                </div>
+            </div>
+            @await Html.PartialAsync("_EditFormPartial", Model)
+            <br />
+            <!-- Button to add new address -->
+            <div class="form-group">
+                <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#addAddressModal">
+                    Add New Address
+                </button>
+            </div>
+
+            <!-- Modal to Add New Address -->
+            <div class="modal fade" id="addAddressModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Add New Address</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <form method="post" asp-action="AddAddress" asp-controller="UserProfile" asp-route-ReturnPage="Index">
+                                <div class="form-group">
+                                    <label for="addressLine1">Address Line 1</label>
+                                    <input type="text" class="form-control" id="addressLine1" name="AddressLine1" required />
+                                </div>
+                                <div class="form-group">
+                                    <label for="addressLine2">Address Line 2</label>
+                                    <input type="text" class="form-control" id="addressLine2" name="AddressLine2" required />
+                                </div>
+                                <div class="form-group">
+                                    <label for="city">City</label>
+                                    <input type="text" class="form-control" id="city" name="City" required />
+                                </div>
+                                <div class="form-group">
+                                    <label for="state">State</label>
+                                    <input type="text" class="form-control" id="state" name="State" required />
+                                </div>
+
+                                <div class="form-group">
+                                    <label asp-for="PostalCode" class="required"></label>
+                                    <input asp-for="PostalCode" class="form-control" />
+                                    <span asp-validation-for="PostalCode" class="text-danger"></span>
+                                </div>
+                                <div class="form-group form-check">
+                                    <input type="checkbox" class="form-check-input" id="isPrimary" name="IsPrimary" />
+                                    <label class="form-check-label" for="isPrimary">Set as Primary Address</label>
+                                </div>
+                                <button type="submit" class="btn btn-success">Save Address</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+            @* <div style="display:flex; flex-direction:row; Padding:2px;">
+            @foreach (var address in Model.Addresses)
+            {
+            <div class="card" >
+            <div class="card-body " style="width:300px;">
+            <h5 class="card-title">@address.AddressLine1</h5>
+            <p>@address.AddressLine2, @address.City, @address.State, @address.PostalCode</p>
+            <p>@(address.IsPrimary ? "<strong>Primary Address</strong>" : "")</p>
+            <div class="d-flex justify-content-end">
+            <a href="@Url.Action("EditAddress", "Profile", new { id = address.Id })" class="btn btn-warning btn-sm me-2">Edit</a>
+            <form method="post" asp-action="DeleteAddress" asp-route-id="@address.Id">
+            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+            </div>
+            </div>
+            </div>
+            }
+            </div> *@
+
+
+            <div class="row gx-3 gy-4 mt-2">
+                @foreach (var address in Model.Addresses)
+                {
+                    <div class="col-md-4">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title">@address.AddressLine1</h5>
+                                <p>@address.AddressLine2, @address.City, @address.State, @address.PostalCode</p>
+                                @if (address.IsPrimary)
+                                {
+                                    <p class="text-success fw-bold">Primary Address</p>
+                                }
+
+                                <div class="d-flex justify-content-end">
+                                    <a href="@Url.Action("EditAddress", "UserProfile", new { id = address.Id })" class="btn btn-warning btn-sm me-2">Edit</a>
+                                    <form method="get" asp-action="DeleteAddress" asp-route-id="@address.Id" onsubmit="return confirmDelete();">
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+
+        </div>
+    </div>
+</body>
+@section Scripts {
+    <script src="https://ajax.aspnetcdn.com/ajax/jquery/jquery-3.6.0.min.js"></script>
+    <script src="https://ajax.aspnetcdn.com/ajax/jquery.validate/1.19.3/jquery.validate.min.js"></script>
+    <script src="https://ajax.aspnetcdn.com/ajax/mvc/5.2.3/jquery.validate.unobtrusive.min.js"></script>
+    <script>
+        function confirmDelete() {
+            return confirm("Are you sure you want to delete this address?");
+        }
+    </script>
+}
+
+
+

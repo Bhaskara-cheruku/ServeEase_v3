@@ -7,10 +7,16 @@ namespace ServeEase_v3.Services
     {
         private readonly IProviderRepository _providerRepository;
         private readonly UserProfileService _userProfileService;
-        public ProviderService(IProviderRepository providerRepository, UserProfileService userProfileService)
+        private readonly IServiceRepository _serviceRepository;
+        private readonly IBookingRepository _bookingRepository;
+        private readonly IAvailabilityRepository _availabilityRepository;
+        public ProviderService(IProviderRepository providerRepository, UserProfileService userProfileService, IServiceRepository serviceRepository, IBookingRepository bookingRepository, IAvailabilityRepository availabilityRepository)
         {
             _providerRepository = providerRepository;
             _userProfileService = userProfileService;
+            _serviceRepository = serviceRepository;
+            _bookingRepository = bookingRepository;
+            _availabilityRepository = availabilityRepository;
         }
 
         public async Task<int> RegisterProviderAsync(ProviderViewModel model)
@@ -29,55 +35,55 @@ namespace ServeEase_v3.Services
             return provider.Id;
         }
 
-        public async Task<ServiceViewModel> GetServiceViewModelAsync(int providerId)
-        {
-            var brands = await _providerRepository.GetAllBrandsAsync();
+        //public async Task<ServiceViewModel> GetServiceViewModelAsync(int providerId)
+        //{
+        //    var brands = await _providerRepository.GetAllBrandsAsync();
 
-            return new ServiceViewModel
-            {
-                ProviderId = providerId,
-                Brands = brands
-            };
-        }
+        //    return new ServiceViewModel
+        //    {
+        //        ProviderId = providerId,
+        //        Brands = brands
+        //    };
+        //}
 
-        public async Task AddServiceAsync(ServiceViewModel model)
-        {
-            byte[] imageBytes = null;
+        //public async Task AddServiceAsync(ServiceViewModel model)
+        //{
+        //    byte[] imageBytes = null;
 
-            if (model.Image != null)
-            {
-                using (var memoryStream = new MemoryStream())
-                {
+        //    if (model.Image != null)
+        //    {
+        //        using (var memoryStream = new MemoryStream())
+        //        {
                    
-                    await model.Image.CopyToAsync(memoryStream);
-                    imageBytes = memoryStream.ToArray(); 
-                }
-            }
+        //            await model.Image.CopyToAsync(memoryStream);
+        //            imageBytes = memoryStream.ToArray(); 
+        //        }
+        //    }
 
-            var service = new Service
-            {
-                ServiceName = model.ServiceName,
-                Price = model.Price,
-                Category = model.Category,
-                Description = model.Description,
-                ProviderId = model.ProviderId,
-                OriginalPrice = model.OriginalPrice ?? model.Price, 
-                Image = imageBytes,
-                EstimatedDurationInHours = model.EstimatedDurationInHours,
-                ServiceRadius = model.ServiceRadius,
-                ExperienceDetails = model.ExperienceDetails
-            };
+        //    var service = new Service
+        //    {
+        //        ServiceName = model.ServiceName,
+        //        Price = model.Price,
+        //        Category = model.Category,
+        //        Description = model.Description,
+        //        ProviderId = model.ProviderId,
+        //        OriginalPrice = model.OriginalPrice ?? model.Price, 
+        //        Image = imageBytes,
+        //        EstimatedDurationInHours = model.EstimatedDurationInHours,
+        //        ServiceRadius = model.ServiceRadius,
+        //        ExperienceDetails = model.ExperienceDetails
+        //    };
 
             
-            await _providerRepository.AddServiceAsync(service);
-        }
+        //    await _serviceRepository.AddServiceAsync(service);
+        //}
 
 
-        public async Task<byte[]> GetServiceImageAsync(string serviceName)
-        {
-            var service = await _providerRepository.GetServiceByNameAsync(serviceName);
-            return service?.Image;
-        }
+        //public async Task<byte[]> GetServiceImageAsync(string serviceName)
+        //{
+        //    var service = await _serviceRepository.GetServiceByNameAsync(serviceName);
+        //    return service?.Image;
+        //}
 
         public async Task<ProviderDashboardViewModel> GetProviderDashboardAsync(int providerId)
         {
@@ -106,116 +112,116 @@ namespace ServeEase_v3.Services
             };
         }
 
-        public async Task<ICollection<Service>> GetServicesByProviderIdAsync(int providerId)
-        {
-            Provider provider = await _providerRepository.GetProviderWithServicesAsync(providerId);
+        //public async Task<ICollection<Service>> GetServicesByProviderIdAsync(int providerId)
+        //{
+        //    Provider provider = await _providerRepository.GetProviderWithServicesAsync(providerId);
 
-            ICollection<Service> services = provider.Services;
+        //    ICollection<Service> services = provider.Services;
 
-            return services;
-        }
+        //    return services;
+        //}
 
 
-        public async Task<(bool Success, string ErrorMessage, int ProviderId)> DeleteServiceAsync(int serviceId)
-        {
+        //public async Task<(bool Success, string ErrorMessage, int ProviderId)> DeleteServiceAsync(int serviceId)
+        //{
             
-            Service service = await _providerRepository.GetServiceWithBookingsAsync(serviceId);
+        //    Service service = await _serviceRepository.GetServiceWithBookingsAsync(serviceId);
 
-            if (service == null)
-            {
-                return (false, "Service not found.",service.Provider.Id);
-            }
+        //    if (service == null)
+        //    {
+        //        return (false, "Service not found.",service.Provider.Id);
+        //    }
 
-            if (_providerRepository.HasConfirmedBookings(service))
-            {
-                return (false, "You cannot delete this service because there are pending bookings that need to be completed.", service.Provider.Id);
-            }
+        //    if (_bookingRepository.HasConfirmedBookings(service))
+        //    {
+        //        return (false, "You cannot delete this service because there are pending bookings that need to be completed.", service.Provider.Id);
+        //    }
 
-            _providerRepository.RemoveService(service);
+        //    await _serviceRepository.RemoveService(service);
 
-            return (true, string.Empty, service.Provider.Id);
-        }
+        //    return (true, string.Empty, service.Provider.Id);
+        //}
 
-        public async Task<ServiceViewModel> GetServiceByIdAsync(int ProviderId,int ServiceId)
-        {
-            Provider provider = await _providerRepository.GetProviderWithServicesAsync(ProviderId);
-            if (provider == null)
-            {
-                return null;
-            }
-            Service existedservice = provider.Services.FirstOrDefault(s => s.Id == ServiceId);
-            if (existedservice == null) 
-            {
-                return null;
-            }
-            List<Review> reviews = await _providerRepository.GetReviewsByServiceIdAsync(existedservice.Id);
-            var existedBrands = await _providerRepository.GetBrandsByIdsAsync(existedservice.Brands);
+        //public async Task<ServiceViewModel> GetServiceByIdAsync(int ProviderId,int ServiceId)
+        //{
+        //    Provider provider = await _providerRepository.GetProviderWithServicesAsync(ProviderId);
+        //    if (provider == null)
+        //    {
+        //        return null;
+        //    }
+        //    Service existedservice = provider.Services.FirstOrDefault(s => s.Id == ServiceId);
+        //    if (existedservice == null) 
+        //    {
+        //        return null;
+        //    }
+        //    List<Review> reviews = await _providerRepository.GetReviewsByServiceIdAsync(existedservice.Id);
+        //    var existedBrands = await _providerRepository.GetBrandsByIdsAsync(existedservice.Brands);
             
-            List<BrandViewModel> Brands = new List<BrandViewModel>();
-            foreach (var brands in existedBrands)
-            {
-                Brands.Add(new BrandViewModel
-                {
-                    BrandId = brands.Id,
-                    BrandName = brands.Name,
-                });
-            }
-            var viewModel = new ServiceViewModel
-            {
-                ServiceId = existedservice.Id,
-                ProviderId = existedservice.ProviderId,
-                ServiceName = existedservice.ServiceName,
-                Category = existedservice.Category,
-                Description = existedservice.Description,
-                Price = existedservice.Price,
-                Brands = Brands,
-                SelectedBrands = existedservice.Brands,
-                Reviews = reviews
+        //    List<BrandViewModel> Brands = new List<BrandViewModel>();
+        //    foreach (var brands in existedBrands)
+        //    {
+        //        Brands.Add(new BrandViewModel
+        //        {
+        //            BrandId = brands.Id,
+        //            BrandName = brands.Name,
+        //        });
+        //    }
+        //    var viewModel = new ServiceViewModel
+        //    {
+        //        ServiceId = existedservice.Id,
+        //        ProviderId = existedservice.ProviderId,
+        //        ServiceName = existedservice.ServiceName,
+        //        Category = existedservice.Category,
+        //        Description = existedservice.Description,
+        //        Price = existedservice.Price,
+        //        Brands = Brands,
+        //        SelectedBrands = existedservice.Brands,
+        //        Reviews = reviews
                 
-            };
-            return viewModel;
-        }
+        //    };
+        //    return viewModel;
+        //}
 
 
-        public async Task<(bool Success, string ErrorMessage)> UpdateServiceAsync(ServiceViewModel updatedService)
-        {
-            var provider = await _providerRepository.GetProviderWithServicesAsync(updatedService.ProviderId);
-            if (provider == null)
-            {
-                return (false, "Provider not found.");
-            }
-            var service = provider.Services.FirstOrDefault(s => s.Id == updatedService.ServiceId);
-            if (service == null)
-            {
-                return (false, "Service not found.");
-            }
+        //public async Task<(bool Success, string ErrorMessage)> UpdateServiceAsync(ServiceViewModel updatedService)
+        //{
+        //    var provider = await _providerRepository.GetProviderWithServicesAsync(updatedService.ProviderId);
+        //    if (provider == null)
+        //    {
+        //        return (false, "Provider not found.");
+        //    }
+        //    var service = provider.Services.FirstOrDefault(s => s.Id == updatedService.ServiceId);
+        //    if (service == null)
+        //    {
+        //        return (false, "Service not found.");
+        //    }
 
-            service.ServiceName = updatedService.ServiceName;
-            service.Category = updatedService.Category;
-            service.Description = updatedService.Description;
-            service.Price = updatedService.Price;
+        //    service.ServiceName = updatedService.ServiceName;
+        //    service.Category = updatedService.Category;
+        //    service.Description = updatedService.Description;
+        //    service.Price = updatedService.Price;
 
-            service.Brands = updatedService.SelectedBrands;
+        //    service.Brands = updatedService.SelectedBrands;
 
-            if (updatedService.Image != null)
-            {
-                using var memoryStream = new MemoryStream();
-                await updatedService.Image.CopyToAsync(memoryStream);
-                service.Image = memoryStream.ToArray();
-            }
+        //    if (updatedService.Image != null)
+        //    {
+        //        using var memoryStream = new MemoryStream();
+        //        await updatedService.Image.CopyToAsync(memoryStream);
+        //        service.Image = memoryStream.ToArray();
+        //    }
 
-            await _providerRepository.UpdateServiceAsync(service);
+        //    await _serviceRepository.UpdateServiceAsync(service);
 
-            await _providerRepository.RemoveProviderFromCacheAsync(provider.Id);
+        //    await _providerRepository.RemoveProviderFromCacheAsync(provider.Id);
 
-            await _providerRepository.GetProviderWithServicesAsync(provider.Id);
+        //    await _providerRepository.GetProviderWithServicesAsync(provider.Id);
 
-            return (true, string.Empty);
-        }
+        //    return (true, string.Empty);
+        //}
 
         public List<Availability> GetExistingAvailabilities(int providerId)
         {
-            return _providerRepository.GetAvailabilitiesByProviderId(providerId);
+            return _availabilityRepository.GetAvailabilitiesByProviderId(providerId);
         }
 
         public async Task ManageAvailabilityAsync(ProviderAvailabilityViewModel model, string availableDates)
@@ -242,7 +248,7 @@ namespace ServeEase_v3.Services
                     throw new Exception("Date should be in the future.");
                 }
 
-                var existingAvailability = await _providerRepository.GetAvailabilityAsync(model.ProviderId, date);
+                var existingAvailability = await _availabilityRepository.GetAvailabilityAsync(model.ProviderId, date);
                 if (existingAvailability == null)
                 {
                     var availability = new Availability
@@ -251,12 +257,12 @@ namespace ServeEase_v3.Services
                         AvailableDate = date,
                         MaxBookings = model.MaxBookings
                     };
-                    await _providerRepository.AddAvailabilityAsync(availability);
+                    await _availabilityRepository.AddAvailabilityAsync(availability);
                 }
                 else
                 {
                     existingAvailability.MaxBookings = model.MaxBookings;
-                    await _providerRepository.UpdateAvailabilityAsync(existingAvailability);
+                    await _availabilityRepository.UpdateAvailabilityAsync(existingAvailability);
                 }
             }
 
@@ -265,17 +271,17 @@ namespace ServeEase_v3.Services
 
         public async Task DeleteAvailabilityAsync(int id)
         {
-            await _providerRepository.DeleteAvailabilityAsync(id);
+            await _availabilityRepository.DeleteAvailabilityAsync(id);
         }
 
         public List<ProviderBookingsViewModel> GetTodayBookings(int providerId)
         {
-            return _providerRepository.GetTodayBookings(providerId);
+            return _bookingRepository.GetTodayBookings(providerId);
         }
 
         public List<ProviderBookingsViewModel> GetBookingHistory(int providerId)
         {
-            return _providerRepository.GetBookingHistory(providerId);
+            return _bookingRepository.GetBookingHistory(providerId);
         }
         public async Task<Provider> GetProviderByUserId(string UserId)
         {
@@ -288,7 +294,7 @@ namespace ServeEase_v3.Services
             if (provider == null)
                 throw new Exception("Provider not found.");
 
-            var availability = await _providerRepository.GetAvailabilityAsync(providerId, date);
+            var availability = await _availabilityRepository.GetAvailabilityAsync(providerId, date);
             if (availability == null)
                 throw new Exception("No availability found for the selected date.");
 
@@ -303,7 +309,7 @@ namespace ServeEase_v3.Services
             var slots = new List<Slot>();
             var currentTime = startWorkingHour;
 
-            List<Slot> existedslots =await _providerRepository.GetSlotByAvailability(availability.Id);
+            List<Slot> existedslots =await _bookingRepository.GetSlotByAvailabilityId(availability.Id);
             Provider provider = await _providerRepository.GetProviderWithServicesAsync(availability.ProviderId);
             Console.WriteLine($"currentTime: {currentTime}");
             Console.WriteLine($"ServiceDuration: {ServiceDuration}");
@@ -327,7 +333,7 @@ namespace ServeEase_v3.Services
                     currentTime = currentTime + ServiceDuration;
                 }
 
-                await _providerRepository.AddSlotsAsync(slots);
+                await _bookingRepository.AddSlotsAsync(slots);
                 await _providerRepository.SaveAsync();
 
                 return slots;
@@ -340,7 +346,7 @@ namespace ServeEase_v3.Services
 
         public async Task BlockOverlappingSlotsAsync(List<Slot> slots, TimeSpan serviceDuration, int providerId, DateTime date)
         {
-            var existingSlots = await _providerRepository.GetSlotsByProviderIdAsync(providerId, date);
+            var existingSlots = await _bookingRepository.GetSlotsByProviderIdAsync(providerId, date);
 
             foreach (var slot in slots)
             {
@@ -353,7 +359,7 @@ namespace ServeEase_v3.Services
                 }
             }
 
-            await _providerRepository.UpdateSlotsAsync(slots);
+            await _bookingRepository.UpdateSlotsAsync(slots);
             await _providerRepository.SaveAsync();
         }
 
@@ -366,12 +372,12 @@ namespace ServeEase_v3.Services
 
         public async Task<Slot> BookSlotAsync(int slotId)
         {
-            var slot = await _providerRepository.GetSlotByIdAsync(slotId);
+            var slot = await _bookingRepository.GetSlotByIdAsync(slotId);
 
             if (slot != null && !slot.IsBooked)
             {
                 slot.IsBooked = true;
-                await _providerRepository.UpdateSlotAsync(slot);
+                await _bookingRepository.UpdateSlotAsync(slot);
             }
 
             return slot;

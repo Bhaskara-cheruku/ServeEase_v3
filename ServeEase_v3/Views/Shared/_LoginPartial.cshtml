@@ -24,7 +24,7 @@
 {
     <div class="d-flex align-items-center" style="  margin-left:5%;">
                       
-                        <a href="/Profile/Cart">
+                        <a href="/Cart/Cart">
                       <i class="fas fa-shopping-cart text-dark h4 me-3" ></i>
                         </a>
     </div>
@@ -32,12 +32,11 @@
         <div class="dropdown hover-dropdown" style="margin-right:90px;">
          
             <button class="btn btn-link text-decoration-none" type="button" id="profileDropdown" aria-expanded="false">
-
-                <img src="/Profile/GetProfilePicture/@UserManager.GetUserId(User)" alt="Profile" class="rounded-circle" width="40" height="40" />
+                <img src="/UserProfile/GetProfilePicture/@UserManager.GetUserId(User)" alt="Profile" class="rounded-circle" width="40" height="40" />
             </button>
             <ul class="dropdown-menu" aria-labelledby="profileDropdown">
-                <a class="nav-link text-dark dropdown-item" asp-area="Identity" asp-controller="Profile" asp-action="Index" title="Manage">My Profile</a>
-                <a class="nav-link text-dark dropdown-item" asp-area="Identity" asp-controller="Profile" asp-action="MyBookings" title="Manage">My Bookings</a>
+                <a class="nav-link text-dark dropdown-item" asp-area="Identity" asp-controller="UserProfile" asp-action="Index" title="Manage">My Profile</a>
+                <a class="nav-link text-dark dropdown-item" asp-area="Identity" asp-controller="Booking" asp-action="MyBookings" title="Manage">My Bookings</a>
                 <form class="form-inline" asp-area="Identity" asp-controller="Account" asp-action="Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
                     <button type="submit" class="nav-link btn btn-link text-dark dropdown-item">Logout</button>
                 </form>

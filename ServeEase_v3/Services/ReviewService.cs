@@ -3,11 +3,11 @@ namespace ServeEase_v3.Services
 {
     public class ReviewService:IReviewService
     {
-        private readonly IServiceRepository _serviceRepository;
+        private readonly IUserRepository _userRepository;
 
-        public ReviewService(IServiceRepository serviceRepository)
+        public ReviewService(IUserRepository userRepository)
         {
-            _serviceRepository = serviceRepository;
+            _userRepository = userRepository;
         }
 
         public async void SubmitReview(int bookingId, int serviceId, string reviewText, int rating, string username)
@@ -28,7 +28,7 @@ namespace ServeEase_v3.Services
                 UserName=username
             };
 
-            _serviceRepository.AddReview(review);
+            _userRepository.AddReview(review);
         }
     }
 }

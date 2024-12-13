@@ -40,12 +40,12 @@ namespace ServeEase_v3.Repositories
 
             return cartItems;
         }
-        public async Task<List<UserAddress>> GetUserAddressAsync(string UserId)
-        {
-            User user = _context.Users.Include(u => u.Addresses)
-                             .FirstOrDefault(u => u.Id == UserId);
-            return user.Addresses.ToList();
-        }
+        //public async Task<List<UserAddress>> GetUserAddressAsync(string UserId)
+        //{
+        //    User user = _context.Users.Include(u => u.Addresses)
+        //                     .FirstOrDefault(u => u.Id == UserId);
+        //    return user.Addresses.ToList();
+        //}
 
         public async Task AddCartItemAsync(Cart cartItem)
         {
@@ -59,12 +59,12 @@ namespace ServeEase_v3.Repositories
             await _context.SaveChangesAsync();
         }
 
-        public async Task<Service> GetServiceAsync(int serviceId)
-        {
-            return await _context.Services
-                .Include(s => s.Provider)
-                .FirstOrDefaultAsync(s => s.Id == serviceId);
-        }
+        //public async Task<Service> GetServiceAsync(int serviceId)
+        //{
+        //    return await _context.Services
+        //        .Include(s => s.Provider)
+        //        .FirstOrDefaultAsync(s => s.Id == serviceId);
+        //}
 
         public async Task RemoveFromCartAsync(string userId, int serviceId)
         {
@@ -97,11 +97,11 @@ namespace ServeEase_v3.Repositories
                 .Where(c => c.UserId == userId)
                 .ToListAsync();
         }
-        public async Task AddBookingAsync(Booking booking)
-        {
-            await _context.Bookings.AddAsync(booking);
-            await _context.SaveChangesAsync();
-        }
+        //public async Task AddBookingAsync(Booking booking)
+        //{
+        //    await _context.Bookings.AddAsync(booking);
+        //    await _context.SaveChangesAsync();
+        //}
     }
 
 }

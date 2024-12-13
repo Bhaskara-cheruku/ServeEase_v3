@@ -5,12 +5,17 @@
         private readonly ICartRepository _cartRepository;
         private readonly IBookingService _bookingService;
         private readonly UserProfileService _profileService;
-        public CartService(ICartRepository cartRepository, IBookingService bookingService, UserProfileService userProfileService)
+        private readonly IServiceRepository _serviceRepository;
+        private readonly IBookingRepository _bookingRepository;
+        private readonly IUserRepository _userRepository;
+        public CartService(ICartRepository cartRepository, IBookingService bookingService, UserProfileService userProfileService, IServiceRepository serviceRepository, IBookingRepository bookingRepository, IUserRepository userRepository)
         {
             _cartRepository = cartRepository;
             _bookingService = bookingService;
             _profileService = userProfileService;
-
+            _serviceRepository = serviceRepository;
+            _bookingRepository = bookingRepository;
+            _userRepository = userRepository;
         }
 
         public async Task<bool> AddToCartAsync(int serviceId, int quantity, DateTime bookingDate, string userId, int SlotId)
@@ -18,7 +23,7 @@
             if (string.IsNullOrEmpty(userId))
                 return false;
 
-            var service = await _cartRepository.GetServiceAsync(serviceId);
+            var service = await _serviceRepository.GetServiceAsync(serviceId);
             if (service == null)
                 return false; 
 
@@ -42,14 +47,13 @@
 
             return true; 
         }
-
         public async Task<List<CartItemViewModel>> GetCartItemsAsync(string userId)
         {
             return await _cartRepository.GetCartItemsAsync(userId);
         }
         public async Task<List<UserAddress>> GetAddressAsync(string userId)
         {
-            return await _cartRepository.GetUserAddressAsync(userId);
+            return await _userRepository.GetUserAddressAsync(userId);
         }
 
         public async Task RemoveFromCartAsync(string userId, int serviceId)
@@ -91,7 +95,7 @@
                     BookingAddress = selectedAddress
                 };
 
-                await _cartRepository.AddBookingAsync(booking);
+                await _bookingRepository.AddBookingAsync(booking);
             }
 
             await ClearCartAsync(userId);

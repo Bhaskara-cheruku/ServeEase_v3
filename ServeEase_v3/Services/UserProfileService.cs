@@ -2,7 +2,6 @@
 using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
-using ServeEase_v3.Models;
 
 namespace ServeEase_v3.Services
 {
@@ -12,12 +11,14 @@ namespace ServeEase_v3.Services
         private readonly IMemoryCache _cache;
         private readonly IServiceRepository _serviceRepository;
         private readonly ApplicationDbContext _context;
-        public UserProfileService(UserManager<User> userManager,IMemoryCache cache,IServiceRepository serviceRepository,ApplicationDbContext context)
+        private readonly IUserRepository _userRepository;
+        public UserProfileService(UserManager<User> userManager,IMemoryCache cache,IServiceRepository serviceRepository,ApplicationDbContext context,IUserRepository userRepository)
         {
             _userManager = userManager;
             _cache = cache;
             _serviceRepository=serviceRepository;
             _context = context;
+            _userRepository = userRepository;
         }
 
         public async Task<User> GetUserAsync(ClaimsPrincipal principal)
@@ -31,12 +32,12 @@ namespace ServeEase_v3.Services
         {
             if (!_cache.TryGetValue($"User_{userId}", out User cachedUser))
             {
-               
-                cachedUser = await _serviceRepository.GetUserAsync(userId);
+
+                cachedUser = await _userRepository.GetUserAsync(userId);
 
                 if (cachedUser != null)
                 {
-                    
+
                     _cache.Set($"User_{userId}", cachedUser, TimeSpan.FromMinutes(30));
                 }
             }
@@ -47,7 +48,7 @@ namespace ServeEase_v3.Services
         public async Task<bool> UpdateUserAsync(User user, User updatedUser)
         {
             
-            var currentUser = await _serviceRepository.GetUserAsync(user.Id);
+            var currentUser = await _userRepository.GetUserAsync(user.Id);
 
             if (currentUser == null)
             {
@@ -92,7 +93,7 @@ namespace ServeEase_v3.Services
 
         public async Task<UserAddress> GetAddressAsync(string UserId,int AddressId)
         {
-            User user = await _serviceRepository.GetUserAsync(UserId);
+            User user = await _userRepository.GetUserAsync(UserId);
             UserAddress address = user.Addresses.FirstOrDefault(a => a.Id == AddressId);
             return address;
         }
@@ -107,10 +108,45 @@ namespace ServeEase_v3.Services
             }
 
             address.UserId = user.Id;
-            await _serviceRepository.AddUserAddressAsync(address);
+            await _userRepository.AddUserAddressAsync(address);
 
             _cache.Remove($"User_{user.Id}");
 
+            return true;
+        }
+
+
+        public async Task<bool> UpdateAddressAsync(UserAddress address, string userId)
+        {
+            var existingAddress = await _userRepository.GetAddressAsync(userId, address.Id);
+            if (existingAddress == null)
+            {
+                return false;
+            }
+
+            existingAddress.AddressLine1 = address.AddressLine1;
+            existingAddress.AddressLine2 = address.AddressLine2;
+            existingAddress.City = address.City;
+            existingAddress.State = address.State;
+            existingAddress.PostalCode = address.PostalCode;
+            existingAddress.IsPrimary = address.IsPrimary;
+
+            await _serviceRepository.SaveChangesAsync();
+            _cache.Remove($"User_{userId}");
+            return true;
+        }
+
+        public async Task<bool> DeleteAddressAsync(string userId, int id)
+        {
+            var address = await _userRepository.GetAddressAsync(userId, id);
+            if (address == null)
+            {
+                return false;
+            }
+
+            await _userRepository.DeleteAddressAsync(address);
+            await _serviceRepository.SaveChangesAsync();
+            _cache.Remove($"User_{userId}");
             return true;
         }
 

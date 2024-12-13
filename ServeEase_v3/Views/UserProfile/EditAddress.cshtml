@@ -1,0 +1,46 @@
+﻿@model UserAddress
+
+@{
+    ViewData["Title"] = "Edit Address";
+}
+
+<div class="container mt-5">
+    <h2 class="mb-4">Edit Address</h2>
+
+    <form method="post" asp-action="EditAddress" asp-controller="UserProfile">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-group mb-3">
+            <label for="addressLine1" class="form-label">Address Line 1</label>
+            <input type="text" class="form-control" id="addressLine1" asp-for="AddressLine1" required />
+        </div>
+
+        <div class="form-group mb-3">
+            <label for="addressLine2" class="form-label">Address Line 2</label>
+            <input type="text" class="form-control" id="addressLine2" asp-for="AddressLine2" required />
+        </div>
+
+        <div class="form-group mb-3">
+            <label for="city" class="form-label">City</label>
+            <input type="text" class="form-control" id="city" asp-for="City" required />
+        </div>
+
+        <div class="form-group mb-3">
+            <label for="state" class="form-label">State</label>
+            <input type="text" class="form-control" id="state" asp-for="State" required />
+        </div>
+
+        <div class="form-group mb-3">
+            <label for="postalCode" class="form-label">Postal Code</label>
+            <input type="text" class="form-control" id="postalCode" asp-for="PostalCode" required />
+        </div>
+
+        <div class="form-group form-check mb-4">
+            <input type="checkbox" class="form-check-input" id="isPrimary" asp-for="IsPrimary" />
+            <label class="form-check-label" for="isPrimary">Set as Primary Address</label>
+        </div>
+
+        <button type="submit" class="btn btn-success">Save Changes</button>
+        <a asp-action="Index" class="btn btn-secondary ms-2">Cancel</a>
+    </form>
+</div>

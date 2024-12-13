@@ -74,7 +74,7 @@
                     @foreach (var service in services)
                     {
                         <div class="col text-center service-icon" >
-                            <a asp-controller="Profile" asp-action="SearchServices" asp-route-query="@service.Name" asp-route-category="@service.Name" style="text-decoration:none; color:black">
+                            <a asp-controller="Service" asp-action="SearchServices" asp-route-query="@service.Name" asp-route-category="@service.Name" style="text-decoration:none; color:black">
                                 <img src="@service.IconUrl" alt="@service.Name icon" class="img-fluid" />
                                 <p >@service.Name</p>
                             </a>

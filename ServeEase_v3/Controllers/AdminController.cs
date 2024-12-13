@@ -8,6 +8,7 @@
         private readonly ApplicationDbContext _context;
         private readonly EmailSender _emailSender;
         private readonly IAdminService _adminService;
+
         public AdminController(ApplicationDbContext context, EmailSender email, UserProfileService profileService, IAdminService adminService)
         {
             _context = context;

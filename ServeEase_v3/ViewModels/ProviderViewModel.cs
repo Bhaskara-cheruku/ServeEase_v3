@@ -13,37 +13,47 @@
     public class ServiceViewModel
     {
         public int ServiceId { get; set; }
+
         public int ProviderId { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Service name is required.")]
+        [StringLength(100, ErrorMessage = "Service name cannot exceed 100 characters.")]
         public string ServiceName { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Price is required.")]
         [Range(0.01, double.MaxValue, ErrorMessage = "Price must be greater than zero.")]
         public decimal Price { get; set; }
 
         [Range(0.01, double.MaxValue, ErrorMessage = "Original price must be greater than zero.")]
         public decimal? OriginalPrice { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Category is required.")]
+        [StringLength(50, ErrorMessage = "Category cannot exceed 50 characters.")]
         public string Category { get; set; }
 
+        [StringLength(500, ErrorMessage = "Description cannot exceed 500 characters.")]
         public string Description { get; set; }
 
-        public IFormFile Image { get; set; }  
+        public IFormFile? Image { get; set; }
 
+        [Required(ErrorMessage = "Estimated duration is required.")]
         [Range(0.01, 24.00, ErrorMessage = "Estimated duration must be between 0.01 and 24 hours.")]
-        public decimal EstimatedDurationInHours { get; set; } 
+        public decimal EstimatedDurationInHours { get; set; }
 
+        [Required(ErrorMessage = "Service radius is required.")]
+        [StringLength(50, ErrorMessage = "Service radius cannot exceed 50 characters.")]
         public string ServiceRadius { get; set; }
 
+        [Required(ErrorMessage = "Experience details are required.")]
+        [StringLength(200, ErrorMessage = "Experience details cannot exceed 200 characters.")]
         public string ExperienceDetails { get; set; }
-        public List<int>? SelectedBrands { get; set; } = new List<int>();  
 
-        public List<BrandViewModel>? Brands { get; set; }  
+        [Required(ErrorMessage = "At least one brand must be selected.")]
+        public List<int>? SelectedBrands { get; set; } = new List<int>();
 
-        public IEnumerable<Review>? Reviews { get; set; }  
+        public List<BrandViewModel>? Brands { get; set; }
 
+        public IEnumerable<Review>? Reviews { get; set; }
     }
 
 

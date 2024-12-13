@@ -9,8 +9,13 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     ServiceLifetime.Scoped);
 
 builder.Services.AddScoped<IServiceRepository, ServiceRepository>();
+builder.Services.AddScoped<IBookingRepository, BookingRepository>();
+builder.Services.AddScoped<ICartRepository, CartRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<ICartRepository, CartRepository>();
+builder.Services.AddScoped<IServiceManagementService , ServiceManagementService>();
+builder.Services.AddScoped<IAvailabilityRepository, AvailabilityRepository>();
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<UserProfileService>();
 builder.Services.AddScoped<EmailSender>();

@@ -11,13 +11,14 @@ namespace ServeEase_v3.Services
         private readonly IProviderRepository _providerRepository;
         private static readonly Random _random = new Random();
         private readonly EmailSender _emailSender;
-
-        public BookingService(IServiceRepository serviceRepository, IMemoryCache cache, IProviderRepository providerRepository,EmailSender emailSender)
+        private readonly IBookingRepository _bookingRepository;
+        public BookingService(IServiceRepository serviceRepository, IMemoryCache cache, IProviderRepository providerRepository,EmailSender emailSender,IBookingRepository bookingRepository)
         {
             _serviceRepository = serviceRepository;
             _cache = cache;
             _providerRepository = providerRepository;
             _emailSender = emailSender;
+            _bookingRepository = bookingRepository;
 
         }
 
@@ -44,6 +45,7 @@ namespace ServeEase_v3.Services
         public async Task<BookingViewModel> GetServiceDetailsAsync(int id)
         {
             List<Service> Services = _allServices;
+            
             Service service = null;
             foreach (Service s in Services)
             {
@@ -59,7 +61,7 @@ namespace ServeEase_v3.Services
                 return null;
             }
 
-            List<DateTime> availableDates = await _serviceRepository.GetAvailableDatesAsync(service.ProviderId);
+            List<DateTime> availableDates = await _bookingRepository.GetAvailableDatesAsync(service.ProviderId);
             List<Review> reviews = await _providerRepository.GetReviewsByServiceIdAsync(service.Id);
             var model = new BookingViewModel
             {
@@ -78,14 +80,14 @@ namespace ServeEase_v3.Services
 
         public async Task<bool> IsServiceAvailableAsync(int providerId, DateTime date)
         {
-            return await _serviceRepository.IsServiceAvailableAsync(providerId, date);
+            return await _bookingRepository.IsServiceAvailableAsync(providerId, date);
         }
 
         public async Task<List<Booking>> GetMyBookingsAsync(string userId)
         {
             if (!_cache.TryGetValue($"BookingsOf_{userId}", out List<Booking> UserBookings))
             {
-                UserBookings = await _serviceRepository.GetUserBookingsAsync(userId);
+                UserBookings = await _bookingRepository.GetUserBookingsAsync(userId);
                 _cache.Set($"User_{userId}", UserBookings, TimeSpan.FromMinutes(30));
             }
             return UserBookings;
@@ -105,7 +107,7 @@ namespace ServeEase_v3.Services
                 }
             }
 
-            await _serviceRepository.UpdateBookingsAsync(bookings);
+            await _bookingRepository.UpdateBookingsAsync(bookings);
         }
 
         public async Task<List<Slot>> GetSlotsbyIdAsync(List<CartItemViewModel> model)
@@ -113,7 +115,7 @@ namespace ServeEase_v3.Services
             List<Slot> slots = new List<Slot>();
             foreach (CartItemViewModel cartItem in model)
             {
-                slots.Add(await _providerRepository.GetSlotByIdAsync(cartItem.SlotId));
+                slots.Add(await _bookingRepository.GetSlotByIdAsync(cartItem.SlotId));
             }
             return slots;
         }
@@ -121,8 +123,8 @@ namespace ServeEase_v3.Services
         public async Task<bool> CancelBookingAsync(int bookingId, string cancellationReason)
         {
 
-            Booking booking = await _serviceRepository.GetBookingByIdAsync(bookingId);
-            Slot slot = await _providerRepository.GetSlotByIdAsync(booking.SlotId);
+            Booking booking = await _bookingRepository.GetBookingByIdAsync(bookingId);
+            Slot slot = await _bookingRepository.GetSlotByIdAsync(booking.SlotId);
             _cache.Remove($"BookingCache_{booking.Service.ProviderId}");
             if (booking == null || booking.IsCanceled)
             {
@@ -134,23 +136,23 @@ namespace ServeEase_v3.Services
             booking.CanceledAt = DateTime.Now;
             booking.Status = BookingStatus.Cancelled;
             slot.IsBooked = false;
-            await _providerRepository.UpdateSlotAsync(slot);
-            await _serviceRepository.UpdateBookingAsync(booking);
+            await _bookingRepository.UpdateSlotAsync(slot);
+            await _bookingRepository.UpdateBookingAsync(booking);
             return true;
         }
 
 
         public async Task<RescheduleViewModel> GetRescheduleViewModelAsync(int bookingId)
         {
-            var booking = await _serviceRepository.GetBookingByIdAsync(bookingId);
+            var booking = await _bookingRepository.GetBookingByIdAsync(bookingId);
 
             if (booking == null)
             {
                 return null; // Booking not found
             }
 
-            var availableDates = await _serviceRepository.GetAvailableDatesAsync(booking.Service.ProviderId);
-            List<Slot> availableSlots = await _serviceRepository.GetAvailableSlotsAsync(booking.ServiceId, booking.BookingDate);
+            var availableDates = await _bookingRepository.GetAvailableDatesAsync(booking.Service.ProviderId);
+            List<Slot> availableSlots = await _bookingRepository.GetAvailableSlotsAsync(booking.ServiceId, booking.BookingDate);
             return new RescheduleViewModel
             {
                 BookingId = booking.Id,
@@ -162,13 +164,13 @@ namespace ServeEase_v3.Services
 
         public async Task<bool> RescheduleBookingAsync(RescheduleViewModel model)
         {
-            var booking = await _serviceRepository.GetBookingByIdAsync(model.BookingId);
+            var booking = await _bookingRepository.GetBookingByIdAsync(model.BookingId);
 
             if (booking != null)
             {
                 booking.BookingDate = model.SelectedDate ?? booking.BookingDate;
                 booking.SlotId = model.SelectedSlotId;
-                await _serviceRepository.UpdateBookingAsync(booking);
+                await _bookingRepository.UpdateBookingAsync(booking);
                 return true;
             }
 
@@ -193,7 +195,7 @@ namespace ServeEase_v3.Services
             if (storedOtp != null && storedOtp == enteredOtp)
             {
                 _serviceRepository.RemoveOtp(bookingId);
-                Booking booking = await _serviceRepository.GetBookingByIdAsync(bookingId);
+                Booking booking = await _bookingRepository.GetBookingByIdAsync(bookingId);
                 booking.IsServiceStarted = true;
                 await _providerRepository.SaveAsync();
                 _cache.Remove($"BookingCache_{booking.Service.ProviderId}");
@@ -204,7 +206,7 @@ namespace ServeEase_v3.Services
         }
         public async Task EndService(int bookingId)
         {
-            Booking booking = await _serviceRepository.GetBookingByIdAsync(bookingId);
+            Booking booking = await _bookingRepository.GetBookingByIdAsync(bookingId);
             booking.Status = BookingStatus.Completed;
             _cache.Remove($"BookingCache_{booking.Service.ProviderId}");
             await _providerRepository.SaveAsync();
@@ -216,6 +218,8 @@ namespace ServeEase_v3.Services
 
             await _emailSender.SendEmailAsync(email, subject, message);
         }
+
+
 
     }
 }

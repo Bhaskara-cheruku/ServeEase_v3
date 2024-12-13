@@ -1,0 +1,202 @@
+﻿@* @model List<Service>
+
+<div class="container">
+    <h2>Search Results</h2>
+
+    @if (Model.Count > 0)
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Service Name</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var service in Model)
+                {
+                    <tr>
+                        <td>@service.ServiceName</td>
+                        <td>@service.Category</td>
+                        <td>@service.Description</td>
+                        <td>@service.Price</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p>No services found matching your criteria.</p>
+    }
+</div>
+ *@
+
+@*
+<div class="text-center mt-4">
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal"
+            data-bs-target="#serviceDetailsModal"
+            onclick="loadServiceDetails(@service.Id)">
+        View Details
+    </button>
+</div>
+<!-- Modal for Service Details -->
+<div class="modal fade" id="serviceDetailsModal" tabindex="-1" aria-labelledby="serviceDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="serviceDetailsModalLabel">Service Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="serviceDetailsContent">
+                <!-- Partial View will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function loadServiceDetails(serviceId) {
+        $.get('@Url.Action("LoadServiceDetailsPartial", "Provider")', { id: serviceId }, function (data) {
+            $('#serviceDetailsContent').html(data);
+        });
+    }
+</script> *@
+
+@model List<Service>
+<style>
+    .service-card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        overflow: hidden;
+        max-width: 700px;
+    }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+        }
+
+    .card-header {
+        font-size: 1.2rem;
+        font-weight: bold;
+        border-bottom: none;
+    }
+
+    .card-body p {
+        margin-bottom: 0.5rem;
+    }
+
+    .card-footer .btn {
+        width: 100%;
+        font-weight: bold;
+    }
+
+</style>
+<div class="container mt-5" style="display:flex; flex-direction:column; justify-items:center;">
+
+
+    @if (Model.Count > 0)
+    {
+        <div>
+            @foreach (var service in Model)
+            {
+
+                <div class="mb-4" style="margin-left:200px;">
+
+                    <div class="card shadow-sm service-card">
+
+                        <a data-bs-toggle="modal"
+                           data-bs-target="#serviceDetailsModal"
+                           onclick="loadServiceDetails(@service.Id)">
+                            <div style="display:flex; flex-direction:row; ">
+                                <div class="card-body d-flex flex-column m-3" style="max-width:300px;">
+                                    <h5 class="card-title "><strong>@service.ServiceName </strong></h5>
+                                    <p><strong>Category:</strong> @service.Category</p>
+                                    <p class="text-truncate"><strong>Description:</strong> @service.Description</p>
+                                    <p><strong>Price:</strong> @service.Price.ToString("C")</p>
+                                </div>
+                                <div class="rounded float-right" style="margin-left:100px; margin-top:20px; margin-right:2px; height:fit-content; width:fit-content">
+                                    <img src="@Url.Action("GetServiceImage", "Home", new { serviceName = service.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
+                                </div>
+                            </div>
+                        </a>
+
+                        @* else
+                {
+                <a href="@Url.Action("login", "account")" class="text-decoration-none"style="text-decoration:none; color:black;">
+                <div style="display:flex; flex-direction:row; ">
+                <div class="card-body d-flex flex-column m-3" style="max-width:300px;">
+                <h5 class="card-title "><strong>@service.ServiceName </strong></h5>
+                <p><strong>Category:</strong> @service.Category</p>
+                <p class="text-truncate"><strong>Description:</strong> @service.Description</p>
+                <p><strong>Price:</strong> @service.Price.ToString("C")</p>
+                </div>
+                <div class="rounded float-right" style="margin-left:100px; margin-top:20px; margin-right:2px; height:fit-content; width:fit-content">
+                <img src="@Url.Action("GetServiceImage", "Home", new { serviceName = service.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
+                </div>
+                </div>
+                </a>
+                } *@
+                        @* @if (user.identity.isauthenticated)
+                {
+                <a data-bs-toggle="modal"
+                data-bs-target="#servicedetailsmodal"
+                href="@url.action("loadservicedetailspartial", "profile", new { id = service.id })">
+                <div style="display: flex; flex-direction: row;">
+                <div class="card-body d-flex flex-column m-3" style="max-width: 300px;">
+                <h5 class="card-title"><strong>@service.servicename</strong></h5>
+                <p><strong>category:</strong> @service.category</p>
+                <p class="text-truncate"><strong>description:</strong> @service.description</p>
+                <p><strong>price:</strong> @service.price.tostring("c")</p>
+                </div>
+                <div class="rounded float-right" style="margin-left: 100px; margin-top: 20px; margin-right: 2px; height: fit-content; width: fit-content;">
+                <img src="@url.action("getserviceimage", "home", new { servicename = service.servicename })" alt="service image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
+                </div>
+                </div>
+                </a>
+                } *@
+
+
+                    </div>
+
+
+
+                </div>
+
+                <div class="modal fade" id="serviceDetailsModal" tabindex="-1" aria-labelledby="serviceDetailsModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="serviceDetailsModalLabel">Service Details</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body" id="serviceDetailsContent">
+                                @Url.Action("LoadServiceDetailsPartial", "Service", new { service = service.Id })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center">
+            No services found matching your criteria.
+        </div>
+    }
+</div>
+
+<!-- Modal for Service Details -->
+<script>
+    function loadServiceDetails(serviceId) {
+        $.get('@Url.Action("LoadServiceDetailsPartial", "Service")', { id: serviceId }, function (data) {
+            $('#serviceDetailsContent').html(data);
+        });
+    }
+</script>

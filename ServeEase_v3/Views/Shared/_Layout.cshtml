@@ -27,7 +27,7 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
                         <li class="nav-item ms-auto d-flex align-items-center" style="margin-right:230px;">
-                            <form asp-controller ="Profile" asp-action="SearchServices" method="get" class="d-flex align-items-center">
+                            <form asp-controller="Service" asp-action="SearchServices" method="get" class="d-flex align-items-center">
                                 <select name="category" class="form-select me-2" style="height: 40px; width:250px;">
                                     <option value="">Select Category</option>
                                     @if (ViewBag.Categories != null)
@@ -48,8 +48,7 @@
                         </li>
 
                      </ul>
-                    
-                    
+
                     <partial name="_LoginPartial" />
                 </div>
             </div>
