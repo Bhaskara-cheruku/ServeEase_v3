@@ -153,7 +153,12 @@ namespace ServeEase_v3.Controllers
                 ? "Address added successfully!"
                 : "Error adding address.";
 
-            return RedirectToAction(ReturnPage == "Cart" ? "Cart" : "Index");
+            if(ReturnPage == "Cart")
+            {
+                return RedirectToAction("Cart","Cart");
+            }
+
+            return RedirectToAction("Index");
         }
 
         [HttpGet]

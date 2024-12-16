@@ -67,6 +67,7 @@ namespace ServeEase_v3.Repositories
         public async Task ApproveProvider(int providerId)
         {
             List<Provider> providers = await GetPendingProviders();
+            _cache.Remove("ApprovedServices");
             _cache.Remove($"PendingProviders");
             foreach (Provider provider in providers)
             {

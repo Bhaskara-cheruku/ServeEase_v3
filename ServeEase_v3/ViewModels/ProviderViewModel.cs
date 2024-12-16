@@ -1,11 +1,19 @@
-﻿namespace ServeEase_v3.ViewModels
+﻿using ServeEase_v3.Custom_Data_Annotations;
+namespace ServeEase_v3.ViewModels
 {
     public class ProviderViewModel
     {
         public string UserId { get; set; }
+        [Required(ErrorMessage = "Business Name is required.")]
+        [RegularExpression(@"^[A-Z].*", ErrorMessage = "Business Name must start with a capital letter.")]
         public string BusinessName { get; set; }
         public bool IsApproved { get; set; }
+        [Required(ErrorMessage = "Start Working Hour is required.")]
+        [DataType(DataType.Time, ErrorMessage = "Please enter a valid time for Start Working Hour.")]
         public TimeSpan StartWorkingHour { get; set; }
+        [Required(ErrorMessage = "End Working Hour is required.")]
+        [DataType(DataType.Time, ErrorMessage = "Please enter a valid time for End Working Hour.")]
+        [EndTimeAfterStartTime("StartWorkingHour", ErrorMessage = "End Working Hour must be later than Start Working Hour.")]
         public TimeSpan EndWorkingHour { get; set; }
     }
 
@@ -18,6 +26,8 @@
 
         [Required(ErrorMessage = "Service name is required.")]
         [StringLength(100, ErrorMessage = "Service name cannot exceed 100 characters.")]
+        [RegularExpression(@"^[A-Z].*", ErrorMessage = "Service Name must start with a capital letter.")]
+
         public string ServiceName { get; set; }
 
         [Required(ErrorMessage = "Price is required.")]
