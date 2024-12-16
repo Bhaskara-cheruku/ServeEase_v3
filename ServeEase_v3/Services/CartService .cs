@@ -36,7 +36,7 @@
                 {
                     ServiceId = serviceId,
                     UserId = userId,
-                    Quantity = quantity,
+                    //Quantity = quantity,
                     AddedDate = DateTime.UtcNow,
                     ServiceDate = bookingDate,
                     SlotId=SlotId

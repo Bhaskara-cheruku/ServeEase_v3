@@ -3,7 +3,7 @@
     public interface IBookingService
     {
         Task<List<string>> GetCategoriesAsync();
-        Task<List<Service>> GetServicesAsync(string category, string query);
+        Task<List<Service>> GetServicesAsync(string category, string query, decimal? minPrice, decimal? maxPrice, string sortBy, string location, int? radius);
         Task<BookingViewModel> GetServiceDetailsAsync(int id);
         Task<bool> IsServiceAvailableAsync(int providerId, DateTime date);
         Task<List<Booking>> GetMyBookingsAsync(string userId);

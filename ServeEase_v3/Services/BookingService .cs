@@ -34,10 +34,10 @@ namespace ServeEase_v3.Services
         }
 
         private static List<Service> _allServices;
-        public async Task<List<Service>> GetServicesAsync(string category, string query)
+        public async Task<List<Service>> GetServicesAsync(string category, string query, decimal? minPrice, decimal? maxPrice, string sortBy, string location, int? radius)
         {
             // Load all services only once
-            _allServices = await _serviceRepository.GetServicesAsync(category, query);
+            _allServices = await _serviceRepository.GetServicesAsync(category, query,minPrice,maxPrice,sortBy,location,radius);
 
             return _allServices;
         }

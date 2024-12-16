@@ -1,196 +1,134 @@
-﻿@* @model List<Service>
-
-<div class="container">
-    <h2>Search Results</h2>
-
-    @if (Model.Count > 0)
-    {
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Service Name</th>
-                    <th>Category</th>
-                    <th>Description</th>
-                    <th>Price</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var service in Model)
-                {
-                    <tr>
-                        <td>@service.ServiceName</td>
-                        <td>@service.Category</td>
-                        <td>@service.Description</td>
-                        <td>@service.Price</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    }
-    else
-    {
-        <p>No services found matching your criteria.</p>
-    }
-</div>
- *@
-
-@*
-<div class="text-center mt-4">
-    <button class="btn btn-primary btn-sm" data-bs-toggle="modal"
-            data-bs-target="#serviceDetailsModal"
-            onclick="loadServiceDetails(@service.Id)">
-        View Details
-    </button>
-</div>
-<!-- Modal for Service Details -->
-<div class="modal fade" id="serviceDetailsModal" tabindex="-1" aria-labelledby="serviceDetailsModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="serviceDetailsModalLabel">Service Details</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body" id="serviceDetailsContent">
-                <!-- Partial View will be loaded here -->
-            </div>
-        </div>
-    </div>
-</div>
-
-<script>
-    function loadServiceDetails(serviceId) {
-        $.get('@Url.Action("LoadServiceDetailsPartial", "Provider")', { id: serviceId }, function (data) {
-            $('#serviceDetailsContent').html(data);
-        });
-    }
-</script> *@
-
-@model List<Service>
-<style>
-    .service-card {
-        border: 1px solid #ddd;
-        border-radius: 8px;
-        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-        overflow: hidden;
-        max-width: 700px;
-    }
-
-        .service-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-            cursor: pointer;
-        }
-
-    .card-header {
-        font-size: 1.2rem;
-        font-weight: bold;
-        border-bottom: none;
-    }
-
-    .card-body p {
-        margin-bottom: 0.5rem;
-    }
-
-    .card-footer .btn {
-        width: 100%;
-        font-weight: bold;
-    }
-
-</style>
-<div class="container mt-5" style="display:flex; flex-direction:column; justify-items:center;">
+﻿@model List<Service>
+<link rel="stylesheet" href="~/css/SearchService.css" />
 
 
-    @if (Model.Count > 0)
-    {
-        <div>
-            @foreach (var service in Model)
-            {
 
-                <div class="mb-4" style="margin-left:200px;">
-
-                    <div class="card shadow-sm service-card">
-
-                        <a data-bs-toggle="modal"
-                           data-bs-target="#serviceDetailsModal"
-                           onclick="loadServiceDetails(@service.Id)">
-                            <div style="display:flex; flex-direction:row; ">
-                                <div class="card-body d-flex flex-column m-3" style="max-width:300px;">
-                                    <h5 class="card-title "><strong>@service.ServiceName </strong></h5>
-                                    <p><strong>Category:</strong> @service.Category</p>
-                                    <p class="text-truncate"><strong>Description:</strong> @service.Description</p>
-                                    <p><strong>Price:</strong> @service.Price.ToString("C")</p>
-                                </div>
-                                <div class="rounded float-right" style="margin-left:100px; margin-top:20px; margin-right:2px; height:fit-content; width:fit-content">
-                                    <img src="@Url.Action("GetServiceImage", "Home", new { serviceName = service.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
-                                </div>
-                            </div>
-                        </a>
-
-                        @* else
-                {
-                <a href="@Url.Action("login", "account")" class="text-decoration-none"style="text-decoration:none; color:black;">
-                <div style="display:flex; flex-direction:row; ">
-                <div class="card-body d-flex flex-column m-3" style="max-width:300px;">
-                <h5 class="card-title "><strong>@service.ServiceName </strong></h5>
-                <p><strong>Category:</strong> @service.Category</p>
-                <p class="text-truncate"><strong>Description:</strong> @service.Description</p>
-                <p><strong>Price:</strong> @service.Price.ToString("C")</p>
+<div class="container mt-5">
+    <p style="text-align:end">Result : Found @Model.Count Services</p>
+    <div class="d-flex flex-row gap-5">
+        <!-- Filter Bar -->
+        <div class="filter-bar h-50">
+            <form id="filterForm" asp-action="SearchServices" method="get" class="d-flex flex-column p-4">
+                <div class="mb-3">
+                    <input type="number" id="minPrice" name="minPrice" placeholder="Min Price" class="form-control" />
                 </div>
-                <div class="rounded float-right" style="margin-left:100px; margin-top:20px; margin-right:2px; height:fit-content; width:fit-content">
-                <img src="@Url.Action("GetServiceImage", "Home", new { serviceName = service.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
+                <div class="mb-3">
+                    <input type="number" id="maxPrice" name="maxPrice" placeholder="Max Price" class="form-control" />
                 </div>
+                <div class="mb-3">
+                    <select id="sortBy" name="sortBy" class="form-select">
+                        <option value="">Sort By</option>
+                        <option value="priceAsc">Price: Low to High</option>
+                        <option value="priceDesc">Price: High to Low</option>
+                    </select>
                 </div>
-                </a>
-                } *@
-                        @* @if (user.identity.isauthenticated)
-                {
-                <a data-bs-toggle="modal"
-                data-bs-target="#servicedetailsmodal"
-                href="@url.action("loadservicedetailspartial", "profile", new { id = service.id })">
-                <div style="display: flex; flex-direction: row;">
-                <div class="card-body d-flex flex-column m-3" style="max-width: 300px;">
-                <h5 class="card-title"><strong>@service.servicename</strong></h5>
-                <p><strong>category:</strong> @service.category</p>
-                <p class="text-truncate"><strong>description:</strong> @service.description</p>
-                <p><strong>price:</strong> @service.price.tostring("c")</p>
-                </div>
-                <div class="rounded float-right" style="margin-left: 100px; margin-top: 20px; margin-right: 2px; height: fit-content; width: fit-content;">
-                <img src="@url.action("getserviceimage", "home", new { servicename = service.servicename })" alt="service image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
-                </div>
-                </div>
-                </a>
-                } *@
 
-
+                @* <div class="mb-3">
+                    <input type="text" id="location" name="location" placeholder="Enter Location" class="form-control" />
+                    <button type="button" class="btn btn-secondary mt-2" onclick="getCurrentLocation()">Use Current Location</button>
+                </div> *@
+                <div class="mb-3">
+                    <input type="hidden" id="location" name="location" placeholder="Enter Location" class="form-control" />
+                    <!-- Location checkbox to enable current location -->
+                    <div class="form-check mt-2">
+                        <input type="checkbox" class="form-check-input" id="useCurrentLocation" onchange="handleLocationChange()" />
+                        <label class="form-check-label" for="useCurrentLocation">Use Current Location</label>
                     </div>
 
-
-
                 </div>
 
-                <div class="modal fade" id="serviceDetailsModal" tabindex="-1" aria-labelledby="serviceDetailsModalLabel" aria-hidden="true">
-                    <div class="modal-dialog modal-lg">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="serviceDetailsModalLabel">Service Details</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <!-- Radius Selection -->
+                <div class="mb-3">
+                    <select id="radius" name="radius" class="form-select">
+                        <option value="">Select Radius</option>
+                        <option value="1">Within 5 km</option>
+                        <option value="0">Within 10 km</option>
+                        <option value="20">Within 20 km</option>
+                    </select>
+                </div>
+                <div class="text-center">
+                    <button type="submit" class="btn btn-primary">Apply Filters</button>
+                </div>
+            </form>
+        </div>
+
+
+        <!-- Services List -->
+        <div class="flex-grow-1" id="servicesContainer" style="max-height: 600px; overflow-y: auto; padding-right: 10px;">
+            @if (Model.Count > 0)
+            {
+                <div>
+                    
+                    @foreach (var service in Model)
+                    {
+
+                        <div class="mb-4" style="margin-left:100px;">
+
+                            <div class="card shadow-sm service-card">
+
+                                <a data-bs-toggle="modal"
+                                   data-bs-target="#serviceDetailsModal"
+                                   onclick="loadServiceDetails(@service.Id)">
+                                    <div style="display:flex; flex-direction:row; ">
+                                        <div class="card-body d-flex flex-column m-3" style="max-width:300px;">
+                                            <h5 class="card-title "><strong>@service.ServiceName </strong></h5>
+                                            <p><strong>Category:</strong> @service.Category</p>
+                                            <p class="text-truncate"><strong>Description:</strong> @service.Description</p>
+                                            <p><strong>Price:</strong> @service.Price.ToString("C")</p>
+                                        </div>
+                                        <div class="rounded float-right" style="margin-left:100px; margin-top:20px; margin-right:2px; height:fit-content; width:fit-content">
+                                            <img src="@Url.Action("GetServiceImage", "Home", new { serviceName = service.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
+                                        </div>
+                                    </div>
+                                </a>
+
+
                             </div>
-                            <div class="modal-body" id="serviceDetailsContent">
-                                @Url.Action("LoadServiceDetailsPartial", "Service", new { service = service.Id })
+                            
+
+
+                        </div>
+
+                        <div class="modal fade" id="serviceDetailsModal" tabindex="-1" aria-labelledby="serviceDetailsModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-lg">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="serviceDetailsModalLabel">Service Details</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body" id="serviceDetailsContent">
+                                        @Url.Action("LoadServiceDetailsPartial", "Service", new { service = service.Id })
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    }
+                    
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info text-center">
+                    No services found matching your criteria.
                 </div>
             }
         </div>
-    }
-    else
-    {
-        <div class="alert alert-info text-center">
-            No services found matching your criteria.
+
+        <div>
+            <div id="scrollIndicator" class="scroll-indicator">
+                &#x2193; <!-- Unicode down arrow -->
+            </div>
         </div>
-    }
+        
+    </div>
 </div>
+
+
+
+
+
+
+
 
 <!-- Modal for Service Details -->
 <script>
@@ -199,4 +137,101 @@
             $('#serviceDetailsContent').html(data);
         });
     }
+
+    document.getElementById('servicesContainer').addEventListener('scroll', function () {
+        const container = this;
+        const indicator = document.getElementById('scrollIndicator');
+
+        // Check if we are at the bottom of the container
+        if (container.scrollTop + container.clientHeight >= container.scrollHeight) {
+            indicator.style.display = 'none'; // Hide the arrow when at the bottom
+        } else {
+            indicator.style.display = 'block'; // Show the arrow when not at the bottom
+        }
+    });
+
+    
+
+    function handleLocationChange() {
+        const useCurrentLocation = $('#useCurrentLocation').is(':checked');
+
+        if (useCurrentLocation) {
+            getCurrentLocation();
+        } else {
+            $('#location').val('');
+        }
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        const checkbox = document.getElementById('useCurrentLocation');
+        if (localStorage.getItem('useCurrentLocation') === 'true') {
+            checkbox.checked = true;
+            handleLocationChange();
+        }
+        checkbox.addEventListener('change', function () {
+            localStorage.setItem('useCurrentLocation', checkbox.checked);
+        });
+    });
+
+
+    function applyFilters() {
+        const serviceName = $('#searchName').val();
+        const category = $('#categoryFilter').val();
+        const minPrice = $('#minPrice').val();
+        const maxPrice = $('#maxPrice').val();
+        const sortBy = $('#sortBy').val();
+        let location = $('#location').val();
+        const useCurrentLocation = $('#useCurrentLocation').is(':checked');
+
+        if (useCurrentLocation) {
+            getCurrentLocation(); 
+        }
+        if (useCurrentLocation) {
+            $.get('@Url.Action("SearchServices", "Service")', {
+                serviceName: serviceName,
+                category: category,
+                minPrice: minPrice,
+                maxPrice: maxPrice,
+                sortBy: sortBy,
+                location: location
+            }, function (data) {
+                $('#servicesContainer').html(data);
+            });
+        }
+    }
+
+
+    function getCurrentLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(showPosition, showError);
+        } else {
+            alert("Geolocation is not supported by this browser.");
+        }
+    }
+
+    function showPosition(position) {
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+        document.getElementById('location').value = `${latitude}, ${longitude}`;
+        console.log(latitude);
+       
+    }
+
+    function showError(error) {
+        switch (error.code) {
+            case error.PERMISSION_DENIED:
+                alert("User denied the request for Geolocation.");
+                break;
+            case error.POSITION_UNAVAILABLE:
+                alert("Location information is unavailable.");
+                break;
+            case error.TIMEOUT:
+                alert("The request to get user location timed out.");
+                break;
+            case error.UNKNOWN_ERROR:
+                alert("An unknown error occurred.");
+                break;
+        }
+    }
+  
+
 </script>

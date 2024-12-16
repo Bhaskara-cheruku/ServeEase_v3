@@ -53,6 +53,8 @@ namespace ServeEase_v3.Controllers
 
             List<CartItemViewModel> cartItems = await _cartService.GetCartItemsAsync(userId);
             List<UserAddress> address = await _cartService.GetAddressAsync(userId);
+            List<Slot> selectedSlot = await _bookingService.GetSlotsbyIdAsync(cartItems);
+
             if (userId == null)
             {
                 return RedirectToAction("Login", "Account");
@@ -60,7 +62,8 @@ namespace ServeEase_v3.Controllers
             CartViewModel model = new CartViewModel
             {
                 CartItems = cartItems,
-                Addresses = address
+                Addresses = address,
+                slots=selectedSlot
 
             };
             return View(model);
@@ -88,6 +91,7 @@ namespace ServeEase_v3.Controllers
                 User = user,
                 Address = existingAddress,
                 slots = selectedSlot,
+                
 
             };
 

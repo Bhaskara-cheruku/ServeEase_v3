@@ -46,7 +46,10 @@
                 Image = imageBytes,
                 EstimatedDurationInHours = model.EstimatedDurationInHours,
                 ServiceRadius = model.ServiceRadius,
-                ExperienceDetails = model.ExperienceDetails
+                ExperienceDetails = model.ExperienceDetails,
+                Latitude=model.Latitude,
+                Longitude=model.Longitude,
+                IsActive = model.IsActive
             };
 
 

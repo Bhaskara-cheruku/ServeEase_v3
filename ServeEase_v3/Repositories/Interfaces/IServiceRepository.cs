@@ -5,7 +5,7 @@ namespace ServeEase_v3.Repositories.Interfaces
     public interface IServiceRepository
     {
         Task<List<string>> GetDistinctCategoriesAsync();
-        Task<List<Service>> GetServicesAsync(string category, string query);
+        Task<List<Service>> GetServicesAsync(string category, string query, decimal? minPrice, decimal? maxPrice, string sortBy, string location, int? radius);
         Task<Service> GetServiceWithProviderAsync(int id);
         Task<IEnumerable<Service>> GetAllServicesAsync();
         void StoreOtp(int bookingId, string otp);

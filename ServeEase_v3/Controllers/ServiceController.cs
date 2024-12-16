@@ -11,11 +11,11 @@ namespace ServeEase_v3.Controllers
         {
             _bookingService = bookingService;
         }
-        public async Task<IActionResult> SearchServices(string category, string query)
+        public async Task<IActionResult> SearchServices(string category, string query, decimal? minPrice, decimal? maxPrice, string sortBy, string location, int? radius)
         {
             ViewBag.Categories = await _bookingService.GetCategoriesAsync();
 
-            List<Service> services = await _bookingService.GetServicesAsync(category, query);
+            List<Service> services = await _bookingService.GetServicesAsync(category, query, minPrice, maxPrice, sortBy, location, radius);
 
             return View(services);
         }

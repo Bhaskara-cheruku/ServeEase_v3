@@ -46,7 +46,9 @@
                     <div class="card shadow-sm service-box" style="width:700px;">
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <h5 class="card-title m-0 text-primary">@service.ServiceName</h5>
-                            
+                            <span class="badge @(service.IsActive ? "bg-success" : "bg-danger")">
+                                @(service.IsActive ? "Active" : "Inactive")
+                            </span>
                         </div>
                         <div class="card-body">
                             <div class="d-flex justify-content-around">
@@ -67,10 +69,7 @@
                                        class="btn  btn-sm me-2" style="width:90px; background-color:#9ad15c;">
                                         Edit
                                     </a>
-                                    @* <form asp-action="UpdateService" method="post" style="display:inline;">
-                                        <input type="hidden" name="id" value="@service.Id" />
-                                        <button type="submit" class="btn btn-sm me-2" style="width:90px; background-color:#9ad15c;">Edit</button>
-                                    </form> *@
+                                   
 
                                     <a href="@Url.Action("DeleteService", "Provider", new { id = service.Id })"
                                        class="btn btn-danger btn-sm " style="width:90px;"

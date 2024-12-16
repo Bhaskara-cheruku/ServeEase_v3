@@ -170,6 +170,22 @@
             return View(bookings);
         }
 
+        [HttpPost("Admin/ToggleServiceStatus")]
+        public async Task<IActionResult> ToggleServiceStatus(int serviceId, bool isActive, string reason)
+        {
+            var success = await _adminService.ToggleServiceStatusAsync(serviceId, isActive, reason);
+
+            if (success)
+            {
+                TempData["SuccessMessage"] = "Service status updated successfully.";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "Service not found.";
+            }
+
+            return RedirectToAction("ViewServices");
+        }
 
 
     }

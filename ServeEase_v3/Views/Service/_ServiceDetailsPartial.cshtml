@@ -196,9 +196,8 @@
 
             <form action="@Url.Action("AddToCart", "Cart", new { serviceId = Model.service.Id })" method="post" class="text-center">
                 <br />
-                <p><strong>Quantity</strong></p>
-                <input type="number" name="quantity" value="1" min="1" class="form-control mb-2" style="width: 80px; display: inline;">
-
+                @* <p><strong>Quantity</strong></p>
+                <input type="number" name="quantity" value="1" min="1" class="form-control mb-2" style="width: 80px; display: inline;"> *@
                 @* <div class="form-group">
                     <label for="AvailableDate">Available Dates:</label>
                     <input type="text" id="AvailableDate" name="BookingDate" class="form-control" readonly />

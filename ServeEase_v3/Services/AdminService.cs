@@ -70,7 +70,8 @@ namespace ServeEase_v3.Services
                 Price = s.Price,
                 ProviderName = s.Provider?.User?.UserName ?? "Unknown", 
                 BusinessName = s.Provider?.BusinessName ?? "Unknown",
-                OriginalPrice = s.OriginalPrice
+                OriginalPrice = s.OriginalPrice,
+                IsActive = s.IsActive,
             }).ToList();
 
             return availableServices;
@@ -187,6 +188,19 @@ namespace ServeEase_v3.Services
         public async Task<List<Booking>> GetUserBookingsAsync(string userId)
         {
             return await _adminRepository.UserBookings(userId);
+        }
+        public async Task<bool> ToggleServiceStatusAsync(int serviceId, bool isActive, string reason)
+        {
+            var service = await _adminRepository.GetServiceByIdAsync(serviceId);
+            if (service == null)
+            {
+                return false;
+            }
+
+            service.IsActive = isActive;
+            _cache.Remove("ApprovedServices");
+            await _adminRepository.UpdateServiceAsync(service);
+            return true;
         }
     }
 }

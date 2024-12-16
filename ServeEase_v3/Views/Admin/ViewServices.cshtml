@@ -1,4 +1,4 @@
-﻿@{
+﻿@* @{
     Layout = "_AdminLayout";
 }
 
@@ -40,3 +40,197 @@
     </tbody>
 </table>
 </div>
+ *@
+@{
+    Layout = "_AdminLayout";
+}
+
+<head>
+    <style>
+        .btn-active, .btn-inactive {
+            margin-right: 10px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            padding-top: 100px;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 400px;
+            border-radius: 8px;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+            .close:hover,
+            .close:focus {
+                color: black;
+                text-decoration: none;
+                cursor: pointer;
+            }
+    </style>
+</head>
+
+<div class="container mt-4">
+    <h1>All Services</h1>
+
+    <div class="mb-4">
+        <button id="showActive" class="btn btn-success btn-active">Active Services</button>
+        <button id="showInactive" class="btn btn-danger btn-inactive">Inactive Services</button>
+        <button id="showAll" class="btn btn-secondary">All Services</button>
+    </div>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Service Name</th>
+                <th>Adjusted Price</th>
+                <th>Original Price</th>
+                <th>Provider Name</th>
+                <th>Business Name</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="serviceTable">
+            @foreach (var service in Model)
+            {
+                <tr class="service-row" data-status="@(service.IsActive ? "active" : "inactive")">
+                    <td>@service.ServiceName</td>
+                    <td>@service.Price.ToString("C")</td>
+                    <td>@service.OriginalPrice.ToString("C")</td>
+                    <td>@service.ProviderName</td>
+                    <td>@service.BusinessName</td>
+
+                    <td>
+                        <span class="badge @(service.IsActive ? "bg-success" : "bg-danger")">
+                            @(service.IsActive ? "Active" : "Inactive")
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-warning btn-sm toggle-status-btn"
+                                data-service-id="@service.Id"
+                                data-service-name="@service.ServiceName"
+                                data-is-active="@service.IsActive">
+                            @(service.IsActive ? "Make Inactive" : "Make Active")
+                        </button>
+                    </td>
+                    @if (service.IsActive)
+                    {
+                        <td >
+                            <form method="post" asp-controller="Admin" asp-action="UpdatePrice">
+                                <input type="hidden" name="serviceId" value="@service.Id" />
+                                <select name="ActionType" class="form-select">
+                                    <option value="addPrice">Add Price</option>
+                                    <option value="addDiscount">Add Discount</option>
+                                </select>
+                                <input type="number" name="AdjustmentValue" class="form-control" placeholder="Enter amount" required />
+                                <button type="submit" class="btn btn-success btn-sm">Save</button>
+                            </form>
+                        </td>
+                    }
+                </tr>
+
+                <!-- Popup Modal for Reason -->
+                <div id="reasonModal" class="modal">
+                    <div class="modal-content">
+                        <span class="close">&times;</span>
+                        <h5 id="modalTitle">Change Service Status</h5>
+                        <form id="statusChangeForm" method="post" action="Admin/ToggleServiceStatus/">
+                            <input type="hidden" id="modalServiceId" name="serviceId" value="@service.Id" />
+                            <input type="hidden" id="modalIsActive" name="isActive" value="!@service.IsActive" />
+                            <div class="form-group">
+                                <label for="reason">Reason for Change</label>
+                                <textarea id="reason" name="reason" class="form-control" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary mt-3">Submit</button>
+                        </form>
+                    </div>
+                </div>
+
+            }
+        </tbody>
+    </table>
+</div>
+
+
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const modal = document.getElementById("reasonModal");
+        const closeModal = document.querySelector(".close");
+        const toggleButtons = document.querySelectorAll(".toggle-status-btn");
+
+        toggleButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                const serviceId = button.getAttribute("data-service-id"); // Correctly get serviceId
+                const serviceName = button.getAttribute("data-service-name");
+                const isActive = button.getAttribute("data-is-active") === "True";
+
+                document.getElementById("modalServiceId").value = serviceId;
+                document.getElementById("modalIsActive").value = !isActive;
+                document.getElementById("modalTitle").innerText = isActive ? `Deactivate ${serviceName}` : `Activate ${serviceName}`;
+
+                modal.style.display = "block";
+            });
+        });
+
+        closeModal.onclick = () => {
+            modal.style.display = "none";
+        };
+
+        window.onclick = (event) => {
+            if (event.target === modal) {
+                modal.style.display = "none";
+            }
+        };
+    });
+    document.addEventListener("DOMContentLoaded", () => {
+        const showActiveBtn = document.getElementById("showActive");
+        const showInactiveBtn = document.getElementById("showInactive");
+        const showAllBtn = document.getElementById("showAll");
+        const rows = document.querySelectorAll(".service-row");
+
+        showActiveBtn.addEventListener("click", () => {
+            filterRows("active");
+        });
+
+        showInactiveBtn.addEventListener("click", () => {
+            filterRows("inactive");
+        });
+
+        showAllBtn.addEventListener("click", () => {
+            rows.forEach(row => row.style.display = "");
+        });
+
+        function filterRows(status) {
+            rows.forEach(row => {
+                if (row.getAttribute("data-status") === status) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        }
+    });
+</script>

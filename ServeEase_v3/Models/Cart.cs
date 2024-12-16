@@ -6,7 +6,7 @@
         public string UserId { get; set; } // Foreign Key (Identity User)
         public int ServiceId { get; set; } // Foreign Key (Service)
         [Range(1, int.MaxValue, ErrorMessage = "Quantity must be at least 1.")]
-        public int Quantity { get; set; } // Quantity of the service in the cart
+        //public int Quantity { get; set; } // Quantity of the service in the cart
         public DateTime AddedDate { get; set; } // When the item was added
 
         public Service service { get; set; }

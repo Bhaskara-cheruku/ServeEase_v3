@@ -100,9 +100,7 @@ else
     <p> Your Cart is empty.....</p>
 } *@
 
-
-
-
+@model CartViewModel
 @if (Model != null)
 {
     <table class="table">
@@ -110,22 +108,24 @@ else
             <tr>
                 <th>Service Name</th>
                 <th>Price</th>
-                <th>Quantity</th>
-                <th>Total Price</th>
+                <th>Service Date</th>
+                <th>slot</th>
                 <th>Actions</th>
             </tr>
         </thead>
         <tbody>
-            @foreach (var item in Model.CartItems)
+            @for(int i=0;i<Model.CartItems.Count;i++)
             {
                 <tr>
-                    <td>@item.ServiceName</td>
-                    <td>@item.Price</td>
-                    <td>@item.Quantity</td>
-                    <td>@(item.Price * item.Quantity)</td>
+                    <td>@Model.CartItems[i].ServiceName</td>
+                    <td>@Model.CartItems[i].Price</td>
+                    <td>@Model.CartItems[i].ServiceDate.ToShortDateString()</td>
+                    <td>@Model.slots[i].StartTime.ToString() - @Model.slots[i].EndTime.ToString() </td>
+
+                    
                     <td>
                         <form method="post" asp-action="RemoveFromCart" asp-controller="Cart">
-                            <input type="hidden" name="serviceId" value="@item.ServiceId" />
+                            <input type="hidden" name="serviceId" value="Model.CartItems[i].ServiceId" />
                             <button type="submit" class="btn btn-danger btn-sm">Remove</button>
                         </form>
                     </td>

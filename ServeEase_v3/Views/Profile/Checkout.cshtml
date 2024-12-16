@@ -485,8 +485,7 @@
                     <tr>
                         <td>@item.ServiceName</td>
                         <td>@item.Price</td>
-                        <td>@item.Quantity</td>
-                        <td>@(item.Price * item.Quantity)</td>
+                       
                     </tr>
                 }
             </tbody>
@@ -512,7 +511,7 @@
             <div class="col-md-6">
                 <div class="section-box">
                     <h3>Payment Summary</h3>
-                    <p><strong>Total:</strong> ₹<span id="item-total">@Model.cartItems.Sum(item => item.Price * item.Quantity)</span></p>
+                    <p><strong>Total:</strong> ₹<span id="item-total">@Model.cartItems.Sum(item => item.Price )</span></p>
                     
 
                     <!-- Payment Method Selection -->

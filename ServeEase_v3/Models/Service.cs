@@ -45,6 +45,7 @@ namespace ServeEase_v3.Models
         public string Category { get; set; }
 
         public string Description { get; set; }
+        public bool IsActive { get; set; }
 
         public byte[]? Image { get; set; }
 
@@ -65,6 +66,9 @@ namespace ServeEase_v3.Models
         public string ServiceRadius { get; set; } // Defines the service area/radius (e.g., "5 km", "City-wide")
 
         public string ExperienceDetails { get; set; } // Years of experience or specializations (e.g., "5 years in plumbing")
+
+        public double Latitude { get; set; }
+        public double Longitude { get; set; }
     }
 }
 

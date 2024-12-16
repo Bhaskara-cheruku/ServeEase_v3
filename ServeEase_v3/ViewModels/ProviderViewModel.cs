@@ -57,8 +57,9 @@ namespace ServeEase_v3.ViewModels
         [Required(ErrorMessage = "Experience details are required.")]
         [StringLength(200, ErrorMessage = "Experience details cannot exceed 200 characters.")]
         public string ExperienceDetails { get; set; }
-
-        [Required(ErrorMessage = "At least one brand must be selected.")]
+        public bool IsActive { get; set; }
+        public double Latitude { get; set; }
+        public double Longitude { get; set; }
         public List<int>? SelectedBrands { get; set; } = new List<int>();
 
         public List<BrandViewModel>? Brands { get; set; }

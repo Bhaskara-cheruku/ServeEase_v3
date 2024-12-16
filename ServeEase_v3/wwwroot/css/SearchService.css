@@ -1,0 +1,98 @@
+﻿
+@keyframes bounce {
+    0%, 100%
+
+{
+    transform: translateX(-50%) translateY(0);
+}
+
+50% {
+    transform: translateX(-50%) translateY(10px);
+}
+
+}
+
+.service-card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    overflow: hidden;
+    max-width: 700px;
+}
+
+    .service-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        cursor: pointer;
+    }
+
+.card-header {
+    font-size: 1.2rem;
+    font-weight: bold;
+    border-bottom: none;
+}
+
+.card-body p {
+    margin-bottom: 0.5rem;
+}
+
+.card-footer .btn {
+    width: 100%;
+    font-weight: bold;
+}
+
+.filter-bar {
+    width: 250px;
+    padding: 20px;
+    margin: 20px;
+    border: 1px solid #ccc;
+    border-radius: 10px; /* Added border-radius */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+    background-color: #f9f9f9;
+    display: flex;
+    flex-direction: column;
+    gap: 15px; /* Added spacing between elements */
+}
+
+    .filter-bar input,
+    .filter-bar select {
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px; /* Rounded corners for inputs and select */
+        font-size: 14px;
+    }
+
+    .filter-bar button {
+        width: 100%;
+        padding: 10px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+        .filter-bar button:hover {
+            background-color: #0056b3;
+        }
+
+
+
+#servicesContainer::-webkit-scrollbar {
+    display: none;
+}
+
+.scroll-indicator {
+    position:page;
+    text-align:end;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 24px;
+    color: #007bff;
+    animation: bounce 1s infinite;
+    cursor: none;
+    z-index: 1;
+
+}

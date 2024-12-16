@@ -3,6 +3,7 @@
     public interface IAdminService
     {
         Task<List<Provider>> GetPendingProviders();
+        Task<bool> ToggleServiceStatusAsync(int serviceId, bool isActive, string reason);
         Task ApproveProvider(int ProviderId);
         Task RejectProviderAsync(RejectProviderViewModel model);
         Task<AdminDashboardViewModel> GetDashboardDataAsync();

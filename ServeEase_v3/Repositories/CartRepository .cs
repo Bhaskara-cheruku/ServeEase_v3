@@ -31,7 +31,7 @@ namespace ServeEase_v3.Repositories
                         ServiceId = service.Id,
                         ServiceName = service.ServiceName,
                         Price = service.Price,
-                        Quantity = cart.Quantity,
+                        //Quantity = cart.Quantity,
                         SlotId =cart.SlotId,
                         ServiceDate = cart.ServiceDate,
                        

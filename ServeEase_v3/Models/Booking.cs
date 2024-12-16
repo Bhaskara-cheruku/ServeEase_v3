@@ -7,7 +7,7 @@
         public int SlotId {  get; set; }
         public Service Service { get; set; }
         public DateTime BookingDate { get; set; }
-        public string UserId { get; set; } // Assuming UserId is a string
+        public string UserId { get; set; } // Assuming UserId i s a string
         public User user { get; set; }
         public BookingStatus Status { get; set; } // e.g., Pending, Confirmed, Completed
         public bool IsCanceled { get; set; } = false;
