@@ -125,7 +125,7 @@ namespace ServeEase_v3.Repositories
         public List<ProviderBookingsViewModel> GetTodayBookings(int providerId)
         {
 
-            var today = DateTime.Today;
+            var today = DateTime.Today.AddDays(1);
             var bookings = (from b in GetBookings(providerId)
                             join s in _context.ServiceSlots on b.SlotId equals s.Id
                             where b.Service.ProviderId == providerId

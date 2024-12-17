@@ -100,6 +100,23 @@ else
     <p> Your Cart is empty.....</p>
 } *@
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* 
+
 @model CartViewModel
 @if (Model != null)
 {
@@ -190,12 +207,327 @@ else
                             <input type="checkbox" class="form-check-input" id="isPrimary" name="IsPrimary" />
                             <label class="form-check-label" for="isPrimary">Set as Primary Address</label>
                         </div>
+                        <div class="form-group form-check">
+                            <input type="checkbox" class="form-check-input" id="useCurrentLocation" />
+                            <label class="form-check-label" for="useCurrentLocation">Use Current Location</label>
+                        </div>
+
+                        <input type="hidden" id="latitude" name="latitude"  class="form-control" />
+                        <input type="hidden" id="longitude" name="longitude" class="form-control" />
+
                         <button type="submit" class="btn btn-success">Save Address</button>
                     </form>
                 </div>
             </div>
         </div>
     </div>
+    <script>
+        // Function to get the current location and fill in the latitude and longitude
+        // function getCurrentLocation() {
+        //     if (navigator.geolocation) {
+        //         navigator.geolocation.getCurrentPosition(function (position) {
+        //             // Set latitude and longitude to hidden inputs
+        //             document.getElementById('latitude').value = position.coords.latitude;
+        //             document.getElementById('longitude').value = position.coords.longitude;
+        //         }, function (error) {
+        //             alert('Error getting location: ' + error.message);
+        //         });
+        //     } else {
+        //         alert('Geolocation is not supported by this browser.');
+        //     },
+        //     {
+        //         enableHighAccuracy: true, // Requests the most accurate location possible
+        //              // Maximum wait time (in milliseconds)
+        //                 maximumAge: 0 // Do not use cached location data
+        //     }
+        // }
+        function getCurrentLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function (position) {
+                        // Set latitude and longitude to hidden inputs
+                        document.getElementById('latitude').value = position.coords.latitude;
+                        document.getElementById('longitude').value = position.coords.longitude;
+                    },
+                    function (error) {
+                        alert('Error getting location: ' + error.message);
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 5000,   // 5-second timeout to avoid long waits
+                        maximumAge: 0
+                    }
+                );
+            } else {
+                alert('Geolocation is not supported by this browser.');
+            }
+        }
+
+
+        // Event listener for checkbox to use current location
+        document.addEventListener('DOMContentLoaded', function () {
+            const checkbox = document.getElementById('useCurrentLocation');
+
+            // Trigger location fetch when the checkbox is checked
+            checkbox.addEventListener('change', function () {
+                if (checkbox.checked) {
+                    getCurrentLocation(); // Get location when checkbox is checked
+                } else {
+                    // Clear the hidden inputs if unchecked
+                    document.getElementById('latitude').value = '';
+                    document.getElementById('longitude').value = '';
+                }
+            });
+        });
+    </script>
+
+}
+else
+{
+    <p>Your Cart is empty.....</p>
+} *@
+
+
+
+
+
+
+
+
+
+
+
+
+
+@model CartViewModel
+@if (Model != null)
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Service Name</th>
+                <th>Price</th>
+                <th>Service Date</th>
+                <th>Slot</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.CartItems.Count; i++)
+            {
+                <tr>
+                    <td>@Model.CartItems[i].ServiceName</td>
+                    <td>@Model.CartItems[i].Price</td>
+                    <td>@Model.CartItems[i].ServiceDate.ToShortDateString()</td>
+                    <td>@Model.slots[i].StartTime.ToString() - @Model.slots[i].EndTime.ToString() </td>
+                    <td>
+                        <form method="post" asp-action="RemoveFromCart" asp-controller="Cart">
+                            <input type="hidden" name="serviceId" value="@Model.CartItems[i].ServiceId" />
+                            <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <p class="text-success">@TempData["SuccessMessage"]</p>
+
+    <!-- Checkout Form Including Address Selection -->
+    <form method="post" asp-action="Checkout" asp-controller="Cart">
+        <div class="form-group">
+            <label for="addressSelect">Select Address</label>
+            <select id="addressSelect" name="addressId" class="form-control" required style="max-width:300px;">
+                <option value="">Select Address</option>
+                @foreach (var address in Model.Addresses)
+                {
+                    <option value="@address.Id">@address.AddressLine1, @address.City</option>
+                }
+            </select>
+        </div>
+
+        <div class="form-group">
+            <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#addAddressModal">
+                Add New Address
+            </button>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="max-width:150px;">Checkout</button>
+    </form>
+
+    <!-- Modal for Adding a New Address -->
+    <div class="modal fade" id="addAddressModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Address</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form method="post" asp-action="AddAddress" asp-controller="UserProfile" asp-route-ReturnPage="Cart">
+                        <div class="form-group">
+                            <label for="addressLine1">Address Line 1</label>
+                            <input type="text" class="form-control" id="addressLine1" name="AddressLine1" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="addressLine2">Address Line 2</label>
+                            <input type="text" class="form-control" id="addressLine2" name="AddressLine2" />
+                        </div>
+                        <div class="form-group">
+                            <label for="city">City</label>
+                            <input type="text" class="form-control" id="city" name="City" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="state">State</label>
+                            <input type="text" class="form-control" id="state" name="State" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="postalCode">Postal Code</label>
+                            <input type="text" class="form-control" id="postalCode" name="PostalCode" required />
+                        </div>
+                        <div class="form-group form-check">
+                            <input type="checkbox" class="form-check-input" id="isPrimary" name="IsPrimary" />
+                            <label class="form-check-label" for="isPrimary">Set as Primary Address</label>
+                        </div>
+                        <div class="form-group form-check">
+                            <input type="checkbox" class="form-check-input" id="useCurrentLocation" />
+                            <label class="form-check-label" for="useCurrentLocation">Use Current Location</label>
+                        </div>
+
+                        <input type="hidden" id="latitude" name="latitude" class="form-control" />
+                        <input type="hidden" id="longitude" name="longitude" class="form-control" />
+
+                        <button type="submit" class="btn btn-success">Save Address</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Function to get the current location and fill in the latitude and longitude
+        // function getCurrentLocation() {
+        //     if (navigator.geolocation) {
+        //         navigator.geolocation.getCurrentPosition(
+        //             function (position) {
+        //                 // Set latitude and longitude to hidden inputs
+        //                 document.getElementById('latitude').value = position.coords.latitude;
+        //                 document.getElementById('longitude').value = position.coords.longitude;
+
+        //                 // Get address using the geocoding API
+        //                 fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${position.coords.latitude},${position.coords.longitude}&key=AIzaSyAvDqyvZprgTJ6GxYo89BtLPTCPScHdnpg`)
+        //                     .then(response => response.json())
+        //                     .then(data => {
+        //                         if (data.results.length > 0) {
+        //                             const address = data.results[0].formatted_address;
+        //                             const components = data.results[0].address_components;
+
+        //                             // Fill the address fields based on the returned geocoding data
+        //                             document.getElementById('addressLine1').value = address;
+        //                             document.getElementById('city').value = components.find(c => c.types.includes("locality"))?.long_name || '';
+        //                             document.getElementById('state').value = components.find(c => c.types.includes("administrative_area_level_1"))?.long_name || '';
+        //                             document.getElementById('postalCode').value = components.find(c => c.types.includes("postal_code"))?.long_name || '';
+        //                         }
+        //                     })
+        //                     .catch(error => alert('Error fetching address: ' + error));
+        //             },
+        //             function (error) {
+        //                 alert('Error getting location: ' + error.message);
+        //             },
+        //             {
+        //                 enableHighAccuracy: true,
+        //                 timeout: 5000,   // 5-second timeout to avoid long waits
+        //                 maximumAge: 0
+        //             }
+        //         );
+        //     } else {
+        //         alert('Geolocation is not supported by this browser.');
+        //     }
+        // }
+        function getCurrentLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function (position) {
+                        document.getElementById('latitude').value = position.coords.latitude;
+                        document.getElementById('longitude').value = position.coords.longitude;
+                        const apiKey = 'AIzaSyAvDqyvZprgTJ6GxYo89BtLPTCPScHdnpg';
+                        fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${position.coords.latitude},${position.coords.longitude}&key=${apiKey}`)
+                            .then(response => response.json())
+                            .then(data => {
+
+                                console.log("Full JSON Response: ", data);
+                                if (data.status === "OK" && data.results.length > 0) {
+                                    
+                                    const address = data.results[0].formatted_address;
+                                    const components = data.results[0].address_components;
+                                    console.log("Address Components: ", components);
+                                    document.getElementById('addressLine1').value = address;
+                                    document.getElementById('addressLine2').value = getAddressComponent(components, "sublocality");
+                                    document.getElementById('city').value = getAddressComponent(components, "locality");
+                                    document.getElementById('state').value = getAddressComponent(components, "administrative_area_level_1");
+                                    document.getElementById('postalCode').value = getAddressComponent(components, "postal_code");
+                                } else {
+                                    alert('No address found for the current location.');
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error fetching address:', error);
+                                alert('Error fetching address. Please try again.');
+                            });
+                    },
+                    function (error) {
+                        switch (error.code) {
+                            case error.PERMISSION_DENIED:
+                                alert("User denied the request for Geolocation.");
+                                break;
+                            case error.POSITION_UNAVAILABLE:
+                                alert("Location information is unavailable.");
+                                break;
+                            case error.TIMEOUT:
+                                alert("The request to get user location timed out.");
+                                break;
+                            case error.UNKNOWN_ERROR:
+                                alert("An unknown error occurred.");
+                                break;
+                        }
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 5000,
+                        maximumAge: 0
+                    }
+                );
+            } else {
+                alert('Geolocation is not supported by this browser.');
+            }
+        }
+
+        // Helper function to find the component based on type
+        function getAddressComponent(components, type) {
+            const component = components.find(c => c.types.includes(type));
+            return component ? component.long_name : '';
+        }
+
+
+        // Event listener for checkbox to use current location
+        document.addEventListener('DOMContentLoaded', function () {
+            const checkbox = document.getElementById('useCurrentLocation');
+
+            // Trigger location fetch when the checkbox is checked
+            checkbox.addEventListener('change', function () {
+                if (checkbox.checked) {
+                    getCurrentLocation(); // Get location when checkbox is checked
+                } else {
+                    // Clear the hidden inputs if unchecked
+                    document.getElementById('latitude').value = '';
+                    document.getElementById('longitude').value = '';
+                    document.getElementById('addressLine1').value = '';
+                    document.getElementById('city').value = '';
+                    document.getElementById('state').value = '';
+                    document.getElementById('postalCode').value = '';
+                }
+            });
+        });
+    </script>
 }
 else
 {

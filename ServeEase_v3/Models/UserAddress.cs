@@ -52,6 +52,9 @@ namespace ServeEase_v3.Models
         [RegularExpression(@"^\d{6}$", ErrorMessage = "Invalid pincode format. It should be a 6-digit number.")]
         public string PostalCode { get; set; }
 
+        public string Latitude { get; set; }
+        public string Longitude { get; set; }
+
         public bool IsPrimary { get; set; }  
 
         [ForeignKey("UserId")]
