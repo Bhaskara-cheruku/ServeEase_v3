@@ -57,7 +57,7 @@
                         </button>
                         @Html.Partial("_BlockUserPartialView", new { userID = @user.Id }) <!-- Ensure casing matches the partial view's expectations -->
                     </form>
-                    <br />
+                   
                     <a asp-action="UserBookings" asp-controller="Admin" asp-route-userId="@user.Id" class="btn btn-info ml-2">
                         View Bookings
                     </a>
@@ -85,7 +85,7 @@
                 <td>@provider.BusinessName</td>
                 <td>@provider.User.Email</td>
                 <td>@provider.IsApproved</td>
-                <td>
+                <td style="display:flex; flex-direction:row">
                     <form asp-action="ToggleProviderBlockStatus" asp-controller="Admin" method="post">
                         <input type="hidden" name="providerId" value="@provider.Id" />
                         <button type="button" class="btn btn-@(provider.User.IsBlocked ? "danger" : "success")" data-bs-toggle="modal" data-bs-target="#BlockUserModel-@provider.User.Id">
@@ -93,6 +93,9 @@
                         </button>
                         @Html.Partial("_BlockUserPartialView", new { userID = provider.User.Id })
                     </form>
+                    <a asp-action="ProviderBookings" asp-controller="Admin" asp-route-userId="@provider.User.Id" class="btn btn-info ml-2">
+                        View Services/Bookings
+                    </a>
                 </td>
             </tr>
         }

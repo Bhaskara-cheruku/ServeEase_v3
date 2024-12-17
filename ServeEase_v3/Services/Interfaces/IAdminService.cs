@@ -13,5 +13,7 @@
         Task<bool> ToggleUserBlockStatusAsync(string userId, string reason);
         Task<bool> ToggleProviderBlockStatusAsync(int providerId, string adminEmail);
         Task<List<Booking>> GetUserBookingsAsync(string userId);
+        Task<List<Service>> GetProviderBookings(string UserId);
+        //Task<bool> contactAdmin(string name, string email, string message, string userId);
     }
 }

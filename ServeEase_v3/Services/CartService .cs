@@ -20,18 +20,19 @@
 
         public async Task<bool> AddToCartAsync(int serviceId, int quantity, DateTime bookingDate, string userId, int SlotId)
         {
+
             if (string.IsNullOrEmpty(userId))
                 return false;
+            
 
-            var service = await _serviceRepository.GetServiceAsync(serviceId);
+            Service service = await _serviceRepository.GetServiceAsync(serviceId);
             if (service == null)
                 return false; 
 
-            var isAvailable = await _bookingService.IsServiceAvailableAsync(service.ProviderId, bookingDate);
+            bool isAvailable = await _bookingService.IsServiceAvailableAsync(service.ProviderId, bookingDate);
             if (!isAvailable)
                 return false; 
 
-            
                 var newCartItem = new Cart
                 {
                     ServiceId = serviceId,

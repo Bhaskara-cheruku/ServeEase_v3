@@ -1,6 +1,6 @@
 ﻿namespace ServeEase_v3.Repositories.Interfaces
 {
-    public interface IcommonRepository<T> where T : class
+    public interface ICommonRepository<T> where T : class
     {
 
     }

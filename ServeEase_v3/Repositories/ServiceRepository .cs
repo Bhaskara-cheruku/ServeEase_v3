@@ -85,9 +85,9 @@ namespace ServeEase_v3.Repositories
         {
             // Start by fetching the services from the database with Provider included.
             var services = _context.Services.Include(s => s.Provider)
-                .Where(s => s.Provider.IsApproved)  // Filter for approved providers
+                .ThenInclude(p => p.User)
+                .Where(s => s.Provider.IsApproved && s.IsActive && !s.Provider.User.IsBlocked)  // Filter for approved providers
                 .AsQueryable();
-
             // Apply category filter if provided
             if (!string.IsNullOrEmpty(category))
             {

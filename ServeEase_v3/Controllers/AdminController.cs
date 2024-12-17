@@ -1,4 +1,6 @@
-﻿namespace ServeEase_v3.Controllers
+﻿using Microsoft.Identity.Client;
+
+namespace ServeEase_v3.Controllers
 {
     [Authorize(Roles = "Admin")]
     [Route("Admin")]
@@ -160,7 +162,7 @@
         [Route("admin/user-bookings/{userId}")]
         public async Task<IActionResult> UserBookings(string userId)
         {
-            var bookings = await _adminService.GetUserBookingsAsync(userId);
+            List<Booking> bookings = await _adminService.GetUserBookingsAsync(userId);
 
             if (bookings == null || !bookings.Any())
             {
@@ -169,6 +171,25 @@
 
             return View(bookings);
         }
+        [HttpGet]
+        //[Route("admin/Provider-bookings/{userId")]
+        public async Task<IActionResult> ProviderBookings(string userId)
+        {
+            List<Service> services = await _adminService.GetProviderBookings(userId);
+
+            if(services == null || !services.Any())
+            {
+                ViewData["Message"] = "No Services found for this Provider.";
+            }
+            return View(services);
+        }
+
+
+
+
+
+
+
 
         [HttpPost("Admin/ToggleServiceStatus")]
         public async Task<IActionResult> ToggleServiceStatus(int serviceId, bool isActive, string reason)
@@ -186,6 +207,17 @@
 
             return RedirectToAction("ViewServices");
         }
+
+
+
+        //[HttpPost]
+        //public async Task<IActionResult> ContactAdmin(string name, string email, string message, string userId)
+        //{
+        //    bool result = _adminService.ContactAdmin(name, email, message,userId);
+
+        //    TempData["SuccessMessage"] = "Your message has been sent to the admin. We will get back to you soon.";
+        //    return RedirectToAction("SearchServices", "Service", new { category = (string)null, query = (string)null });
+        //}
 
 
     }

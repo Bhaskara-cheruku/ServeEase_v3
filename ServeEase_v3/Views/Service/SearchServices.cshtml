@@ -1,9 +1,97 @@
 ﻿@model List<Service>
 <link rel="stylesheet" href="~/css/SearchService.css" />
 
+<style>
+    .error-message-container {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 60%;
+        max-width: 500px;
+        background-color: rgba(255, 0, 0, 0.1); /* Transparent red background */
+        border: 1px solid rgba(255, 0, 0, 0.5);
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        color: red;
+        font-weight: bold;
+        box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
+        z-index: 1000;
+    }
 
+    .error-content {
+        position: relative;
+    }
+
+    .close-btn {
+        position: rlative;
+        top: 0;
+        right: 10px;
+        font-size: 24px;
+        cursor: pointer;
+        color: red;
+        font-weight: bold;
+    }
+
+        .close-btn:hover {
+            color: darkred;
+        }
+
+    .error-text {
+        display: block;
+        margin: 0 auto;
+        font-size: 16px;
+    }
+
+    .contact-form {
+        margin-top: 20px;
+        text-align: left;
+    }
+
+        .contact-form input,
+        .contact-form textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .contact-form button {
+            background-color: #ff0000;
+            color: #fff;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+            .contact-form button:hover {
+                background-color: #b30000;
+            }
+
+</style>
 
 <div class="container mt-5">
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="error-message-container" id="errorMessage">
+            <div class="error-content">
+                <span class="error-text">@TempData["ErrorMessage"]</span>
+                <span class="close-btn" onclick="document.getElementById('errorMessage').style.display='none'">&times;</span>
+            </div>
+        </div>
+        <div class="contact-form">
+            <h4>Contact Admin</h4>
+            <form method="post" asp-action="ContactAdmin" asp-controller="Home">
+                <input type="text" name="Name" placeholder="Your Name" required />
+                <input type="email" name="Email" placeholder="Your Email" required />
+                <textarea name="Message" placeholder="Your Message" rows="4" required></textarea>
+                <button type="submit">Send Message</button>
+            </form>
+        </div>
+    }
     <p style="text-align:end">Result : Found @Model.Count Services</p>
     <div class="d-flex flex-row gap-5">
         <!-- Filter Bar -->

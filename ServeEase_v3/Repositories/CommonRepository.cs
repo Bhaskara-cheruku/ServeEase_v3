@@ -3,7 +3,7 @@ using Microsoft.Extensions.Caching.Memory;
 
 namespace ServeEase_v3.Repositories
 {
-    public class CommonRepository<T> : IcommonRepository<T> where T : class
+    public class CommonRepository<T> : ICommonRepository<T> where T : class
     {
         private readonly ApplicationDbContext _context;
         private readonly IMemoryCache _cache;

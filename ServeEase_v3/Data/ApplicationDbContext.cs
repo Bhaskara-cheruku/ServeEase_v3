@@ -45,8 +45,8 @@ namespace ServeEase_v3.Data
             .WithMany()
             .HasForeignKey("BookingAddressId")
             .OnDelete(DeleteBehavior.NoAction);
-
-        }
+			
+		}
 
     }
 }

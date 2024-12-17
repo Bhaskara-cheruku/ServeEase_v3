@@ -162,8 +162,6 @@ namespace ServeEase_v3.Services
             {
                 return false;
             }
-
-          
             provider.User.IsBlocked = !provider.User.IsBlocked;
             bool isSaved = await _adminRepository.UpdateProviderStatus(provider);
 
@@ -189,6 +187,11 @@ namespace ServeEase_v3.Services
         {
             return await _adminRepository.UserBookings(userId);
         }
+
+        public async Task<List<Service>> GetProviderBookings(string userId)
+        {
+            return await _adminRepository.GetProviderBookings(userId);
+        }
         public async Task<bool> ToggleServiceStatusAsync(int serviceId, bool isActive, string reason)
         {
             var service = await _adminRepository.GetServiceByIdAsync(serviceId);
@@ -202,5 +205,12 @@ namespace ServeEase_v3.Services
             await _adminRepository.UpdateServiceAsync(service);
             return true;
         }
+        //public async Task<bool> contactAdmin(string name, string email, string message, string userId)
+        //{
+
+        //    return true;
+        //}
+
+
     }
 }

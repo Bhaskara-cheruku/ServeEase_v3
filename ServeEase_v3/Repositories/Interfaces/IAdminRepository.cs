@@ -14,5 +14,7 @@
         Task<Provider> GetProviderWithUserAsync(int providerId);
         Task<bool> UpdateProviderStatus(Provider provider);
         Task<List<Booking>> UserBookings(string userId);
+
+        Task<List<Service>> GetProviderBookings(string userId);
     }
 }

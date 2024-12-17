@@ -195,12 +195,31 @@ namespace ServeEase_v3.Repositories
             {
                 return new List<Booking>();
             }
-            var user = cachedData.Users.FirstOrDefault(u => u.Id == userId);
+            User user = cachedData.Users.FirstOrDefault(u => u.Id == userId);
             if (user == null)
             {
                 return new List<Booking>();
             }
             return user.Bookings?.ToList() ?? new List<Booking>();
+        }
+
+        public async Task<List<Service>> GetProviderBookings(string userId)
+        {
+            AdminDashboardViewModel cachedData = await GetAllUsers();
+
+            if (cachedData == null || cachedData.Providers == null)
+            {
+                return new List<Service>();
+            }
+            Provider provider = cachedData.Providers.FirstOrDefault(p => p.UserId ==  userId);
+            List<Service> services = await _context.Services
+                .Include(s => s.Bookings)
+                .Include(s=>s.Provider)
+                .Where(s => s.ProviderId == provider.Id)
+                .ToListAsync();
+
+            return services;
+
         }
 
     }
