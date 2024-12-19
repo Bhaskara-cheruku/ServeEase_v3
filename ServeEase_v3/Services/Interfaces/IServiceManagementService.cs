@@ -2,6 +2,7 @@
 {
     public interface IServiceManagementService
     {
+        Task<List<Service>> GetAllServicesAsync();
         Task<ServiceViewModel> GetServiceViewModelAsync(int providerId);
         Task AddServiceAsync(ServiceViewModel model);
         Task<byte[]> GetServiceImageAsync(string serviceName);

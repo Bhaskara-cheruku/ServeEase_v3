@@ -223,6 +223,7 @@
     function loadServiceDetails(serviceId) {
         $.get('@Url.Action("LoadServiceDetailsPartial", "Service")', { id: serviceId }, function (data) {
             $('#serviceDetailsContent').html(data);
+
         });
     }
 

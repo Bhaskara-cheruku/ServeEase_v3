@@ -30,26 +30,12 @@ namespace ServeEase_v3.Repositories
                 .ToListAsync();
         }
 
-        //public async Task AddServiceAsync(Service service)
-        //{
-        //    _cache.Remove($"ProviderWithServices_{service.ProviderId}");
-        //    _cache.Remove($"Categories");
-        //    _context.Services.Add(service);
-        //    await _context.SaveChangesAsync();
-        //}
-
-        //public async Task<Service> GetServiceByNameAsync(string serviceName)
-        //{
-        //    return await _context.Services
-        //        .FirstOrDefaultAsync(s => s.ServiceName == serviceName);
-        //}
+       
         private static ICollection<Service> providerServices = null;
         public async Task<Provider> GetProviderWithServicesAsync(int providerId)
         {
-            
             if (!_cache.TryGetValue($"ProviderWithServices_{providerId}", out Provider cachedProvider))
             {
-               
                 var provider = await _context.Providers
                     .Include(p => p.Services) 
                     .FirstOrDefaultAsync(p => p.Id == providerId);

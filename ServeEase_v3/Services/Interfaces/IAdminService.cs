@@ -15,5 +15,12 @@
         Task<List<Booking>> GetUserBookingsAsync(string userId);
         Task<List<Service>> GetProviderBookings(string UserId);
         //Task<bool> contactAdmin(string name, string email, string message, string userId);
+
+
+
+        Task<IEnumerable<Booking>> GetRecentBookingsAsync();
+        Task<int> GetTotalBookingsAsync();
+        Task<decimal?> GetTotalRevenueAsync();
+        Task<int> GetTotalUsersAsync();
     }
 }

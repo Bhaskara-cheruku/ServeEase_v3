@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using ServeEase_v3.Models;
+using ServeEase_v3.SignalRHub;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
@@ -14,6 +15,8 @@ builder.Services.AddScoped<ICartRepository, CartRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<ICartRepository, CartRepository>();
+builder.Services.AddScoped<TwilioService>();
+builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<IServiceManagementService , ServiceManagementService>();
 builder.Services.AddScoped<IAvailabilityRepository, AvailabilityRepository>();
 builder.Services.AddScoped<ICartService, CartService>();
@@ -28,7 +31,15 @@ builder.Services.AddScoped<IProviderService, ProviderService>();
 builder.Services.AddScoped<IAdminRepository, AdminRepository>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddMemoryCache();
-
+builder.Services.AddSignalR();
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddScoped<ChatService>();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
 
 builder.Services.AddAuthentication()
 .AddGoogle(options =>
@@ -64,10 +75,13 @@ else
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
+app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseStatusCodePagesWithReExecute("/Home/Handle", "?statusCode={0}");
 app.MapRazorPages();
+app.MapHub<NotificationHub>("/notificationHub");
+app.MapHub<ChatHub>("/ChatHub");
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Route}/{id?}");

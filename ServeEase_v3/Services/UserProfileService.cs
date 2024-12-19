@@ -108,6 +108,7 @@ namespace ServeEase_v3.Services
             }
 
             address.UserId = user.Id;
+
             await _userRepository.AddUserAddressAsync(address);
 
             _cache.Remove($"User_{user.Id}");
@@ -143,7 +144,6 @@ namespace ServeEase_v3.Services
             {
                 return false;
             }
-
             await _userRepository.DeleteAddressAsync(address);
             await _serviceRepository.SaveChangesAsync();
             _cache.Remove($"User_{userId}");

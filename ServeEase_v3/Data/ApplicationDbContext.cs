@@ -22,7 +22,8 @@ namespace ServeEase_v3.Data
         public DbSet<Slot> ServiceSlots {  get; set; }
 
         public DbSet<UserAddress> UserAddresses {  get; set; }
-
+        public DbSet<Notification> Notifications { get; set; }
+        public DbSet<Chat>Chats { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -45,8 +46,8 @@ namespace ServeEase_v3.Data
             .WithMany()
             .HasForeignKey("BookingAddressId")
             .OnDelete(DeleteBehavior.NoAction);
-			
-		}
+
+        }
 
     }
 }

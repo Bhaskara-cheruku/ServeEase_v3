@@ -1,296 +1,279 @@
-﻿@* @using ServeEase_v3.Data
-@inject ApplicationDbContext _context
-@model BookingViewModel *@
+﻿
 
 
 
-@* <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css" rel="stylesheet">
- *@@* <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
-<link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
 
-@{
-    var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-}
-<div class="container " style="display:flex;flex-direction:column;justify-content:center; align-items:center;">
-    <div class="col-md-6 text-center">
-        <img src="@Url.Action("GetServiceImage", "Home", new { serviceName = Model.service.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
-    </div>
-    <div>
-        <div class="m-5">
-            <h3 class="text-primary text-center">@Model.service.ServiceName</h3>
-            <p><strong>Price:</strong> @Model.service.Price.ToString("C")</p>
-            <p><strong>Category:</strong> @Model.service.Category</p>
-            <p><strong>Description:</strong> @Model.service.Description</p>
-           
-            <form action="@Url.Action("AddToCart", "Cart", new { serviceId = Model.service.Id })" method="post" class="text-center">
-                <br />
-                <p><strong>Quantity</strong></p>
-                <input type="number" name="quantity" value="1" min="1" class="form-control mb-2" style="width: 80px; display: inline;">
- *@
-                @* <div class="form-group">
-                    <label for="AvailableDate">Select a Date:</label>
-                    <select id="AvailableDate" name="BookingDate" class="form-control" onchange="loadAvailableSlots()">
-                        <option value="">-- Select a Date --</option>
-                        @foreach (var date in Model.AvailableDates)
-                        {
-                            <option value="@date.ToString("yyyy-MM-dd")">@date.ToString("dddd, MMM dd yyyy")</option>
-                        }
-                    </select>
-                </div> *@
 
-                @* <div class="form-group">
-                    <label for="AvailableDate">Select a Date:</label>
-                    <input type="text" id="AvailableDate" name="BookingDate" class="form-control" placeholder="Select a date" readonly>
-                </div> *@
 
-               @*  <div class="form-group">
-                    <label for="AvailableDate">Available Dates:</label>
-                    <input type="text" id="AvailableDate" name="BookingDate" class="form-control" readonly />
-                    <span asp-validation-for="AvailableDates" class="text-danger"></span>
-                </div>
 
-             
 
-                <div class="form-group">
-                    <select id="slotContainer" name="slotId" class="form-control">
-                        <option value="">Please select a date to load slots</option>
-                    </select>
-                </div>
 
-                <button type="submit" class="btn btn-success">Add to Cart</button>
-            </form>
-  
 
-        </div>
-    </div>
-    <p><strong><center>Brands We Serve </center></strong></p>
-    <div>
-        @foreach(var BranchId in Model.service.Brands)
-        {
-            var brands = _context.Brands.FirstOrDefault(b => b.Id == BranchId);
-            <p> @brands.Name</p>
+
+
+
+
+
+
+@* 
+
+
+    @using ServeEase_v3.Data
+    @inject ApplicationDbContext _context
+    @model BookingViewModel
+
+    <!-- Include jQuery and jQuery UI -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+
+    <style>
+        .ui-datepicker {
+            z-index: 9999 !important;
         }
-    </div>
-    <div class="mt-4 m-5 w-75">
-        <h3 class="mb-3"><strong>Customer Reviews:</strong></h3>
-        @if (Model.reviews != null && Model.reviews.Any())
-        {
-            <div class="list-group">
-                @foreach (var review in Model.reviews)
-                {
-                    <div class="list-group-item list-group-item-action mb-3 shadow-sm rounded">
-                        <div class="d-flex w-100 justify-content-between align-items-center">
-                            <h5 class="mb-1"><i class="bi bi-person-circle me-2"></i> @review.UserName</h5>
-                            <small class="text-muted">@review.ReviewedOn.ToString("MMMM dd, yyyy")</small>
-                        </div>
-                        <div class="my-2">
-                            <!-- Display star rating -->
-                            <span class="text-warning">
-                                @for (int i = 1; i <= 5; i++)
-                                {
-                                    if (i <= @review.Rating)
-                                    {
-                                        <i class="bi bi-star-fill"></i>
-                                    }
-                                    else
-                                    {
-                                        <i class="bi bi-star"></i>
-                                    }
-                                }
-                            </span>
-                        </div>
-                        <p class="mb-1">@review.ReviewText</p>
+
+        /* Style for the input field */
+        .datepicker-input {
+            position: relative;
+        }
+
+            .datepicker-input input[type="text"] {
+                padding-right: 30px;
+                cursor: pointer;
+            }
+
+            .datepicker-input i {
+                position: absolute;
+                right: 10px;
+                top: 50%;
+                transform: translateY(-50%);
+                font-size: 16px;
+                pointer-events: none;
+            }
+
+            /* Change cursor to pointer when hovering over the input */
+            .datepicker-input input[type="text"]:hover {
+                cursor: pointer;
+            }
+
+        /* Style for displaying selected date below the input */
+        .selected-date {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+
+    <div class="container" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+        <div class="col-md-6 text-center">
+            <img src="@Url.Action("GetServiceImage", "Home", new { serviceName = Model.service.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
+        </div>
+
+        <div>
+            <div class="m-5">
+                <h3 class="text-primary text-center">@Model.service.ServiceName</h3>
+                <p><strong>Price:</strong> @Model.service.Price.ToString("C")</p>
+                <p><strong>Category:</strong> @Model.service.Category</p>
+                <p><strong>Description:</strong> @Model.service.Description</p>
+
+                <form action="@Url.Action("AddToCart", "Cart", new { serviceId = Model.service.Id })" method="post" class="text-center">
+                    <!-- Datepicker input with label -->
+                    <div class="form-group datepicker-input">
+                        <label for="AvailableDate">Select a Date:</label>
+                        <input type="text" id="AvailableDate" name="BookingDate" class="form-control" placeholder="Select a date" readonly>
+                        <i class="fas fa-calendar-alt"></i> <!-- Calendar icon -->
                     </div>
-                }
-            </div>
-        }
-        else
-        {
-            <p class="text-muted">No reviews available.</p>
-        }
-    </div>
-    <script>
 
-        
+                    <script>
+                        $(document).ready(function () {
+                            $("#AvailableDate").datepicker({
+                                dateFormat: 'yy-mm-dd',
+                                minDate: 0,
+                                onSelect: function (dateText) {
+                                    $('#selectedDateContainer').text("Selected Date: " + dateText);
+                                }
+                            });
 
-        $(function () {
-            var availableDates = @Html.Raw(Json.Serialize(Model.AvailableDates.Select(d => d.ToString("yyyy-MM-dd")).ToList()));
-
-            console.log("Available Dates:", availableDates);
-
-            function available(date) {
-                var formattedDate = $.datepicker.formatDate('yy-mm-dd', date);
-                console.log("Formatted Date in Datepicker:", formattedDate);
-                return availableDates.includes(formattedDate) ? [true, ""] : [false, ""];
-            }
-
-            $('#availabledate').datepicker({
-                dateFormat: 'yy-mm-dd',
-                beforeShowDay: available,
-                minDate: 0, // Disables past dates
-                onSelect: loadAvailableSlots
-                }
-            });
-        });
-
-
-
-            function loadAvailableSlots() {
-                var providerId = @Model.service.ProviderId;
-                var date = document.getElementById("AvailableDate").value;
-                var serviceDuration = @Model.service.EstimatedDurationInHours ?? 1;
-
-                console.log("Provider ID:", providerId);
-                console.log("Selected Date:", date);
-                console.log("Service Duration:", serviceDuration);
-
-                if (date) {
-                    $.get('@Url.Action("ViewAvailableSlots", "Booking")',
-                        { providerId: providerId, date: date, serviceDuration: serviceDuration },
-                        function (data) {
-                            console.log("Slots Data:", data);
-                            $('#slotContainer').html(data);
-                        })
-                        .fail(function () {
-                            console.error("Failed to load slots.");
-                            $('#slotContainer').html('<p class="text-danger">Failed to load slots.</p>');
+                            $("#AvailableDate").click(function () {
+                                $(this).datepicker("show");
+                            });
                         });
-                } else {
-                    $('#slotContainer').html('');
-                }
-            }
+                    </script>
+                    <!-- Display the selected date below the input field -->
+                    <div class="selected-date" id="selectedDateContainer">
+                        <!-- The selected date will appear here after user selection -->
+                    </div>
 
+                    <div class="form-group">
+                        <select id="slotContainer" name="slotId" class="form-control">
+                            <option value="">Please select a date to load slots</option>
+                        </select>
+                    </div>
 
-
-
-
-
-    </script>
-
-</div>
- *@
-
-
-
- @using ServeEase_v3.Data
-@inject ApplicationDbContext _context
-@model BookingViewModel
-
-<style>
-    .ui-datepicker {
-        z-index: 9999 !important;
-    }
-</style>
-<div class="container" style="display:flex;flex-direction:column;justify-content:center; align-items:center;">
-    <div class="col-md-6 text-center">
-        <img src="@Url.Action("GetServiceImage", "Home", new { serviceName = Model.service.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
-    </div>
-
-    <div>
-        <div class="m-5">
-            <h3 class="text-primary text-center">@Model.service.ServiceName</h3>
-            <p><strong>Price:</strong> @Model.service.Price.ToString("C")</p>
-            <p><strong>Category:</strong> @Model.service.Category</p>
-            <p><strong>Description:</strong> @Model.service.Description</p>
-
-            <form action="@Url.Action("AddToCart", "Cart", new { serviceId = Model.service.Id })" method="post" class="text-center">
-                <br />
-                @* <p><strong>Quantity</strong></p>
-                <input type="number" name="quantity" value="1" min="1" class="form-control mb-2" style="width: 80px; display: inline;"> *@
-                @* <div class="form-group">
-                    <label for="AvailableDate">Available Dates:</label>
-                    <input type="text" id="AvailableDate" name="BookingDate" class="form-control" readonly />
-                    <span asp-validation-for="AvailableDates" class="text-danger"></span>
-                </div> *@
-                <div class="form-group">
-                <label for="AvailableDate">Select a Date:</label>
-                <select id="AvailableDate" name="BookingDate" class="form-control" onchange="loadAvailableSlots()">
-                <option value="">-- Select a Date --</option>
-                @foreach (var date in Model.AvailableDates)
-                {
-                <option value="@date.ToString("yyyy-MM-dd")">@date.ToString("dddd, MMM dd yyyy")</option>
-                }
-                </select>
-                </div>
-                <div class="form-group">
-                    <select id="slotContainer" name="slotId" class="form-control">
-                        <option value="">Please select a date to load slots</option>
-                    </select>
-                </div>
-
-                <button type="submit" class="btn btn-success">Add to Cart</button>
-            </form>
+                    <button type="submit" class="btn btn-success">Add to Cart</button>
+                </form>
+            </div>
         </div>
     </div>
 
-    @section Scripts {
-        <link href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.css" rel="stylesheet" />
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
-    }
     <script>
-        // $(function () {
-        //     var availableDates = @Html.Raw(Json.Serialize(Model.AvailableDates.Select(d => d.ToString("yyyy-MM-dd")).ToList()));
-        //     console.log("Available Dates:", availableDates);
-
-        //     function available(date) {
-        //         var formattedDate = $.datepicker.formatDate('yy-mm-dd', date);
-        //         return availableDates.includes(formattedDate) ? [true, ""] : [false, ""];
-        //     }
-
-        //     $('#AvailableDate').datepicker({
-        //         dateFormat: 'yy-mm-dd',
-        //         beforeShowDay: available,
-        //         minDate: 0,
-        //         onSelect: loadAvailableSlots
-        //     });
-        // });
-        //var $j = jQuery.noConflict();
         $(document).ready(function () {
-            var availableDates = @Html.Raw(Json.Serialize(Model.AvailableDates.Select(d => d.ToString("yyyy-MM-dd")).ToList()));
-
-            console.log("Available Dates:", availableDates);
-
-            function available(date) {
-                var formattedDate = $.datepicker.formatDate('yy-mm-dd', date);
-                console.log("Formatted Date in Datepicker:", formattedDate);
-                return availableDates.includes(formattedDate) ? [true, ""] : [false, ""];
-            }
-
-            $('#AvailableDate').datepicker({
+            // Initialize datepicker on the correct input field
+            $("#AvailableDate").datepicker({
                 dateFormat: 'yy-mm-dd',
-                beforeShowDay: available,
-                minDate: 0, // Disables past dates
-                onSelect: loadAvailableSlots
+                minDate: 0, // Disable past dates
+                beforeShowDay: available, // Restrict available dates
+                onSelect: function (dateText) {
+                    loadAvailableSlots(dateText); // Load slots when a date is selected
+                    $('#selectedDateContainer').text("Selected Date: " + dateText);
+                }
+            });
+            console.log("Datepicker initialized");
+
+            // Ensure the calendar opens on click
+            $("#AvailableDate").click(function () {
+                console.log("Input clicked");
+                $(this).datepicker("show");
             });
         });
 
+        // List of available dates (example)
+        var availableDates = @Html.Raw(Json.Serialize(Model.AvailableDates.Select(d => d.ToString("yyyy-MM-dd")).ToList()));
 
-        function loadAvailableSlots() {
+        function available(date) {
+            var formattedDate = $.datepicker.formatDate('yy-mm-dd', date);
+            return availableDates.includes(formattedDate) ? [true, ""] : [false, ""];
+        }
+
+        function loadAvailableSlots(date) {
             var providerId = @Model.service.ProviderId;
-            var date = document.getElementById("AvailableDate").value;
             var serviceDuration = @Model.service.EstimatedDurationInHours ?? 1;
 
-            console.log("Provider ID:", providerId);
-            console.log("Selected Date:", date);
-            console.log("Service Duration:", serviceDuration);
+            console.log("Loading slots for date: " + date);
 
-            if (date) {
-                $.get('@Url.Action("ViewAvailableSlots", "Booking")',
-                    { providerId: providerId, date: date, serviceDuration: serviceDuration },
-                    function (data) {
-                        $('#slotContainer').html(data);
-                    })
-                    .fail(function () {
-                        $('#slotContainer').html('<p class="text-danger">Failed to load slots.</p>');
-                    });
-            } else {
-                $('#slotContainer').html('');
-            }
+            $.get('@Url.Action("ViewAvailableSlots", "Booking")',
+                { providerId: providerId, date: date, serviceDuration: serviceDuration },
+                function (data) {
+                    $('#slotContainer').html(data);  // Update the slots container with returned data
+                })
+                .fail(function () {
+                    $('#slotContainer').html('<p class="text-danger">Failed to load slots.</p>');
+                });
         }
-    </script>
+    </script> *@
 
-</div>
+
+
+
+
+
+
+
+
+
+
+    @using ServeEase_v3.Data
+    @inject ApplicationDbContext _context
+    @model BookingViewModel
+
+<!-- jQuery Library -->
+<!-- Flatpickr CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<!-- Flatpickr JS -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+    <style>
+        .ui-datepicker {
+            z-index: 9999 !important;
+        }
+        /* Additional styles... */
+    </style>
+
+    <div class="container">
+        <div class="col-md-6 text-center">
+            <img src="@Url.Action("GetServiceImage", "Home", new { serviceName = Model.service.ServiceName })" alt="Service Image" class="card-img-top mb-3" style="height: 200px; object-fit: cover;" />
+        </div>
+
+        <div>
+            <div class="m-5">
+                <h3 class="text-primary text-center">@Model.service.ServiceName</h3>
+                <p><strong>Price:</strong> @Model.service.Price.ToString("C")</p>
+                <p><strong>Category:</strong> @Model.service.Category</p>
+                <p><strong>Description:</strong> @Model.service.Description</p>
+
+                <form action="@Url.Action("AddToCart", "Cart", new { serviceId = Model.service.Id })" method="post" class="text-center">
+                    
+                <div class="form-group datepicker-input">
+                    <label for="AvailableDate">Select a Date:</label>
+                    <input type="text" id="AvailableDate" name="BookingDate" class="form-control" placeholder="Select a date" readonly>
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+
+                <div class="selected-date" id="selectedDateContainer"></div>
+
+                    <div class="selected-date" id="selectedDateContainer"></div>
+
+                    <div class="form-group">
+                        <select id="slotContainer" name="slotId" class="form-control">
+                            <option value="">Please select a date to load slots</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Add to Cart</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+<script>
+    $(document).ready(function () {
+        // Initialize Flatpickr on the date input field
+        $("#AvailableDate").flatpickr({
+            dateFormat: "Y-m-d",  // Format as YYYY-MM-DD
+            minDate: "today",     // Disable past dates
+            enable: availableDates, // Only allow selecting available dates
+            onChange: function (selectedDates, dateStr) {
+                console.log("Date selected: " + dateStr);
+                loadAvailableSlots(dateStr);
+                $('#selectedDateContainer').text("Selected Date: " + dateStr);
+            }
+        });
+    });
+
+    // List of available dates (example)
+    var availableDates = @Html.Raw(Json.Serialize(Model.AvailableDates.Select(d => d.ToString("yyyy-MM-dd")).ToList()));
+
+    function loadAvailableSlots(date) {
+        var providerId = @Model.service.ProviderId;
+        var serviceDuration = @Model.service.EstimatedDurationInHours ?? 1;
+
+        console.log("Loading slots for date: " + date);
+
+        $.get('@Url.Action("ViewAvailableSlots", "Booking")', {
+
+            providerId: providerId,
+            date: date,
+            serviceDuration: serviceDuration
+        })
+            .done(function (data) {
+                console.log("Slots loaded successfully:", data);
+                $('#slotContainer').html(data);
+            })
+            .fail(function (jqXHR, textStatus, errorThrown) {
+                console.error("Failed to load slots:", textStatus, errorThrown);
+                $('#slotContainer').html('<p class="text-danger">Failed to load slots.</p>');
+            });
+    }
+    function validateForm() {
+        var slotSelected = $('#slotContainer').val();
+        if (!slotSelected) {
+            alert("Please select a slot before adding to the cart.");
+            return false;
+        }
+        return true;
+    }
+</script>
+
+
 
 

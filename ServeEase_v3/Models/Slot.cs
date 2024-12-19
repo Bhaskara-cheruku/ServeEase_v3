@@ -7,7 +7,7 @@
         public TimeSpan EndTime { get; set; }
         public bool IsBooked { get; set; } = false;
         public int AvailabilityId { get; set; }
-        public Availability Availability { get; set; }
+        public Availability? Availability { get; set; }
     }
 
 

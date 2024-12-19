@@ -1,4 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
+using ServeEase_v3.Models;
+using ServeEase_v3.Services;
 
 namespace ServeEase_v3.Controllers
 {
@@ -9,17 +12,43 @@ namespace ServeEase_v3.Controllers
         private readonly UserProfileService _profileService;
         private readonly ICartService _cartService;
         private readonly IProviderService _providerService;
-        public BookingController(IBookingService bookingService, CategoryService categoryService, UserProfileService profileService, ICartService cartService, IProviderService providerService)
+        private readonly NotificationService _notificationService;
+        private readonly TwilioService _twilioService;
+        public BookingController(IBookingService bookingService, CategoryService categoryService, UserProfileService profileService, ICartService cartService, IProviderService providerService,NotificationService notificationService, TwilioService twilioService)
             : base(categoryService, profileService)
         {
             _bookingService = bookingService;
             _profileService = profileService;
             _cartService = cartService;
             _providerService = providerService;
+            _notificationService = notificationService;
+            _twilioService = twilioService;
         }
-        public async Task<IActionResult> MyBookings(string statusFilter)
+        [HttpGet]
+        public async Task<IActionResult> MyBookings(string statusFilter,int? flag)
         {
             var user = await _profileService.GetUserAsync(User);
+
+            if (flag == 1)
+            {
+                string userId = user.Id;
+                var cartItemsJson = HttpContext.Session.GetString("CartItems");
+
+                if (!string.IsNullOrEmpty(cartItemsJson))
+                {
+                    var cartItems = JsonConvert.DeserializeObject<List<CartItemViewModel>>(cartItemsJson);
+
+                    if (cartItems != null)
+                    {
+                        foreach (var cartItem in cartItems)
+                        {
+                            string message = $"Your Booking - {cartItem.ServiceName} has successfully been booked.";
+                            await _notificationService.Notify(userId, message);
+                        }
+                    }
+                }
+            }
+
             var bookings = await _bookingService.GetMyBookingsAsync(user.Id);
 
             if (statusFilter != "ALL")
@@ -85,8 +114,9 @@ namespace ServeEase_v3.Controllers
         public async Task<IActionResult> ProcessPayment([FromBody] PaymentViewModel model)
         {
 
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
+            string userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            User user = await _profileService.GetUserAsync(User);
+            HttpContext.Session.SetString("CartItems", JsonConvert.SerializeObject(model.cartItems));
 
             if (string.IsNullOrEmpty(userId))
             {
@@ -103,11 +133,13 @@ namespace ServeEase_v3.Controllers
             {
                 await BookSlot(cartItem.SlotId);
             }
-
+            string message = "Your booking has been successfully completed. Thank you!";
+            await _twilioService.MakeCallAsync("+91"+user.PhoneNumber, message);
             return View("PaymentConfirmation");
         }
-        public IActionResult PaymentConfirmation()
+        public async Task<IActionResult> PaymentConfirmation()
         {
+            
             return View();
         }
 

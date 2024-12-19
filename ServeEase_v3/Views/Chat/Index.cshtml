@@ -1,0 +1,40 @@
+﻿@page
+
+
+<h2>Chat</h2>
+
+<div id="chatWindow" style="height: 300px; overflow-y: scroll; border: 1px solid #ccc;"></div>
+<input type="text" id="receiverId" placeholder="Receiver ID" />
+<input type="text" id="messageInput" placeholder="Type a message..." />
+<button id="sendButton">Send</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/5.0.11/signalr.min.js"></script>
+<script>
+    const Chatconnection = new signalR.HubConnectionBuilder()
+        .withUrl("/chatHub")
+        .build();
+
+    Chatconnection.on("GetChatHistory", function (senderId, message) {
+        const msg = document.createElement("div");
+        msg.textContent = `${senderId}: ${message}`;
+        document.getElementById("chatWindow").appendChild(msg);
+    });
+
+    Chatconnection.start().catch(err => console.error(err.toString()));
+
+    document.getElementById("sendButton").addEventListener("click", function () {
+        const receiverId = document.getElementById("receiverId").value;
+        const message = document.getElementById("messageInput").value;
+
+        if (receiverId && message) {
+            Chatconnection.invoke("SendMessage", receiverId, message)
+                .then(() => console.log("Message sent successfully"))
+                .catch(err => {
+                    console.error("Error sending message:", err);
+                    alert("Failed to send message. Ensure you're logged in.");
+                });
+
+            document.getElementById("messageInput").value = "";
+        }
+    });
+</script>

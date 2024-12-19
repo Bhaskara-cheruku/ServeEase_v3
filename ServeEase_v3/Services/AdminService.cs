@@ -9,11 +9,13 @@ namespace ServeEase_v3.Services
         private readonly IAdminRepository _adminRepository;
         private readonly IMemoryCache _cache;
         private readonly EmailSender _emailSender;
-        public AdminService(IAdminRepository adminRepository, EmailSender emailSender, IMemoryCache cache)
+        private readonly NotificationService _notificationService;
+        public AdminService(IAdminRepository adminRepository, EmailSender emailSender, IMemoryCache cache, NotificationService notificationService)
         {
             _adminRepository = adminRepository;
             _emailSender = emailSender;
             _cache = cache;
+            _notificationService = notificationService;
         }
 
         public async Task<List<Provider>> GetPendingProviders( )
@@ -22,7 +24,24 @@ namespace ServeEase_v3.Services
         }
         public async Task ApproveProvider(int ProviderId)
         {
-           await _adminRepository.ApproveProvider(ProviderId);
+            List<Provider> providers = await GetPendingProviders();
+            Provider provider = null;
+            foreach (Provider serviceProvider in providers)
+            {
+                if (serviceProvider.Id == ProviderId)
+                {
+                    provider = serviceProvider; break;
+                }
+            }
+            if (provider == null)
+            {
+                throw new KeyNotFoundException("Provider not found.");
+            }
+            string subject = "Your Provider Application Has Approved";
+            string message = $"Dear {provider.User.UserName},\n\nCongratulation you are Aprroved by the Admin for ServeEase Application.";
+
+            await _emailSender.SendEmailAsync(provider.User.Email, subject, message);
+            await _adminRepository.ApproveProvider(ProviderId);
         }
         public async Task RejectProviderAsync(RejectProviderViewModel model)
         {
@@ -150,7 +169,8 @@ namespace ServeEase_v3.Services
                     ? $"Dear {user.UserName},\n\nWe regret to inform you that your account has been blocked for the following reason:\n\n{reason}\n\nThank you for your understanding.\n\nRegards,\nServeEase Team"
                     : $"Dear {user.UserName},\n\nWe are pleased to inform you that your account has been unblocked. You can now access all services on ServeEase.\n\nIf you have any questions, please feel free to contact us.\n\nRegards,\nServeEase Team";
 
-                
+
+                await _notificationService.Notify(user.Id, message);    
                 await _emailSender.SendEmailAsync(user.Email, subject, message);
             }
             return isSaved;
@@ -211,6 +231,24 @@ namespace ServeEase_v3.Services
         //    return true;
         //}
 
+        public async Task<IEnumerable<Booking>> GetRecentBookingsAsync()
+        {
+            return await _adminRepository.GetRecentBookingsAsync();
+        }
 
+        public async Task<int> GetTotalBookingsAsync()
+        {
+            return await _adminRepository.GetTotalBookingsAsync();
+        }
+
+        public async Task<decimal?> GetTotalRevenueAsync()
+        {
+            return await _adminRepository.GetTotalRevenueAsync();
+        }
+
+        public async Task<int> GetTotalUsersAsync()
+        {
+            return await _adminRepository.GetTotalUsersAsync();
+        }
     }
 }

@@ -285,8 +285,8 @@
                                 <strong>Slot Time:</strong> @booking.StartTime - @booking.EndTime
                             </p>
 
-                            <div style="display: flex; flex-direction: row; justify-content: space-around">
-                                <div>
+                            <div style="display: flex; flex-direction: row; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 20px;">
+                                <div style="display: flex; flex-direction: column; gap: 15px;">
                                     <!-- Start Service Form -->
                                     <form method="post" asp-action="StartService">
                                         <input type="hidden" name="bookingId" value="@booking.BookingId" />
@@ -302,6 +302,16 @@
                                         <input type="hidden" name="providerId" value="@booking.ProviderId" />
                                         <button type="submit" class="btn btn-danger" @(booking.IsServiceStarted ? "" : "disabled")>End Service</button>
                                     </form>
+                                </div>
+                                <div style ="display: flex; flex-direction: column; gap: 15px;">
+                                    <div style="margin-top: 20px;">
+                                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#ViewUserDetailsModal-@booking.BookingId">
+                                            View Details
+                                        </button>
+                                        <button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#directionsModal-@booking.BookingId" onclick="initMap('@booking.BookingId', '@booking.CustomerAddress.Latitude', '@booking.CustomerAddress.Longitude')">
+                                            Get Directions
+                                        </button>
+                                    </div>
                                 </div>
                                 <!-- Unique Modal for Each Booking -->
                                 <div class="modal fade" id="ViewUserDetailsModal-@booking.BookingId" tabindex="-1" aria-labelledby="ViewUserDetailsModalLabel-@booking.BookingId" aria-hidden="true">
@@ -326,14 +336,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div style="margin-top: 20px;">
-                                    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#ViewUserDetailsModal-@booking.BookingId">
-                                        View Details
-                                    </button>
-                                    <button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#directionsModal-@booking.BookingId" onclick="initMap('@booking.BookingId', '@booking.CustomerAddress.Latitude', '@booking.CustomerAddress.Longitude')">
-                                        Get Directions
-                                    </button>
-                                </div>
+                                
                             </div>
                         </div>
 
@@ -343,9 +346,8 @@
                     </div>
                 </div>
 
-                <!-- Modal for Map and Directions -->
-                <div class="modal fade" id="directionsModal-@booking.BookingId" tabindex="-1" aria-labelledby="directionsModalLabel-@booking.BookingId" aria-hidden="true">
-                    <div class="modal-dialog modal-lg">
+                <div class="modal fade " id="directionsModal-@booking.BookingId" aria-labelledby="directionsModalLabel-@booking.BookingId" aria-hidden="true" style="margin-left:30%;">
+                    <div class="modal-dialog" >
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h5 class="modal-title" id="directionsModalLabel-@booking.BookingId">Directions for Booking @booking.BookingId</h5>
@@ -362,7 +364,7 @@
                 <script>
                     function initMap(bookingId, latitude, longitude) {
                         const userLocation = { lat: parseFloat(latitude), lng: parseFloat(longitude) };
-                        const providerLocation = { lat: 17.494793, lng: 78.399643 }; // Example provider location
+                        const providerLocation = { lat: 17.494793, lng: 78.399643 };
 
                         const map = new google.maps.Map(document.getElementById('map-' + bookingId), {
                             zoom: 12,
@@ -375,7 +377,6 @@
                             panel: document.getElementById('directionsPanel-' + bookingId)
                         });
 
-                        // Place markers
                         new google.maps.Marker({
                             position: userLocation,
                             map: map,
@@ -388,7 +389,6 @@
                             title: 'Provider Location'
                         });
 
-                        // Calculate and render route
                         directionsService.route({
                             origin: providerLocation,
                             destination: userLocation,

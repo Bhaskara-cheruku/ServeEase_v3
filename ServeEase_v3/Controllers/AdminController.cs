@@ -1,4 +1,7 @@
-﻿using Microsoft.Identity.Client;
+﻿using Microsoft.AspNetCore.SignalR;
+using Microsoft.Identity.Client;
+using ServeEase_v3.Models;
+using ServeEase_v3.SignalRHub;
 
 namespace ServeEase_v3.Controllers
 {
@@ -10,14 +13,16 @@ namespace ServeEase_v3.Controllers
         private readonly ApplicationDbContext _context;
         private readonly EmailSender _emailSender;
         private readonly IAdminService _adminService;
-
-        public AdminController(ApplicationDbContext context, EmailSender email, UserProfileService profileService, IAdminService adminService)
+        private readonly IHubContext<DashboardHub> _hubContext;
+        public AdminController(ApplicationDbContext context, EmailSender email, UserProfileService profileService, IAdminService adminService, IHubContext<DashboardHub> hubContext)
         {
             _context = context;
             _emailSender = email;
             _profileService = profileService;
             _adminService = adminService;
+            _hubContext = hubContext;
         }
+        [Route("Index")]
         public async Task<IActionResult> Index()
         {
             var user = await _profileService.GetUserAsync(User);
@@ -218,6 +223,24 @@ namespace ServeEase_v3.Controllers
         //    TempData["SuccessMessage"] = "Your message has been sent to the admin. We will get back to you soon.";
         //    return RedirectToAction("SearchServices", "Service", new { category = (string)null, query = (string)null });
         //}
+        [Route("DashBoard")]
+        public async Task<IActionResult> DashBoard()
+        {
+            ViewBag.TotalBookings = await _adminService.GetTotalBookingsAsync();
+            ViewBag.TotalRevenue = await _adminService.GetTotalRevenueAsync();
+            ViewBag.TotalUsers = await _adminService.GetTotalUsersAsync();
+            IEnumerable<Booking> recentBookings = await _adminService.GetRecentBookingsAsync();
+            return View(recentBookings);
+        }
+
+        public async Task<IActionResult> UpdateDashboard()
+        {
+            await _hubContext.Clients.All.SendAsync("UpdateDashboard");
+            return Ok();
+        }
+
+
+
 
 
     }

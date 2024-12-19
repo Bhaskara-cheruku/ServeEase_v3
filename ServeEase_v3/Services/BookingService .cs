@@ -12,13 +12,15 @@ namespace ServeEase_v3.Services
         private static readonly Random _random = new Random();
         private readonly EmailSender _emailSender;
         private readonly IBookingRepository _bookingRepository;
-        public BookingService(IServiceRepository serviceRepository, IMemoryCache cache, IProviderRepository providerRepository,EmailSender emailSender,IBookingRepository bookingRepository)
+        private readonly IServiceManagementService _serviceManagementService; 
+        public BookingService(IServiceRepository serviceRepository, IMemoryCache cache, IProviderRepository providerRepository,EmailSender emailSender,IBookingRepository bookingRepository, IServiceManagementService serviceManagementService)
         {
             _serviceRepository = serviceRepository;
             _cache = cache;
             _providerRepository = providerRepository;
             _emailSender = emailSender;
             _bookingRepository = bookingRepository;
+            _serviceManagementService = serviceManagementService;
 
         }
 
@@ -33,19 +35,78 @@ namespace ServeEase_v3.Services
             return categories;
         }
 
-        private static List<Service> _allServices;
+        
+
         public async Task<List<Service>> GetServicesAsync(string category, string query, decimal? minPrice, decimal? maxPrice, string sortBy, string location, int? radius)
         {
             // Load all services only once
-            _allServices = await _serviceRepository.GetServicesAsync(category, query,minPrice,maxPrice,sortBy,location,radius);
+            List<Service> services = (await _serviceManagementService.GetAllServicesAsync())
+                .Where(s => s.Provider.IsApproved && s.IsActive)
+                .ToList();
 
-            return _allServices;
+            // Apply category filter if provided
+            if (!string.IsNullOrEmpty(category))
+            {
+                services = services.Where(s => s.ServiceName.Contains(category, StringComparison.OrdinalIgnoreCase) || s.Description.Contains(category, StringComparison.OrdinalIgnoreCase) || s.Category == category).ToList();
+            }
+
+            // Apply query filter if provided
+            if (!string.IsNullOrEmpty(query))
+            {
+                services = services.Where(s => s.ServiceName.Contains(query, StringComparison.OrdinalIgnoreCase) || s.Description.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+            }
+
+            // Apply price filters if provided
+            if (minPrice.HasValue)
+                services = services.Where(s => s.Price >= minPrice.Value).ToList();
+
+            if (maxPrice.HasValue)
+                services = services.Where(s => s.Price <= maxPrice.Value).ToList();
+
+            // Apply location-based distance filter if location and radius are provided
+            if (!string.IsNullOrEmpty(location) && radius.HasValue)
+            {
+                var coordinates = location.Split(',');
+                if (coordinates.Length == 2 && double.TryParse(coordinates[0], out double userLat) && double.TryParse(coordinates[1], out double userLon))
+                {
+                    services = services
+                        .Where(s => GetDistance(userLat, userLon, s.Latitude, s.Longitude) <= radius.Value)
+                        .ToList();
+                }
+            }
+
+            // Apply sorting if needed
+            if (sortBy == "priceAsc")
+                services = services.OrderBy(s => s.Price).ToList();
+            else if (sortBy == "priceDesc")
+                services = services.OrderByDescending(s => s.Price).ToList();
+
+            return services;
+        }
+
+        private double GetDistance(double lat1, double lon1, double lat2, double lon2)
+        {
+            const double R = 6371; // Radius of the Earth in km
+            double dLat = ToRadians(lat2 - lat1);
+            double dLon = ToRadians(lon2 - lon1);
+
+            double a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
+                       Math.Cos(ToRadians(lat1)) * Math.Cos(ToRadians(lat2)) *
+                       Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
+            double c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+
+            return R * c; // Distance in kilometers
+        }
+
+        private double ToRadians(double angle)
+        {
+            return angle * Math.PI / 180;
         }
 
         public async Task<BookingViewModel> GetServiceDetailsAsync(int id)
         {
-            List<Service> Services = _allServices;
-            
+            List<Service> Services = await _serviceManagementService.GetAllServicesAsync();
+
             Service service = null;
             foreach (Service s in Services)
             {
@@ -75,7 +136,9 @@ namespace ServeEase_v3.Services
         }
         public async Task<Service> GetRebookingService(int id)
         {
-            return await _serviceRepository.GetServiceWithProviderAsync(id);
+            List<Service> Services = await _serviceManagementService.GetAllServicesAsync();
+            Service service = Services.FirstOrDefault(s => s.Id == id);
+            return service;
         }
 
         public async Task<bool> IsServiceAvailableAsync(int providerId, DateTime date)

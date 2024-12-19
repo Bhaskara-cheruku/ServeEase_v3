@@ -198,5 +198,22 @@
         $.get('@Url.Action("LoadServiceDetailsPartial", "Profile")', { id: serviceId }, function (data) {
             $('#serviceDetailsContent').html(data);
         });
+        initializeDatepicker();
+    }
+    function initializeDatepicker() {
+        $("#AvailableDate").datepicker({
+            dateFormat: 'yy-mm-dd',
+            minDate: 0,
+            beforeShowDay: available,
+            onSelect: function (dateText) {
+                loadAvailableSlots(dateText);
+                $('#selectedDateContainer').text("Selected Date: " + dateText);
+            }
+        });
+
+        // Ensure the calendar opens on click
+        $("#AvailableDate").off('click').on('click', function () {
+            $(this).datepicker("show");
+        });
     }
 </script>

@@ -41,6 +41,7 @@ namespace ServeEase_v3.Repositories
         }
         public async Task AddUserAddressAsync(UserAddress address)
         {
+            address.Active = true;
             _context.UserAddresses.Add(address);
             await _context.SaveChangesAsync();
         }
@@ -64,8 +65,20 @@ namespace ServeEase_v3.Repositories
 
         public async Task<bool> DeleteAddressAsync(UserAddress address)
         {
-            _context.UserAddresses.Remove(address);
-            return true;
+            try
+            {
+                List<Booking> bookings = await _context.Bookings.Where(b => b.BookingAddress == address && b.Status == BookingStatus.confirmed).ToListAsync();
+                if (bookings != null)
+                {
+                    return false;
+                }
+                _context.UserAddresses.Remove(address);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
     }

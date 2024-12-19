@@ -84,7 +84,7 @@
             UserAddress selectedAddress = await _profileService.GetAddressAsync(userId,AddressId);
             foreach (var cartItem in cartItems)
             {
-                var booking = new Booking
+                Booking booking = new Booking
                 {
                     ServiceId = cartItem.ServiceId,
                     Service = cartItem.service,
@@ -93,7 +93,15 @@
                     Status = BookingStatus.confirmed,
                     CancellationReason = "Null",
                     SlotId = cartItem.SlotId ,
-                    BookingAddress = selectedAddress
+                    BookingAddress = selectedAddress,
+                    AddressLine1Snapshot=selectedAddress.AddressLine1,
+                    AddressLine2Snapshot=selectedAddress.AddressLine2,
+                    CitySnapshot = selectedAddress.City,
+                    PostalCodeSnapshot=selectedAddress.PostalCode,
+                    LatitudeSnapshot=selectedAddress.Latitude,
+                    StateSnapshot = selectedAddress.State,
+                    LongitudeSnapshot=selectedAddress.Longitude,
+                    
                 };
 
                 await _bookingRepository.AddBookingAsync(booking);

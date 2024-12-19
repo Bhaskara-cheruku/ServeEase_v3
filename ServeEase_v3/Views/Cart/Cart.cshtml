@@ -319,7 +319,21 @@ else
                     <td>@Model.CartItems[i].ServiceName</td>
                     <td>@Model.CartItems[i].Price</td>
                     <td>@Model.CartItems[i].ServiceDate.ToShortDateString()</td>
-                    <td>@Model.slots[i].StartTime.ToString() - @Model.slots[i].EndTime.ToString() </td>
+@*                     <td>@Model.slots[i].StartTime.ToString() - @Model.slots[i].EndTime.ToString() </td>
+            *@
+                    <td>
+                        @if (Model.slots[i] != null)
+                        {
+                            @($"{Model.slots[i].StartTime.ToString()} - {Model.slots[i].EndTime.ToString()}")
+                        }
+                        else
+                        {
+                            <span class="text-danger">The slot you're looking for is already booked. Please select a different slot.</span>
+                            <a href="/Slots/Select" class="btn btn-sm btn-primary ms-2">Select Slot</a>
+                        }
+                    </td>
+
+
                     <td>
                         <form method="post" asp-action="RemoveFromCart" asp-controller="Cart">
                             <input type="hidden" name="serviceId" value="@Model.CartItems[i].ServiceId" />
@@ -507,8 +521,6 @@ else
             return component ? component.long_name : '';
         }
 
-
-        // Event listener for checkbox to use current location
         document.addEventListener('DOMContentLoaded', function () {
             const checkbox = document.getElementById('useCurrentLocation');
 
@@ -517,7 +529,6 @@ else
                 if (checkbox.checked) {
                     getCurrentLocation(); // Get location when checkbox is checked
                 } else {
-                    // Clear the hidden inputs if unchecked
                     document.getElementById('latitude').value = '';
                     document.getElementById('longitude').value = '';
                     document.getElementById('addressLine1').value = '';

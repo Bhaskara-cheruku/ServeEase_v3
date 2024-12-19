@@ -1,26 +1,4 @@
-﻿//namespace ServeEase_v3.Models
-//{
-//    public class UserAddress
-//    {
-//        public int Id { get; set; }
-//        public string UserId { get; set; }  // Foreign key to AspNetUsers
-//        public string AddressLine1 { get; set; }
-//        public string AddressLine2 { get; set; }
-//        public string City { get; set; }
-//        public string State { get; set; }
-//        [RegularExpression(@"^\d{6}$", ErrorMessage = "Invalid pincode format. It should be a 6-digit number.")]
-
-//        public string PostalCode { get; set; }
-//        public bool IsPrimary { get; set; }  // Optionally mark one address as the default
-
-//        public virtual User User { get; set; }
-//    }
-
-//}
-
-
-
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ServeEase_v3.Models
@@ -54,7 +32,7 @@ namespace ServeEase_v3.Models
 
         public string Latitude { get; set; }
         public string Longitude { get; set; }
-
+        public bool Active { get; set; } = true;
         public bool IsPrimary { get; set; }  
 
         [ForeignKey("UserId")]

@@ -42,3 +42,27 @@ body {
     padding-top: 70px;
     padding-bottom: 50px;
 }
+
+
+.custom-dropdown {
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 300px; /* Define a reasonable max-width */
+    word-wrap: break-word; /* Allow breaking within words */
+    white-space: normal; /* Ensure text wraps normally */
+    overflow-x: hidden; /* Prevent horizontal overflow */
+    overflow-y: auto; /* Allow vertical scroll if necessary */
+    max-height: 300px; /* Optional: limit height and allow scrolling */
+}
+
+#notificationsList li {
+    padding: 5px 10px;
+    font-size: 0.875rem;
+    word-wrap: anywhere;
+    white-space: normal;
+    border-bottom: 1px solid #ddd; /* Optional: add separation between notifications */
+}
+
+    #notificationsList li:last-child {
+        border-bottom: none;
+    }

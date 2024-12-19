@@ -1,16 +1,40 @@
-﻿namespace ServeEase_v3.Services
+﻿using Microsoft.Extensions.Caching.Memory;
+using ServeEase_v3.Models;
+
+namespace ServeEase_v3.Services
 {
     public class ServiceManagementService:IServiceManagementService
     {
         private readonly IProviderRepository _providerRepository;
         private readonly IServiceRepository _serviceRepository;
         private readonly IBookingRepository _bookingRepository;
-        public ServiceManagementService(IProviderRepository providerRepository, IServiceRepository serviceRepository, IBookingRepository bookingRepository)
+        private readonly IMemoryCache _cache;
+        public ServiceManagementService(IProviderRepository providerRepository, IServiceRepository serviceRepository, IBookingRepository bookingRepository,IMemoryCache cache)
         {
             _providerRepository = providerRepository;
             _serviceRepository = serviceRepository;
             _bookingRepository = bookingRepository;
+            _cache = cache;
         }
+
+
+        public async Task<List<Service>> GetAllServicesAsync()
+        {
+            if (!_cache.TryGetValue("AllServices", out List<Service> cachedServices))
+            {
+                cachedServices = await _serviceRepository.GetAllServices();
+
+                _cache.Set("AllServices", cachedServices, new MemoryCacheEntryOptions
+                {
+                    SlidingExpiration = TimeSpan.FromMinutes(10),
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30)
+                });
+            }
+
+            return cachedServices;
+        }
+
+
         public async Task<ServiceViewModel> GetServiceViewModelAsync(int providerId)
         {
             var brands = await _providerRepository.GetAllBrandsAsync();
@@ -52,7 +76,7 @@
                 IsActive = model.IsActive
             };
 
-
+            _cache.Remove("AllServices");
             await _serviceRepository.AddServiceAsync(service);
         }
         public async Task<byte[]> GetServiceImageAsync(string serviceName)
@@ -62,11 +86,14 @@
         }
         public async Task<ICollection<Service>> GetServicesByProviderIdAsync(int providerId)
         {
-            Provider provider = await _providerRepository.GetProviderWithServicesAsync(providerId);
+            //Provider provider = await _providerRepository.GetProviderWithServicesAsync(providerId);
 
-            ICollection<Service> services = provider.Services;
+            //ICollection<Service> services = provider.Services;
 
-            return services;
+            //return services;
+
+            ICollection<Service> allservices = (await GetAllServicesAsync()).Where(s=> s.ProviderId == providerId).ToList();
+            return allservices;
         }
         public async Task<(bool Success, string ErrorMessage, int ProviderId)> DeleteServiceAsync(int serviceId)
         {

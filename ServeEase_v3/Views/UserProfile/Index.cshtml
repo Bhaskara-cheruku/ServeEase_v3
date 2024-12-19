@@ -105,6 +105,15 @@
                                     <input type="checkbox" class="form-check-input" id="isPrimary" name="IsPrimary" />
                                     <label class="form-check-label" for="isPrimary">Set as Primary Address</label>
                                 </div>
+
+                                <div class="form-group form-check">
+                                    <input type="checkbox" class="form-check-input" id="useCurrentLocation" />
+                                    <label class="form-check-label" for="useCurrentLocation">Use Current Location</label>
+                                </div>
+
+                                <input type="hidden" id="latitude" name="latitude" class="form-control" />
+                                <input type="hidden" id="longitude" name="longitude" class="form-control" />
+
                                 <button type="submit" class="btn btn-success">Save Address</button>
                             </form>
                         </div>
@@ -172,6 +181,88 @@
         function confirmDelete() {
             return confirm("Are you sure you want to delete this address?");
         }
+
+        function getCurrentLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function (position) {
+                        document.getElementById('latitude').value = position.coords.latitude;
+                        document.getElementById('longitude').value = position.coords.longitude;
+                        const apiKey = 'AIzaSyAvDqyvZprgTJ6GxYo89BtLPTCPScHdnpg';
+                        fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${position.coords.latitude},${position.coords.longitude}&key=${apiKey}`)
+                            .then(response => response.json())
+                            .then(data => {
+
+                                console.log("Full JSON Response: ", data);
+                                if (data.status === "OK" && data.results.length > 0) {
+
+                                    const address = data.results[0].formatted_address;
+                                    const components = data.results[0].address_components;
+                                    console.log("Address Components: ", components);
+                                    document.getElementById('addressLine1').value = address;
+                                    document.getElementById('addressLine2').value = getAddressComponent(components, "sublocality");
+                                    document.getElementById('city').value = getAddressComponent(components, "locality");
+                                    document.getElementById('state').value = getAddressComponent(components, "administrative_area_level_1");
+                                    document.getElementById('postalCode').value = getAddressComponent(components, "postal_code");
+                                } else {
+                                    alert('No address found for the current location.');
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error fetching address:', error);
+                                alert('Error fetching address. Please try again.');
+                            });
+                    },
+                    function (error) {
+                        switch (error.code) {
+                            case error.PERMISSION_DENIED:
+                                alert("User denied the request for Geolocation.");
+                                break;
+                            case error.POSITION_UNAVAILABLE:
+                                alert("Location information is unavailable.");
+                                break;
+                            case error.TIMEOUT:
+                                alert("The request to get user location timed out.");
+                                break;
+                            case error.UNKNOWN_ERROR:
+                                alert("An unknown error occurred.");
+                                break;
+                        }
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 5000,
+                        maximumAge: 0
+                    }
+                );
+            } else {
+                alert('Geolocation is not supported by this browser.');
+            }
+        }
+
+        // Helper function to find the component based on type
+        function getAddressComponent(components, type) {
+            const component = components.find(c => c.types.includes(type));
+            return component ? component.long_name : '';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const checkbox = document.getElementById('useCurrentLocation');
+
+            // Trigger location fetch when the checkbox is checked
+            checkbox.addEventListener('change', function () {
+                if (checkbox.checked) {
+                    getCurrentLocation(); // Get location when checkbox is checked
+                } else {
+                    document.getElementById('latitude').value = '';
+                    document.getElementById('longitude').value = '';
+                    document.getElementById('addressLine1').value = '';
+                    document.getElementById('city').value = '';
+                    document.getElementById('state').value = '';
+                    document.getElementById('postalCode').value = '';
+                }
+            });
+        });
     </script>
 }
 

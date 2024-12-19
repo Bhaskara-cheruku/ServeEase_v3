@@ -222,5 +222,41 @@ namespace ServeEase_v3.Repositories
 
         }
 
+
+        public async Task<IEnumerable<Booking>> GetRecentBookingsAsync()
+        {
+            return await _context.Bookings.Include(b => b.Service)
+                .OrderByDescending(b => b.BookingDate)
+                .Take(10)
+                .ToListAsync();
+        }
+
+        public async Task<int> GetTotalBookingsAsync()
+        {
+            return await _context.Bookings.Include(b=>b.Service).CountAsync();
+        }
+
+        public async Task<decimal?> GetTotalRevenueAsync()
+        {
+             decimal PaidAmount = await _context.Bookings
+            .Include(b => b.Service)
+            .Where(b => b.Service != null)
+            .SumAsync(b => b.Service.Price);
+            decimal? TotalAmount = await _context.Bookings
+            .Include(b => b.Service)
+            .Where(b => b.Service != null)
+            .SumAsync(b => b.Service.OriginalPrice);
+            
+            
+            return TotalAmount - PaidAmount;
+            
+
+        }
+
+        public async Task<int> GetTotalUsersAsync()
+        {
+            return await _context.Bookings.Select(b => b.UserId).Distinct().CountAsync();
+        }
+
     }
 }
