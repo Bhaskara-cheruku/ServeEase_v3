@@ -69,7 +69,6 @@
                 </button>
             </div>
 
-            <!-- Modal to Add New Address -->
             <div class="modal fade" id="addAddressModal" tabindex="-1" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
@@ -115,24 +114,6 @@
 
 
 
-            @* <div style="display:flex; flex-direction:row; Padding:2px;">
-            @foreach (var address in Model.Addresses)
-            {
-                <div class="card" >
-                        <div class="card-body " style="width:300px;">
-                        <h5 class="card-title">@address.AddressLine1</h5>
-                        <p>@address.AddressLine2, @address.City, @address.State, @address.PostalCode</p>
-                        <p>@(address.IsPrimary ? "<strong>Primary Address</strong>" : "")</p>
-                        <div class="d-flex justify-content-end">
-                            <a href="@Url.Action("EditAddress", "Profile", new { id = address.Id })" class="btn btn-warning btn-sm me-2">Edit</a>
-                            <form method="post" asp-action="DeleteAddress" asp-route-id="@address.Id">
-                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            }
-            </div> *@
             
 
             <div class="row gx-3 gy-4 mt-2">

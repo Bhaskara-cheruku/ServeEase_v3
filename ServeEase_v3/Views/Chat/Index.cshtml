@@ -1,4 +1,4 @@
-﻿@page
+﻿@* @page
 
 
 <h2>Chat</h2>
@@ -7,8 +7,8 @@
 <input type="text" id="receiverId" placeholder="Receiver ID" />
 <input type="text" id="messageInput" placeholder="Type a message..." />
 <button id="sendButton">Send</button>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/5.0.11/signalr.min.js"></script>
+ *@
+@* <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/5.0.11/signalr.min.js"></script>
 <script>
     const Chatconnection = new signalR.HubConnectionBuilder()
         .withUrl("/chatHub")
@@ -35,6 +35,534 @@
                 });
 
             document.getElementById("messageInput").value = "";
+        }
+    });
+</script> *@
+@* <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.0/signalr.min.js"></script>
+<script>
+    const Chatconnection = new signalR.HubConnectionBuilder()
+        .withUrl("/chatHub")
+        .build();
+
+    Chatconnection.on("ReceiveMessage", function (senderId, message) {
+        console.log(`Message from ${senderId}: ${message}`);
+        // Append the message to the chat UI
+    });
+
+    Chatconnection.start().catch(err => console.error(err.toString()));
+
+    document.getElementById("sendButton").addEventListener("click", function (event) {
+        const receiverId = document.getElementById("receiverId").value;
+        const message = document.getElementById("message").value;
+
+        Chatconnection.invoke("SendMessage", receiverId, message)
+            .catch(err => console.error(err.toString()));
+    });
+</script> *@
+
+
+@* 
+@{
+    ViewData["Title"] = "Chat Room";
+}
+
+<h2>Chat with @ViewBag.ReceiverId</h2>
+
+<div id="chatHistory">
+    @await Html.PartialAsync("_ChatHistory", null) <!-- Chat messages will load here -->
+</div>
+
+<form method="post" asp-controller="Chat" asp-action="SendMessage">
+    <input type="hidden" name="receiverId" value="@ViewBag.ReceiverId" />
+    <textarea name="message" placeholder="Type your message here..." required></textarea>
+    <button type="submit">Send</button>
+</form>
+
+ *@
+
+
+
+
+
+
+@* 
+
+ @model List<ServeEase_v3.Models.Chat>
+
+<h2>Chat Room</h2>
+
+<div id="chat-history">
+    @Html.Partial("_ChatHistory", Model)
+</div>
+
+<form asp-action="SendMessage" method="post">
+    <input type="hidden" name="ReceiverId" value="@ViewBag.ReceiverId" />
+    <textarea name="Message" placeholder="Type your message here"></textarea>
+    <button type="submit">Send</button>
+</form>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.0/signalr.min.js"></script>
+<script>
+    const Chatconnection = new signalR.HubConnectionBuilder()
+        .withUrl("/chatHub")
+        .build();
+
+    Chatconnection.on("ReceiveMessage", function (senderId, message) {
+        const chatHistory = document.getElementById("chatHistory");
+        console.log(chatHistory)
+        chatHistory.innerHTML += `<p><strong>${senderId}:</strong> ${message}</p>`;
+    });
+
+    Chatconnection.start().catch(err => console.error(err.toString()));
+
+    // Optional: Automatically update chat history
+    setInterval(() => {
+        const receiverId = "@ViewBag.ReceiverId";
+        fetch(`/Chat/GetChatHistory?receiverId=${receiverId}`)
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById("chatHistory").innerHTML = html;
+            });
+    }, 5000); // Refresh every 5 seconds
+</script> *@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* 
+    @model List<ServeEase_v3.Models.Chat>
+@{
+    ViewData["Title"] = "Chat Room";
+}
+
+<h2>Chat with @ViewBag.ReceiverName</h2>
+
+<div id="chatHistory" style="height: 300px; overflow-y: scroll; border: 1px solid #ccc;">
+    @Html.Partial("_ChatHistory", Model)
+</div>
+
+<div>
+    <input type="hidden" id="receiverId" placeholder="Receiver ID" value="@ViewBag.ReceiverId" />
+    <textarea id="messageInput" placeholder="Type your message here..."></textarea>
+    <button id="sendButton">Send</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.0/signalr.min.js"></script>
+<script>
+    const Chatconnection = new signalR.HubConnectionBuilder()
+        .withUrl("/chatHub")
+        .build();
+
+    Chatconnection.on("ReceiveMessage", function (senderId, message) {
+        const chatHistory = document.getElementById("chatHistory");
+        if (chatHistory) {
+            //chatHistory.innerHTML += `<p><strong>${senderId}:</strong> ${message}</p>`;
+            chatHistory.scrollTop = chatHistory.scrollHeight; 
+        } else {
+            console.error("Chat history element not found.");
+        }
+    });
+
+    Chatconnection.start()
+        .then(() => console.log("SignalR connection established."))
+        .catch(err => console.error("Error starting SignalR:", err));
+
+    document.getElementById("sendButton").addEventListener("click", function () {
+        const receiverId = document.getElementById("receiverId").value;
+        const message = document.getElementById("messageInput").value;
+
+        if (receiverId && message) {
+            Chatconnection.invoke("SendMessage", receiverId, message)
+                .then(() => {
+                    console.log("Message sent successfully.");
+                    document.getElementById("messageInput").value = "";
+                })
+                .catch(err => console.error("Error sending message:", err));
+        } 
+    });
+</script> *@
+
+@* 
+@model List<ServeEase_v3.Models.Chat>
+@{
+    ViewData["Title"] = "Chat Room";
+}
+@{
+    var currentUserId = ViewBag.CurrentUserId;
+}
+<style>
+    .chatHistory{
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px;
+        max-height: 300px;
+        overflow-y: auto;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        background-color: #f9f9f9;
+    }
+
+    .chat-message {
+        max-width: 70%;
+        padding: 10px;
+        border-radius: 10px;
+        font-size: 14px;
+        line-height: 1.4;
+        position: relative;
+    }
+
+        .chat-message.sent {
+            align-self: flex-end;
+            background-color: #d1e7dd;
+            text-align: right;
+        }
+
+        .chat-message.received {
+            align-self: flex-start;
+            background-color: #f8d7da;
+            text-align: left;
+        }
+
+    .message-content {
+        margin-bottom: 5px;
+    }
+
+    .message-meta {
+        font-size: 12px;
+        color: gray;
+    }
+
+</style>
+<h2>Chat with @ViewBag.ReceiverName</h2>
+
+<div id="chatHistory" style="height: 300px; overflow-y: scroll; border: 1px solid #ccc;">
+    @if (Model == null || !Model.Any())
+    {
+        <p style="text-align: center; color: gray;">No messages yet.</p>
+    }
+    else
+    {
+            @foreach (var chat in Model)
+            {
+                bool isSent = chat.SenderId == currentUserId;
+                <div class="chat-message @(isSent ? "sent" : "received")">
+                    <div class="message-content">@chat.Message</div>
+                    <div class="message-meta">@chat.Timestamp.ToString("g")</div>
+                </div>
+            }
+        
+    }
+
+</div>
+
+<div>
+    <input type="hidden" id="receiverId" value="@ViewBag.ReceiverId" />
+    <textarea id="messageInput" placeholder="Type your message here..."></textarea>
+    <button id="sendButton" disabled>Send</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.0/signalr.min.js"></script>
+<script>
+    // Initialize the SignalR connection
+    const Chatconnection = new signalR.HubConnectionBuilder()
+        .withUrl("/chatHub")
+        .build();
+
+    // Variable to track if SignalR is connected
+    let isConnected = false;
+
+    // Listen for incoming messages
+    Chatconnection.on("ReceiveMessage", function (senderId, message) {
+        const chatHistory = document.getElementById("chatHistory");
+        if (chatHistory) {
+            // Create and append new message to chat history
+            const messageDiv = document.createElement("div");
+            messageDiv.innerHTML = `<strong>${senderId}:</strong> ${message}`;
+            chatHistory.appendChild(messageDiv);
+
+            // Scroll to the bottom of the chat history
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        } else {
+            console.error("Chat history element not found.");
+        }
+    });
+
+    // Start SignalR connection
+    Chatconnection.start()
+        .then(() => {
+            isConnected = true;
+            console.log("SignalR connection established.");
+            document.getElementById("sendButton").disabled = false; // Enable send button once connected
+        })
+        .catch(err => {
+            console.error("SignalR connection error:", err);
+        });
+
+    // Send message on button click
+    document.getElementById("sendButton").addEventListener("click", function () {
+        const receiverId = document.getElementById("receiverId").value;
+        const message = document.getElementById("messageInput").value;
+
+        if (!isConnected) {
+            alert("SignalR is not connected.");
+            return;
+        }
+
+        if (receiverId && message) {
+            // Send the message through SignalR to the receiver
+            Chatconnection.invoke("SendMessage", receiverId, message)
+                .then(() => {
+                    console.log("Message sent successfully.");
+                    // Optionally append the sent message to the chat UI immediately
+                    const chatHistory = document.getElementById("chatHistory");
+                    const messageDiv = document.createElement("div");
+                    messageDiv.innerHTML = `<strong>You:</strong> ${message}`;
+                    chatHistory.appendChild(messageDiv);
+
+                    // Clear the input field
+                    document.getElementById("messageInput").value = "";
+
+                    // Scroll to the bottom of the chat history
+                    chatHistory.scrollTop = chatHistory.scrollHeight;
+                })
+                .catch(err => {
+                    console.error("Error sending message:", err);
+                    alert("Failed to send message. Ensure you're logged in.");
+                });
+        } else {
+            alert("Please enter both receiver ID and message.");
+        }
+    });
+</script> *@
+
+
+
+
+
+
+
+
+
+
+@model List<ServeEase_v3.Models.Chat>
+@{
+    ViewData["Title"] = "Chat Room";
+}
+@{
+    var currentUserId = ViewBag.CurrentUserId;
+    @if(ViewBag.Userrole == "Admin")
+    {
+        Layout = "_AdminLayout";
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+    }
+    else
+    {
+        @if(ViewBag.Userrole == "Provider")
+        {
+            <br />
+            <br />
+            <br />
+            Layout = "_providerLayout";
+        }
+        <br />
+        <br />
+        <br />
+    }
+}
+<style>
+    .chatHistory {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px;
+        max-height: 300px;
+        overflow-y: auto;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        background-color: #f9f9f9;
+    }
+
+    .chat-message {
+        max-width: 70%;
+        padding: 10px;
+        border-radius: 10px;
+        font-size: 14px;
+        line-height: 1.4;
+        position: relative;
+    }
+
+        .chat-message.sent {
+            align-self: flex-end;
+            background-color: #d1e7dd;
+            text-align: right;
+        }
+
+        .chat-message.received {
+            align-self: flex-start;
+            background-color: #f8d7da;
+            text-align: left;
+        }
+
+    .message-content {
+        margin-bottom: 5px;
+    }
+
+    .message-meta {
+        font-size: 12px;
+        color: gray;
+    }
+
+    /* Style for textarea */
+    textarea {
+        width: 100%;
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+        margin-top: 10px;
+    }
+
+    /* Style for send button */
+    button {
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        background-color: #4CAF50;
+        color: white;
+        font-size: 14px;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+</style>
+
+<h2>Chat with @ViewBag.ReceiverName</h2>
+
+<div id="chatHistory" class="chatHistory" style="height: 300px; overflow-y: scroll; border: 1px solid #ccc;">
+    @if (Model == null || !Model.Any())
+    {
+        <p style="text-align: center; color: gray;">No messages yet.</p>
+    }
+    else
+    {
+        @foreach (var chat in Model)
+        {
+            bool isSent = chat.SenderId == currentUserId;
+            <div class="chat-message @(isSent ? "sent" : "received")">
+                <div class="message-content">@chat.Message</div>
+                <div class="message-meta">@chat.Timestamp.ToString("g")</div>
+            </div>
+        }
+    }
+</div>
+
+<div>
+    <input type="hidden" id="receiverId" value="@ViewBag.ReceiverId" />
+    <textarea id="messageInput" placeholder="Type your message here..."></textarea>
+    <button id="sendButton" disabled>Send</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.0/signalr.min.js"></script>
+<script>
+    // Initialize the SignalR connection
+    const Chatconnection = new signalR.HubConnectionBuilder()
+        .withUrl("/chatHub")
+        .build();
+
+    // Variable to track if SignalR is connected
+    let isConnected = false;
+
+    // Listen for incoming messages
+    Chatconnection.on("ReceiveMessage", function (senderId, message) {
+        const chatHistory = document.getElementById("chatHistory");
+        if (chatHistory) {
+            // Create and append new message to chat history
+            const messageDiv = document.createElement("div");
+            const isSent = senderId === "@ViewBag.CurrentUserId"; // Check if the message is from the current user
+            messageDiv.classList.add("chat-message", isSent ? "sent" : "received");
+
+            messageDiv.innerHTML = `
+                    <div class="message-content">${message}</div>
+                    <div class="message-meta">${new Date().toLocaleString()}</div>
+                `;
+            chatHistory.appendChild(messageDiv);
+
+            // Scroll to the bottom of the chat history
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        } else {
+            console.error("Chat history element not found.");
+        }
+    });
+
+    // Start SignalR connection
+    Chatconnection.start()
+        .then(() => {
+            isConnected = true;
+            console.log("SignalR connection established.");
+            document.getElementById("sendButton").disabled = false; // Enable send button once connected
+        })
+        .catch(err => {
+            console.error("SignalR connection error:", err);
+        });
+
+    // Send message on button click
+    document.getElementById("sendButton").addEventListener("click", function () {
+        const receiverId = document.getElementById("receiverId").value;
+        const message = document.getElementById("messageInput").value;
+
+        if (!isConnected) {
+            alert("SignalR is not connected.");
+            return;
+        }
+
+        if (receiverId && message) {
+            // Send the message through SignalR to the receiver
+            Chatconnection.invoke("SendMessage", receiverId, message)
+                .then(() => {
+                    console.log("Message sent successfully.");
+                    // Optionally append the sent message to the chat UI immediately
+                    const chatHistory = document.getElementById("chatHistory");
+                    const messageDiv = document.createElement("div");
+                    messageDiv.classList.add("chat-message", "sent");
+
+                    messageDiv.innerHTML = `
+                            <div class="message-content">${message}</div>
+                            <div class="message-meta">${new Date().toLocaleString()}</div>
+                        `;
+                    chatHistory.appendChild(messageDiv);
+
+                    // Clear the input field
+                    document.getElementById("messageInput").value = "";
+
+                    // Scroll to the bottom of the chat history
+                    chatHistory.scrollTop = chatHistory.scrollHeight;
+                })
+                .catch(err => {
+                    console.error("Error sending message:", err);
+                    alert("Failed to send message. Ensure you're logged in.");
+                });
+        } else {
+            alert("Please enter both receiver ID and message.");
         }
     });
 </script>

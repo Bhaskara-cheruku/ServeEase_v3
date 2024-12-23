@@ -12,11 +12,6 @@
     <p>You will be redirected to your bookings page shortly...</p>
 </div>
 
-@* <script>
-    setTimeout(function () {
-        window.location.href = '@Url.Action("MyBookings", "Booking")';
-    }, 3000);
-</script> *@
 <script>
     setTimeout(function () {
         window.location.href = '@Url.Action("MyBookings", "Booking", new {flag = 1 })';

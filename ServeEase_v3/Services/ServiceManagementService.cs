@@ -86,11 +86,7 @@ namespace ServeEase_v3.Services
         }
         public async Task<ICollection<Service>> GetServicesByProviderIdAsync(int providerId)
         {
-            //Provider provider = await _providerRepository.GetProviderWithServicesAsync(providerId);
-
-            //ICollection<Service> services = provider.Services;
-
-            //return services;
+            
 
             ICollection<Service> allservices = (await GetAllServicesAsync()).Where(s=> s.ProviderId == providerId).ToList();
             return allservices;

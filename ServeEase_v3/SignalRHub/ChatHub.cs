@@ -1,7 +1,25 @@
 ﻿
 namespace ServeEase_v3.SignalRHub
 {
-    public class ChatHub: Hub
+    //public class ChatHub: Hub
+    //{
+    //    private readonly ChatService _chatService;
+
+    //    public ChatHub(ChatService chatService)
+    //    {
+    //        _chatService = chatService;
+    //    }
+
+    //    public async Task SendMessage(string receiverId, string message)
+    //    {
+    //        var senderId = Context.UserIdentifier;
+
+    //        await _chatService.StoreMessageAsync(senderId, receiverId, message);
+
+    //        await Clients.User(receiverId).SendAsync("ReceiveMessage", senderId, message);
+    //    }
+    //}
+    public class ChatHub : Hub
     {
         private readonly ChatService _chatService;
 
@@ -13,12 +31,17 @@ namespace ServeEase_v3.SignalRHub
         public async Task SendMessage(string receiverId, string message)
         {
             var senderId = Context.UserIdentifier;
+            if (string.IsNullOrEmpty(senderId) || string.IsNullOrEmpty(receiverId))
+                throw new HubException("Invalid sender or receiver.");
 
-            // Store message in the database
             await _chatService.StoreMessageAsync(senderId, receiverId, message);
-
-            // Send the message to the receiver
             await Clients.User(receiverId).SendAsync("ReceiveMessage", senderId, message);
         }
+
+        public async Task MarkAsRead(string receiverId, string senderId)
+        {
+            await _chatService.MarkMessagesAsReadAsync(receiverId, senderId);
+        }
     }
+
 }

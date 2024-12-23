@@ -9,7 +9,7 @@ namespace ServeEase_v3.Models
         public int Id { get; set; }
 
         [Required(ErrorMessage = "User ID is required.")]
-        public string UserId { get; set; }  // Foreign key to AspNetUsers
+        public string UserId { get; set; } 
 
         [Required(ErrorMessage = "Address Line 1 is required.")]
         [StringLength(100, ErrorMessage = "Address Line 1 cannot exceed 100 characters.")]

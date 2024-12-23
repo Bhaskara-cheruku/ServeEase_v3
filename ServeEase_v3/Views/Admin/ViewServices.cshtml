@@ -1,46 +1,4 @@
-﻿@* @{
-    Layout = "_AdminLayout";
-}
-
-<div >
-<h1>All Services</h1>
-<table class="table">
-    <thead>
-        <tr>
-            <th>Service Name</th>
-            <th>Adjusted Price</th>
-            <th>Original Price</th>
-            <th>Provider Name</th>
-            <th>Business Name</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var service in Model)
-        {
-            <tr>
-                <td>@service.ServiceName</td>
-                <td>@service.Price</td>
-                <td>@service.OriginalPrice</td>
-                <td>@service.ProviderName</td>
-                <td>@service.BusinessName</td>
-                <td>
-                        <form method="post" asp-controller="Admin" asp-action="UpdatePrice">
-                            <input type="hidden" name="serviceId" value="@service.Id" />
-                            <select name="ActionType" class="form-select">
-                                <option value="addPrice">Add Price</option>
-                                <option value="addDiscount">Add Discount</option>
-                            </select>
-                            <input type="number" name="AdjustmentValue" class="form-control" placeholder="Enter amount" required />
-                            <button type="submit" class="btn btn-success btn-sm">Save</button>
-                        </form>
-
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
-</div>
- *@
+﻿
 @{
     Layout = "_AdminLayout";
 }
@@ -150,7 +108,6 @@
                     }
                 </tr>
 
-                <!-- Popup Modal for Reason -->
                 <div id="reasonModal" class="modal">
                     <div class="modal-content">
                         <span class="close">&times;</span>
@@ -183,7 +140,7 @@
 
         toggleButtons.forEach(button => {
             button.addEventListener("click", () => {
-                const serviceId = button.getAttribute("data-service-id"); // Correctly get serviceId
+                const serviceId = button.getAttribute("data-service-id"); 
                 const serviceName = button.getAttribute("data-service-name");
                 const isActive = button.getAttribute("data-is-active") === "True";
 

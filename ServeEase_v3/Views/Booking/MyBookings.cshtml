@@ -42,7 +42,7 @@
                                 <span class="badge bg-primary text-light position-absolute" style="top: 3px; right: 5px;">@booking.Status</span>
 
                                 <div class="d-flex justify-content-end" style="margin-bottom:20px;">
-                                    <!-- Review Button -->
+                                   
                                     @if (booking.Status == BookingStatus.Completed)
                                     {
                                         <button class="btn btn-success btn-sm me-2" data-bs-toggle="modal" data-bs-target="#reviewModal-@booking.Id">
@@ -84,7 +84,6 @@
                     </div>
 
                 </div>
-                <!-- Cancel Modal -->
                 <div class="modal fade" id="cancelModal-@booking.Id" tabindex="-1" aria-labelledby="cancelModalLabel-@booking.Id" aria-hidden="true">
                     <div class="modal-dialog">
                         <div class="modal-content">
@@ -112,14 +111,12 @@
                     </div>
                 </div>
 
-                <!-- Reschedule Modal -->
                 <div class="modal fade" id="rescheduleModal-@booking.Id" tabindex="-1" aria-hidden="true">
                     <div class="modal-dialog">
                         <div class="modal-content" id="rescheduleModalContent-@booking.Id">
                         </div>
                     </div>
                 </div>
-                <!-- Booking Details Modal -->
                 <div class="modal fade" id="detailsModal-@booking.Id" tabindex="-1" aria-labelledby="detailsModalLabel-@booking.Id" aria-hidden="true">
                     <div class="modal-dialog modal-lg">
                         <div class="modal-content">
@@ -134,7 +131,6 @@
                                 <p><strong>Service Date:</strong> @booking.BookingDate.ToString("dd-MM-yyyy")</p>
                                 <p><strong>Status:</strong> @booking.Status</p>
                                 <p><strong>User Name:</strong> @booking.user.UserName</p>
-                                @* <p><strong>Address:</strong> @booking.user.Address</p> *@
                                 <p><strong>Cancellation Policy:</strong> Cancellation and reschedule are allowed at least 24 hours before the service date.</p>
                             </div>
                             <div class="modal-footer">
@@ -143,7 +139,6 @@
                         </div>
                     </div>
                 </div>
-                <!-- Review Modal -->
                 <div class="modal fade" id="reviewModal-@booking.Id" tabindex="-1" aria-hidden="true">
                     <div class="modal-dialog">
                         <div class="modal-content">

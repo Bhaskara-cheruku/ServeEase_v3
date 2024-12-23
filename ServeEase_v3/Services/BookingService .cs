@@ -39,31 +39,29 @@ namespace ServeEase_v3.Services
 
         public async Task<List<Service>> GetServicesAsync(string category, string query, decimal? minPrice, decimal? maxPrice, string sortBy, string location, int? radius)
         {
-            // Load all services only once
+            
             List<Service> services = (await _serviceManagementService.GetAllServicesAsync())
                 .Where(s => s.Provider.IsApproved && s.IsActive)
                 .ToList();
 
-            // Apply category filter if provided
+            
             if (!string.IsNullOrEmpty(category))
             {
                 services = services.Where(s => s.ServiceName.Contains(category, StringComparison.OrdinalIgnoreCase) || s.Description.Contains(category, StringComparison.OrdinalIgnoreCase) || s.Category == category).ToList();
             }
 
-            // Apply query filter if provided
+           
             if (!string.IsNullOrEmpty(query))
             {
                 services = services.Where(s => s.ServiceName.Contains(query, StringComparison.OrdinalIgnoreCase) || s.Description.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
             }
 
-            // Apply price filters if provided
             if (minPrice.HasValue)
                 services = services.Where(s => s.Price >= minPrice.Value).ToList();
 
             if (maxPrice.HasValue)
                 services = services.Where(s => s.Price <= maxPrice.Value).ToList();
 
-            // Apply location-based distance filter if location and radius are provided
             if (!string.IsNullOrEmpty(location) && radius.HasValue)
             {
                 var coordinates = location.Split(',');
@@ -75,7 +73,6 @@ namespace ServeEase_v3.Services
                 }
             }
 
-            // Apply sorting if needed
             if (sortBy == "priceAsc")
                 services = services.OrderBy(s => s.Price).ToList();
             else if (sortBy == "priceDesc")
@@ -86,7 +83,7 @@ namespace ServeEase_v3.Services
 
         private double GetDistance(double lat1, double lon1, double lat2, double lon2)
         {
-            const double R = 6371; // Radius of the Earth in km
+            const double R = 6371; 
             double dLat = ToRadians(lat2 - lat1);
             double dLon = ToRadians(lon2 - lon1);
 
@@ -95,7 +92,7 @@ namespace ServeEase_v3.Services
                        Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
             double c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
 
-            return R * c; // Distance in kilometers
+            return R * c; 
         }
 
         private double ToRadians(double angle)

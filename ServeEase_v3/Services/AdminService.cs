@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Caching.Memory;
-using ServeEase_v3.Data.Migrations;
 using ServeEase_v3.Models;
+using Twilio.TwiML.Messaging;
+
 
 namespace ServeEase_v3.Services
 {
@@ -223,13 +224,11 @@ namespace ServeEase_v3.Services
             service.IsActive = isActive;
             _cache.Remove("ApprovedServices");
             await _adminRepository.UpdateServiceAsync(service);
+            string message = "Done";
+            await _notificationService.Notify(service.Provider.User.Id, message);
             return true;
         }
-        //public async Task<bool> contactAdmin(string name, string email, string message, string userId)
-        //{
-
-        //    return true;
-        //}
+        
 
         public async Task<IEnumerable<Booking>> GetRecentBookingsAsync()
         {

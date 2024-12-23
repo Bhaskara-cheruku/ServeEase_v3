@@ -111,8 +111,7 @@ namespace ServeEase_v3.Repositories
             await _context.SaveChangesAsync();
         }
 
-        //provider 
-
+      
         public bool HasConfirmedBookings(Service service)
         {
             return service.Bookings.Any(b => b.Status == BookingStatus.confirmed);

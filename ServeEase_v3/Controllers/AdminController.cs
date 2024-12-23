@@ -177,7 +177,6 @@ namespace ServeEase_v3.Controllers
             return View(bookings);
         }
         [HttpGet]
-        //[Route("admin/Provider-bookings/{userId")]
         public async Task<IActionResult> ProviderBookings(string userId)
         {
             List<Service> services = await _adminService.GetProviderBookings(userId);
@@ -214,15 +213,6 @@ namespace ServeEase_v3.Controllers
         }
 
 
-
-        //[HttpPost]
-        //public async Task<IActionResult> ContactAdmin(string name, string email, string message, string userId)
-        //{
-        //    bool result = _adminService.ContactAdmin(name, email, message,userId);
-
-        //    TempData["SuccessMessage"] = "Your message has been sent to the admin. We will get back to you soon.";
-        //    return RedirectToAction("SearchServices", "Service", new { category = (string)null, query = (string)null });
-        //}
         [Route("DashBoard")]
         public async Task<IActionResult> DashBoard()
         {

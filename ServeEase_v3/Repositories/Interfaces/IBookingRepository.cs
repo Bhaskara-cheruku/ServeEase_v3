@@ -14,9 +14,6 @@
         bool HasConfirmedBookings(Service service);
 
 
-
-        //provider
-
         List<ProviderBookingsViewModel> GetTodayBookings(int providerId);
         List<ProviderBookingsViewModel> GetBookingHistory(int providerId);
         Task<List<Slot>> GetSlotsByProviderIdAsync(int providerId, DateTime date);

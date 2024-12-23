@@ -13,12 +13,7 @@ namespace ServeEase_v3.Repositories
             _usermanager = usermanager;
         }
 
-        //public async Task<List<UserAddress>> GetUserAddressAsync(string UserId)
-        //{
-        //    User user = _context.Users.Include(u => u.Addresses)
-        //                     .FirstOrDefault(u => u.Id == UserId);
-        //    return user.Addresses.ToList();
-        //}
+       
         public void AddReview(Review review)
         {
             var existingReview = _context.reviews.FirstOrDefault(r => r.BookingId == review.BookingId);

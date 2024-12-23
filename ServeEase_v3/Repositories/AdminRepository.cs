@@ -44,7 +44,7 @@ namespace ServeEase_v3.Repositories
                 _cache.Set($"AllUsers", cachedUsers, new MemoryCacheEntryOptions
                 {
                     SlidingExpiration = TimeSpan.FromMinutes(10),
-                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30) // Absolute expiration
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30)
                 });
             }
             return cachedUsers;
@@ -102,7 +102,9 @@ namespace ServeEase_v3.Repositories
 
         public async Task<Service> GetServiceByIdAsync(int serviceId)
         {
-            return await _context.Services.FindAsync(serviceId);
+            return await _context.Services.
+                Include(s=>s.Provider).
+                ThenInclude(p=>p.User).FirstOrDefaultAsync(s => s.Id == serviceId);
         }
 
         public async Task<bool> UpdateServiceAsync(Service service)
@@ -125,7 +127,6 @@ namespace ServeEase_v3.Repositories
                 };
             }
 
-            // Filter users
             var filteredUsers = cachedData.Users.AsQueryable();
             if (!string.IsNullOrEmpty(searchTerm))
             {
@@ -135,7 +136,6 @@ namespace ServeEase_v3.Repositories
                                                          u.PhoneNumber.Contains(searchTerm));
             }
 
-            // Filter providers
             var filteredProviders = cachedData.Providers.AsQueryable();
             if (!string.IsNullOrEmpty(searchTerm))
             {
@@ -145,7 +145,6 @@ namespace ServeEase_v3.Repositories
                                                                  p.User.Email.ToLower().Contains(searchTerm));
             }
 
-            // Return the filtered results
             return new AdminDashboardViewModel
             {
                 Users = filteredUsers.ToList(),

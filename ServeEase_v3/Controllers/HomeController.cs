@@ -95,12 +95,27 @@ namespace ServeEase_v3.Controllers
         [HttpGet("UserProfile/GetProfilePicture/{userId}")]
         public async Task<IActionResult> GetProfilePicture(string userId)
         {
-            var user = await _profileService.GetUserAsync(User);
+            User user = await _profileService.GetUserAsync(User);
             if (user?.Photo != null)
             {
                 return File(user.Photo, "image/jpeg");
             }
             return NotFound();
         }
+
+        public async Task<IActionResult> RecommendedServices()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            var recommendedServices = await _profileService.GetRecommendedServicesAsync(user.Id);
+            return PartialView("_RecommendedServices", recommendedServices);
+        }
+
+        public async Task<IActionResult> DescriptionRecommended()
+        {
+            User user = await _userManager.GetUserAsync(User);
+            var recomendedServices = await _profileService.GetRecommendedServicesByDescriptionAsync(user.Id);
+            return PartialView("_RecommededServices", recomendedServices);
+        }
+
     }
 }

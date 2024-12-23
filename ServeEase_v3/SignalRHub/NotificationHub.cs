@@ -13,7 +13,7 @@ namespace ServeEase_v3.SignalRHub
 
         public override async Task OnConnectedAsync()
         {
-            var userId = Context.UserIdentifier; // Ensure SignalR is set up to use the user's ID
+            var userId = Context.UserIdentifier;
             if (userId != null)
             {
                 var unreadNotifications = await _notificationService.GetUnreadNotificationsAsync(userId);

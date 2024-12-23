@@ -1,67 +1,4 @@
-﻿@* @model List<BrandViewModel>
-
-<div class="brand-selection">
-    <input type="text" id="brandSearch" placeholder="Search for brands..." class="form-control mb-3">
-
-    <!-- List of brands -->
-    <ul id="brandList" class="d-flex flex-wrap">
-        @foreach (var brand in Model)
-        {
-            <li class="brand-item col-4" style="list-style-type: none;">
-                @brand.BrandName
-            </li>
-        }
-    </ul>
-
-    <button class="btn btn-primary mt-3" id="saveBrands">Save Brands</button>
-</div>
-
-<script>
-    // Event listener for the search input
-    document.getElementById('brandSearch').addEventListener('input', function () {
-        var query = this.value.toLowerCase();
-
-        // Loop through each brand item and show/hide based on search query
-        document.querySelectorAll('.brand-item').forEach(function (item) {
-            var brandName = item.textContent.toLowerCase();
-            item.style.display = brandName.includes(query) ? 'block' : 'none';
-        });
-    });
-</script>
- *@
-
-
-
-@*     @model List<BrandViewModel>
-
-<form method="post" enctype="multipart/form-data">
-    <div class="brand-selection">
-        <input type="text" id="brandSearch" placeholder="Search for brands..." class="form-control mb-3">
-
-        <div id="brandList" class="d-flex flex-wrap">
-            @foreach (var brand in Model)
-            {
-                <div class="brand-item">
-                    <input type="checkbox" id="brand_@brand.BrandId" name="selectedBrands" value="@brand.BrandId" />
-                    <label for="brand_@brand.BrandId">@brand.BrandName</label>
-                </div>
-            }
-        </div>
-
-        <button class="btn btn-primary mt-3" type="submit">Save Brands</button>
-    </div>
-</form>
-
-<script>
-    document.getElementById('brandSearch').addEventListener('input', function () {
-        var query = this.value.toLowerCase();
-        document.querySelectorAll('.brand-item').forEach(function (item) {
-            var brandName = item.querySelector('label').textContent.toLowerCase();
-            item.style.display = brandName.includes(query) ? 'block' : 'none';
-        });
-    });
-</script>
- *@
+﻿
 
         @model List<BrandViewModel>
 
@@ -78,17 +15,7 @@
                 </div>
             }
         </div>
-@*         <div class="brand-item">
-            <input type="checkbox" id="otherBrand" name="otherBrand" value="true" />
-            <label for="otherBrand">Other (Enter custom brands)</label>
-        </div>
 
-        <!-- Input for Custom Brands (Initially Hidden) -->
-        <div id="otherBrandsInput" class="mt-3" style="display: none;">
-            <label for="customBrands">Enter custom brands (comma separated):</label>
-            <input type="text" name="customBrands" id="customBrands" class="form-control" placeholder="e.g. Brand1, Brand2, Brand3" />
-        </div>
-    </div> *@
 
         <button type="submit" class="btn btn-primary mt-3 " id="saveBrands">Save Service</button>
     </div>

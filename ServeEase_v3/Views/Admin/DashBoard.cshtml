@@ -1,51 +1,4 @@
-﻿@* @model IEnumerable<Booking>
-@{
-    ViewData["Title"] = "Admin Dashboard";
-}
-
-<h1>Admin Dashboard</h1>
-
-<div class="summary-cards">
-    <div>Total Bookings: @ViewBag.TotalBookings</div>
-    <div>Total Revenue: $@ViewBag.TotalRevenue</div>
-    <div>Total Users: @ViewBag.TotalUsers</div>
-</div>
-
-<h2>Recent Bookings</h2>
-<table>
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>User</th>
-            <th>Amount</th>
-            <th>Date</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var booking in Model)
-        {
-            <tr>
-                <td>@booking.Id</td>
-                <td>@booking.Service.ServiceName</td>
-                <td>$@booking.Service.Price</td>
-                <td>@booking.BookingDate.ToShortDateString()</td>
-            </tr>
-        }
-    </tbody>
-</table>
-
-<script src="~/js/signalr/dist/browser/signalr.js"></script>
-<script>
-    const connection = new signalR.HubConnectionBuilder().withUrl("/dashboardHub").build();
-
-    connection.on("UpdateDashboard", () => {
-        location.reload();
-    });
-
-    connection.start().catch(err => console.error(err.toString()));
-</script>
- *@
-
+﻿
 
 <!DOCTYPE html>
 <html lang="en">
@@ -108,7 +61,7 @@
 
         connection.on("ReceiveUpdate", function (message) {
             console.log("Update: ", message);
-            location.reload(); // Reload to reflect updated data
+            location.reload(); 
         });
 
         connection.start().catch(err => console.error(err));

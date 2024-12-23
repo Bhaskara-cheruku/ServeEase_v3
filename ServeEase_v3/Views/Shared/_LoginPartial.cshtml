@@ -3,32 +3,9 @@
 @inject UserManager<User> UserManager
 
 <head>
-@*     <style>
-        .custom-dropdown {
-            left: 50%;
-            transform: translateX(-50%);
-            max-width: 200px; /* Adjust max-width if needed */
-            word-wrap: break-word; /* Break long words to prevent overflow */
-            white-space: normal; /* Allow text to wrap */
-            max-height: 300px; /* Limit height if necessary and enable scrolling */
-            overflow-y: auto; /* Add vertical scroll if content overflows */
-        }
 
-        #notificationsList li {
-            padding: 5px 10px;
-            max-width: 180px; /* Adjust width to fit within the dropdown */
-            overflow-wrap: break-word; /* Allow breaking within words */
-            white-space: normal; /* Ensure text wraps normally */
-            font-size: 0.875rem; /* Slightly smaller font size */
-        }
-
-
-
-    </style> *@
 </head>
-@* <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.0/signalr.min.js"></script>
 
- *@
 
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/5.0.11/signalr.min.js"></script>
@@ -37,18 +14,6 @@
 @if (SignInManager.IsSignedIn(User))
     {
         
-
-        @* <div class="nav-item dropdown me-3">
-            <a id="notificationsDropdown" class="nav-link position-relative" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <i class="fas fa-bell fs-5"></i>
-                <span id="notificationsCount" class="badge bg-danger position-absolute top-0 start-100 translate-middle">0</span>
-            </a>
-            <div class="dropdown-menu custom-dropdown p-2" style="left:50%; transform: translateX(-50%);">
-                <ul id="notificationsList" class="list-unstyled mb-0" style="max-width:150px;">
-                    <li class="text-center text-muted small">No new notifications</li>
-                </ul>
-            </div>
-        </div> *@
 
 
         <div class="nav-item dropdown me-3">

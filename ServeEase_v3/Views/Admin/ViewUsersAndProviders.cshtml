@@ -61,6 +61,8 @@
                     <a asp-action="UserBookings" asp-controller="Admin" asp-route-userId="@user.Id" class="btn btn-info ml-2">
                         View Bookings
                     </a>
+
+                <td><a asp-controller="Chat" asp-action="ChatRoom" asp-route-receiverId="@user.Id">Chat</a></td>
                 </td>
             </tr>
         }

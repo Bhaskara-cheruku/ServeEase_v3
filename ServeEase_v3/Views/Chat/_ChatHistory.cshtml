@@ -1,0 +1,98 @@
+﻿@* @model IEnumerable<ServeEase_v3.Models.Chat>
+
+<div>
+    @foreach (var message in Model)
+    {
+        <p>
+            <strong>@(message.SenderId == User.Identity.Name ? "You" : message.SenderId):</strong>
+            @message.Message
+        </p>
+    }
+</div>
+ *@
+
+@*  @model List<ServeEase_v3.Models.Chat>
+
+@if (Model == null || !Model.Any())
+{
+    <p>No messages yet.</p>
+}
+else
+{
+    @foreach (var chat in Model)
+    {
+        <div>
+            <strong>@chat.SenderId:</strong> @chat.Message
+            <span style="font-size: small; color: gray;">(@chat.Timestamp.ToString("g"))</span>
+        </div>
+    }
+}
+ *@
+
+
+ @model List<ServeEase_v3.Models.Chat>
+@{
+    var currentUserId = ViewBag.CurrentUserId;
+}
+<style>
+    .chat-container {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px;
+        max-height: 300px;
+        overflow-y: auto;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        background-color: #f9f9f9;
+    }
+
+    .chat-message {
+        max-width: 70%;
+        padding: 10px;
+        border-radius: 10px;
+        font-size: 14px;
+        line-height: 1.4;
+        position: relative;
+    }
+
+        .chat-message.sent {
+            align-self: flex-end;
+            background-color: #d1e7dd;
+            text-align: right;
+        }
+
+        .chat-message.received {
+            align-self: flex-start;
+            background-color: #f8d7da;
+            text-align: left;
+        }
+
+    .message-content {
+        margin-bottom: 5px;
+    }
+
+    .message-meta {
+        font-size: 12px;
+        color: gray;
+    }
+
+</style>
+
+@if (Model == null || !Model.Any())
+{
+    <p style="text-align: center; color: gray;">No messages yet.</p>
+}
+else
+{
+    <div class="chat-container">
+        @foreach (var chat in Model)
+        {
+            bool isSent = chat.SenderId == currentUserId; 
+            <div class="chat-message @(isSent ? "sent" : "received")">
+                <div class="message-content">@chat.Message</div>
+                <div class="message-meta">@chat.Timestamp.ToString("g")</div>
+            </div>
+        }
+    </div>
+}

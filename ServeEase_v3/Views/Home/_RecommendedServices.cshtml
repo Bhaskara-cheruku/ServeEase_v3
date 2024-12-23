@@ -1,0 +1,66 @@
+﻿
+
+@model IEnumerable<ServeEase_v3.Models.Service>
+<style>
+    .recommended-services {
+        margin-top: 20px;
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        background-color: #f9f9f9;
+    }
+
+    .services-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .service-card {
+        width: 200px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        padding: 10px;
+        text-align: center;
+        background-color: #fff;
+    }
+
+        .service-card img {
+            max-width: 100%;
+            border-radius: 5px;
+        }
+
+        .service-card h4 {
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        .service-card p {
+            margin: 5px 0;
+            color: #555;
+        }
+
+</style>
+
+@if (Model != null && Model.Any())
+{
+    <div class="recommended-services">
+        <h3>Recommended Services</h3>
+        <div class="services-list">
+            @foreach (var service in Model)
+            {
+                <div class="service-card">
+                    <img src="@($"data:image/png;base64,{Convert.ToBase64String(service.Image ?? new byte[0])}")" alt="@service.ServiceName" />
+                    <h4>@service.ServiceName</h4>
+                    <p>@service.Description</p>
+                    <p>Price: @service.Price.ToString("C")</p>
+                    <p>Category: @service.Category</p>
+                </div>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <p>No recommended services available at the moment.</p>
+}

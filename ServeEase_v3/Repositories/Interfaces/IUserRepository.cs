@@ -9,7 +9,6 @@
         Task AddUserAddressAsync(UserAddress address);
         Task<bool> AddAddressAsync(UserAddress address);
         Task<UserAddress> GetAddressAsync(string userId, int id);
-        //Task<List<UserAddress>> GetUserAddressesAsync(string userId);
         Task<bool> DeleteAddressAsync(UserAddress address);
     }
 }

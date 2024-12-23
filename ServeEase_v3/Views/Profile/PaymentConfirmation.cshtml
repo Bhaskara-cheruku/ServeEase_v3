@@ -17,16 +17,6 @@
         window.location.href = '@Url.Action("MyBookings", "Profile", new { statusFilter ="All",flag=1})';
     }, 3000); 
 </script>
-@* <script>
-    var statusFilter = "All"; // Can be dynamic
-    var flag = 1; // Can be dynamic
-
-    setTimeout(function () {
-        window.location.href = '@Url.Action("MyBookings", "Profile", new { statusFilter = "__statusFilter__", flag = "__flag__" })'
-            .replace("__statusFilter__", statusFilter)
-            .replace("__flag__", flag);
-    }, 3000);
-</script> *@
 
 
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet">

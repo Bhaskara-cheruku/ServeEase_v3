@@ -25,15 +25,20 @@
 <ul class="navbar-nav">
     @if (SignInManager.IsSignedIn(User))
     {
+
         <div class="nav-item dropdown me-3">
-            <a id="notificationsDropdown" class="nav-link" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <i class="fas fa-bell"></i>
-                <span id="notificationsCount" class="badge bg-danger"></span>
+            <a id="notificationsDropdown" class="nav-link position-relative" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fas fa-bell fs-5"></i>
+                <span id="notificationsCount" class="badge bg-danger position-absolute top-0 start-100 translate-middle">0</span>
             </a>
-            <ul id="notificationsList" class="dropdown-menu dropdown-menu-end">
-                <!-- Notifications will populate here -->
-            </ul>
+            <div class="dropdown-menu custom-dropdown p-2 bg-gradient rounded-3" style="left:60%; transform: translateX(-50%);">
+                <ul id="notificationsList" class="list-unstyled mb-0">
+                    <li class="text-center text-muted small">No new notifications</li>
+                </ul>
+            </div>
         </div>
+
+
         <div class="dropdown hover-dropdown" style="margin-right:90px;">
             <button class="btn btn-link text-decoration-none" type="button" id="profileDropdown" aria-expanded="false">
                 <img src="/UserProfile/GetProfilePicture/@UserManager.GetUserId(User)" alt="Profile" class="rounded-circle" width="40" height="40" />
@@ -68,6 +73,19 @@
         .withUrl("/notificationHub")
         .build();
 
+    // connection.on("ReceiveNotification", function (message) {
+    //     const countElem = document.getElementById("notificationsCount");
+    //     const currentCount = parseInt(countElem.innerText || "0");
+    //     countElem.innerText = currentCount + 1;
+    //     const list = document.getElementById("notificationsList");
+    //     const newItem = document.createElement("li");
+    //     newItem.classList.add("dropdown-item");
+    //     newItem.textContent = message;
+    //     list.prepend(newItem);
+    // });
+
+    connection.start().catch(err => console.error(err.toString()));
+
     connection.on("ReceiveNotification", function (message) {
         const countElem = document.getElementById("notificationsCount");
         const currentCount = parseInt(countElem.innerText || "0");
@@ -76,9 +94,13 @@
         const list = document.getElementById("notificationsList");
         const newItem = document.createElement("li");
         newItem.classList.add("dropdown-item");
-        newItem.textContent = message;
+
+        // Split the message for multiline display
+        const formattedMessage = message.replace(/(.{50})/g, '$1<br>'); // Insert a line break every 50 characters
+
+        // Set the inner HTML to support line breaks
+        newItem.innerHTML = formattedMessage;
         list.prepend(newItem);
     });
 
-    connection.start().catch(err => console.error(err.toString()));
 </script>
