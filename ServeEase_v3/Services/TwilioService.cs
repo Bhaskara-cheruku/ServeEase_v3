@@ -2,6 +2,7 @@
 using Twilio.Rest.Api.V2010.Account;
 using Twilio.Types;
 using System.Threading.Tasks;
+using Twilio.Exceptions;
 namespace ServeEase_v3.Services
 {
     public class TwilioService
@@ -26,6 +27,43 @@ namespace ServeEase_v3.Services
                 from: new PhoneNumber(_fromPhoneNumber),
                 url: new Uri($"http://twimlets.com/message?Message%5B0%5D={Uri.EscapeDataString(message)}")
             );
+        }
+        public async Task<bool> SendSmsAsync(string toPhoneNumber, string message)
+        {
+            try
+            {
+                if (!toPhoneNumber.StartsWith("+"))
+                {
+                    toPhoneNumber = "+91" + toPhoneNumber;
+                }
+
+                var messageResource = await MessageResource.CreateAsync(
+                    body: message,
+                    from: new PhoneNumber(_fromPhoneNumber),
+                    to: new PhoneNumber(toPhoneNumber)
+                );
+
+                if (messageResource.ErrorCode != null)
+                {
+                    Console.WriteLine($"Error sending SMS: {messageResource.ErrorMessage}");
+                    return false;
+                }
+
+                Console.WriteLine($"Message sent successfully to {toPhoneNumber}");
+                return true;
+            }
+            catch (ApiException ex)
+            {
+                
+                Console.WriteLine($"Twilio API Error: {ex.Message}");
+                return false;
+            }
+            catch (Exception ex)
+            {
+               
+                Console.WriteLine($"Error: {ex.Message}");
+                return false;
+            }
         }
     }
 }

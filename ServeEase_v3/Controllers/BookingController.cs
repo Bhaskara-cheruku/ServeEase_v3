@@ -135,6 +135,9 @@ namespace ServeEase_v3.Controllers
             }
             string message = "Your booking has been successfully completed. Thank you!";
             await _twilioService.MakeCallAsync("+91"+user.PhoneNumber, message);
+
+            string sms = $"Your booking has been successfully Done .  from  Team Serve Ease.....";
+            await _twilioService.SendSmsAsync(user.PhoneNumber, sms);
             return View("PaymentConfirmation");
         }
         public async Task<IActionResult> PaymentConfirmation()
