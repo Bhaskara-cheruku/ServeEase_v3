@@ -11,12 +11,11 @@ namespace ServeEase_v3.Repositories.Interfaces
         void RemoveOtp(int bookingId);
         Task<Service> GetServiceAsync(int serviceId);
         Task SaveChangesAsync();
-
         Task AddServiceAsync(Service service);
-
         Task<Service> GetServiceByNameAsync(string serviceName);
         Task<Service> GetServiceWithBookingsAsync(int serviceId);
         Task RemoveService(Service service);
         Task UpdateServiceAsync(Service service);
+        Task<List<Service>> GetPopularServicesAsync();
     }
 }

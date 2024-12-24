@@ -106,6 +106,7 @@ namespace ServeEase_v3.Controllers
         public async Task<IActionResult> RecommendedServices()
         {
             var user = await _userManager.GetUserAsync(User);
+            ViewBag.Message = "Most Booked Services";
             var recommendedServices = await _profileService.GetRecommendedServicesAsync(user.Id);
             return PartialView("_RecommendedServices", recommendedServices);
         }
@@ -113,8 +114,25 @@ namespace ServeEase_v3.Controllers
         public async Task<IActionResult> DescriptionRecommended()
         {
             User user = await _userManager.GetUserAsync(User);
+            ViewBag.Message = "Services Tailored to Your Interests";
             var recomendedServices = await _profileService.GetRecommendedServicesByDescriptionAsync(user.Id);
-            return PartialView("_RecommededServices", recomendedServices);
+            return PartialView("_RecommendedServices", recomendedServices);
+        }
+
+        [Route("Home/GetProviderBasedRecommendationsAsync")]
+        public async Task<IActionResult> GetProviderBasedRecommendationsAsync()
+        {
+            User user = await _userManager.GetUserAsync(User);
+            ViewBag.Message = "Other Services Offered by Your Most Booked Provider";
+            var recomendedServices = await _profileService.GetProviderBasedRecommendationsAsync(user.Id);
+            return PartialView("_RecommendedServices", recomendedServices);
+        }
+
+        public async Task<IActionResult> PopularServices()
+        {
+            var popularServices = await _profileService.GetPopularServicesAsync();
+            ViewBag.Message = "Most Popular Services";
+            return PartialView("_RecommendedServices", popularServices);
         }
 
     }

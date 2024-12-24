@@ -360,30 +360,33 @@
     ViewData["Title"] = "Chat Room";
 }
 @{
+    Layout = null;  // Explicitly setting the Layout to null
+}
+@{
     var currentUserId = ViewBag.CurrentUserId;
-    @if(ViewBag.Userrole == "Admin")
-    {
-        Layout = "_AdminLayout";
-        <br />
-        <br />
-        <br />
-        <br />
-        <br />
-        <br />
-    }
-    else
-    {
-        @if(ViewBag.Userrole == "Provider")
-        {
-            <br />
-            <br />
-            <br />
-            Layout = "_providerLayout";
-        }
-        <br />
-        <br />
-        <br />
-    }
+    // @if(ViewBag.Userrole == "Admin")
+    // {
+    //     Layout = "_AdminLayout";
+    //     <br />
+    //     <br />
+    //     <br />
+    //     <br />
+    //     <br />
+    //     <br />
+    // }
+    // else
+    // {
+    //     @if(ViewBag.Userrole == "Provider")
+    //     {
+    //         <br />
+    //         <br />
+    //         <br />
+    //         Layout = "_providerLayout";
+    //     }
+    //     <br />
+    //     <br />
+    //     <br />
+    // }
 }
 <style>
     .chatHistory {

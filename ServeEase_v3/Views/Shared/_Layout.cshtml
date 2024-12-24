@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="~/ServeEase_v3.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
 
 </head>
 
@@ -65,8 +66,33 @@
 
 @if (SignInManager.IsSignedIn(User))
 {
-    <li><a asp-controller="Chat" asp-action="ChatRoom" asp-route-receiverId="0e3b8c1b-e772-4711-855a-8ca80b1baddc">Chat</a></li>
+
+    @* <a asp-controller="Chat" asp-action="ChatRoom" asp-route-receiverId="0e3b8c1b-e772-4711-855a-8ca80b1baddc" style="text-decoration:none; position: fixed; bottom: 20px; right: 20px; z-index: 1000;">
+            <i class="bi bi-chat-square-text-fill" style="color:black; font-size: 40px;"></i>
+        </a> *@
+    <li>
+        <a href="javascript:void(0);" onclick="openChatModal('0e3b8c1b-e772-4711-855a-8ca80b1baddc')" style="text-decoration:none; position: fixed; bottom: 100px; right: 20px; z-index: 1000;">
+            <i class="bi bi-chat-square-text-fill" style="color:black; font-size: 40px;"></i>
+        </a>
+    </li>
+
+    
+
 }
+<!-- Chat Modal -->
+<div class="modal fade" id="chatModal" tabindex="-1" aria-labelledby="chatModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="chatModalLabel">Chat Room</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="closeChatModal()"></button>
+            </div>
+            <div class="modal-body" id="chatContent">
+                <!-- Chat content will be dynamically loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
 
 
 <footer class=" mt-4 py-4 border-top text-muted navbar-custom" style="position: relative;">
@@ -137,4 +163,38 @@
 <script src="~/js/site.js" asp-append-version="true"></script>
 @await RenderSectionAsync("Scripts", required: false)
 </html>
+<script>
+    function openChatModal(receiverId) {
+        // Open the modal
+        var myModal = new bootstrap.Modal(document.getElementById('chatModal'), {
+            keyboard: false
+        });
+        myModal.show();
+
+        // Dynamically load content based on the receiverId
+        loadChatContent(receiverId);
+    }
+
+    function closeChatModal() {
+        var myModal = new bootstrap.Modal(document.getElementById('chatModal'));
+        myModal.hide();
+    }
+
+    function loadChatContent(receiverId) {
+        // Use Ajax to fetch the chat content dynamically based on receiverId
+        $.ajax({
+            url: '/Chat/ChatRoom',  // Your backend controller action to fetch chat content
+            type: 'GET',
+            data: { receiverId: receiverId },
+            success: function (response) {
+                // Inject the content into the modal body
+                $('#chatContent').html(response);
+            },
+            error: function (xhr, status, error) {
+                console.error("Error loading chat content:", error);
+                $('#chatContent').html('<p>Failed to load chat content. Please try again.</p>');
+            }
+        });
+    }
+</script>
 

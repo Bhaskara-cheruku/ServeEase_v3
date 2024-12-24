@@ -238,6 +238,10 @@ namespace ServeEase_v3.Services
 
             return recommendedServices;
         }
+        public async Task<List<Service>> GetPopularServicesAsync()
+        {
+            return await _serviceRepository.GetPopularServicesAsync();
+        }
 
 
 

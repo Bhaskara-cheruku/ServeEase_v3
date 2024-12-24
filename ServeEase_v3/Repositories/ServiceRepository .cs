@@ -127,5 +127,15 @@ namespace ServeEase_v3.Repositories
             _context.Services.Update(service);
             await _context.SaveChangesAsync();
         }
+
+        public async Task<List<Service>> GetPopularServicesAsync()
+        {
+            return await _context.Services.Include(s => s.Provider)
+                .Where(s=>s.IsActive && s.Provider.IsApproved)
+                .OrderByDescending(s => s.Bookings.Count) 
+                .Take(5)
+                .ToListAsync();
+        }
+
     }
 }
