@@ -9,11 +9,11 @@ using ServeEase_v3.Data;
 
 #nullable disable
 
-namespace ServeEase_v3.Data.Migrations
+namespace ServeEase_v3.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20241125035459_BookingsAndPaymentsDone")]
-    partial class BookingsAndPaymentsDone
+    [Migration("20250131121948_initial1")]
+    partial class initial1
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -190,25 +190,73 @@ namespace ServeEase_v3.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AddressLine1Snapshot")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("AddressLine2Snapshot")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("BookingAddressId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("BookingDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("CanceledAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("CancellationReason")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("CitySnapshot")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("IsCanceled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsServiceStarted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LatitudeSnapshot")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LongitudeSnapshot")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PostalCodeSnapshot")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("ServiceId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Status")
+                    b.Property<int>("SlotId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StateSnapshot")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BookingAddressId");
 
                     b.HasIndex("ServiceId");
 
@@ -236,9 +284,14 @@ namespace ServeEase_v3.Data.Migrations
                     b.Property<int?>("ProviderId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ServiceId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ProviderId");
+
+                    b.HasIndex("ServiceId");
 
                     b.ToTable("Brands");
                 });
@@ -254,10 +307,13 @@ namespace ServeEase_v3.Data.Migrations
                     b.Property<DateTime>("AddedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("Quantity")
-                        .HasColumnType("int");
+                    b.Property<DateTime>("ServiceDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SlotId")
                         .HasColumnType("int");
 
                     b.Property<string>("UserId")
@@ -269,6 +325,63 @@ namespace ServeEase_v3.Data.Migrations
                     b.HasIndex("ServiceId");
 
                     b.ToTable("Carts");
+                });
+
+            modelBuilder.Entity("ServeEase_v3.Models.Chat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReceiverId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SenderId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Chats");
+                });
+
+            modelBuilder.Entity("ServeEase_v3.Models.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("ServeEase_v3.Models.Provider", b =>
@@ -283,8 +396,14 @@ namespace ServeEase_v3.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<TimeSpan>("EndWorkingHour")
+                        .HasColumnType("time");
+
                     b.Property<bool>("IsApproved")
                         .HasColumnType("bit");
+
+                    b.Property<TimeSpan>("StartWorkingHour")
+                        .HasColumnType("time");
 
                     b.Property<string>("UserId")
                         .IsRequired()
@@ -295,6 +414,39 @@ namespace ServeEase_v3.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Providers");
+                });
+
+            modelBuilder.Entity("ServeEase_v3.Models.Review", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReviewText")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ReviewedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("reviews");
                 });
 
             modelBuilder.Entity("ServeEase_v3.Models.Service", b =>
@@ -316,8 +468,24 @@ namespace ServeEase_v3.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal>("EstimatedDurationInHours")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ExperienceDetails")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<byte[]>("Image")
                         .HasColumnType("varbinary(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("float");
 
                     b.Property<decimal?>("OriginalPrice")
                         .IsRequired()
@@ -333,11 +501,42 @@ namespace ServeEase_v3.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ServiceRadius")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ProviderId");
 
                     b.ToTable("Services");
+                });
+
+            modelBuilder.Entity("ServeEase_v3.Models.Slot", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AvailabilityId")
+                        .HasColumnType("int");
+
+                    b.Property<TimeSpan>("EndTime")
+                        .HasColumnType("time");
+
+                    b.Property<bool>("IsBooked")
+                        .HasColumnType("bit");
+
+                    b.Property<TimeSpan>("StartTime")
+                        .HasColumnType("time");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AvailabilityId");
+
+                    b.ToTable("ServiceSlots");
                 });
 
             modelBuilder.Entity("ServeEase_v3.Models.User", b =>
@@ -350,7 +549,8 @@ namespace ServeEase_v3.Data.Migrations
 
                     b.Property<string>("City")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
@@ -361,6 +561,7 @@ namespace ServeEase_v3.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Email")
+                        .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
@@ -370,6 +571,9 @@ namespace ServeEase_v3.Data.Migrations
                     b.Property<string>("Gender")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsBlocked")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Language")
                         .IsRequired()
@@ -393,6 +597,7 @@ namespace ServeEase_v3.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PhoneNumber")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("PhoneNumberConfirmed")
@@ -410,11 +615,13 @@ namespace ServeEase_v3.Data.Migrations
 
                     b.Property<string>("State")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Street")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");
@@ -434,6 +641,63 @@ namespace ServeEase_v3.Data.Migrations
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                     b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("ServeEase_v3.Models.UserAddress", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("AddressLine1")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("AddressLine2")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Latitude")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Longitude")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PostalCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserAddresses");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -490,7 +754,7 @@ namespace ServeEase_v3.Data.Migrations
             modelBuilder.Entity("ServeEase_v3.Models.Availability", b =>
                 {
                     b.HasOne("ServeEase_v3.Models.Provider", "Provider")
-                        .WithMany()
+                        .WithMany("Availabilities")
                         .HasForeignKey("ProviderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -500,17 +764,25 @@ namespace ServeEase_v3.Data.Migrations
 
             modelBuilder.Entity("ServeEase_v3.Models.Booking", b =>
                 {
+                    b.HasOne("ServeEase_v3.Models.UserAddress", "BookingAddress")
+                        .WithMany()
+                        .HasForeignKey("BookingAddressId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
                     b.HasOne("ServeEase_v3.Models.Service", "Service")
                         .WithMany("Bookings")
                         .HasForeignKey("ServiceId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("ServeEase_v3.Models.User", "user")
                         .WithMany("Bookings")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("BookingAddress");
 
                     b.Navigation("Service");
 
@@ -522,6 +794,10 @@ namespace ServeEase_v3.Data.Migrations
                     b.HasOne("ServeEase_v3.Models.Provider", null)
                         .WithMany("Brands")
                         .HasForeignKey("ProviderId");
+
+                    b.HasOne("ServeEase_v3.Models.Service", null)
+                        .WithMany("Brand")
+                        .HasForeignKey("ServiceId");
                 });
 
             modelBuilder.Entity("ServeEase_v3.Models.Cart", b =>
@@ -533,6 +809,17 @@ namespace ServeEase_v3.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("service");
+                });
+
+            modelBuilder.Entity("ServeEase_v3.Models.Notification", b =>
+                {
+                    b.HasOne("ServeEase_v3.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("ServeEase_v3.Models.Provider", b =>
@@ -557,8 +844,37 @@ namespace ServeEase_v3.Data.Migrations
                     b.Navigation("Provider");
                 });
 
+            modelBuilder.Entity("ServeEase_v3.Models.Slot", b =>
+                {
+                    b.HasOne("ServeEase_v3.Models.Availability", "Availability")
+                        .WithMany("Slots")
+                        .HasForeignKey("AvailabilityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Availability");
+                });
+
+            modelBuilder.Entity("ServeEase_v3.Models.UserAddress", b =>
+                {
+                    b.HasOne("ServeEase_v3.Models.User", "User")
+                        .WithMany("Addresses")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ServeEase_v3.Models.Availability", b =>
+                {
+                    b.Navigation("Slots");
+                });
+
             modelBuilder.Entity("ServeEase_v3.Models.Provider", b =>
                 {
+                    b.Navigation("Availabilities");
+
                     b.Navigation("Brands");
 
                     b.Navigation("Services");
@@ -567,10 +883,14 @@ namespace ServeEase_v3.Data.Migrations
             modelBuilder.Entity("ServeEase_v3.Models.Service", b =>
                 {
                     b.Navigation("Bookings");
+
+                    b.Navigation("Brand");
                 });
 
             modelBuilder.Entity("ServeEase_v3.Models.User", b =>
                 {
+                    b.Navigation("Addresses");
+
                     b.Navigation("Bookings");
                 });
 #pragma warning restore 612, 618
